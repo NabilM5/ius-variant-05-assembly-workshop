@@ -1,7 +1,7 @@
 ---
 document: constitution
-project: "Assembly workshop IMS — Variant 5"
-course: "Design of Information Management Systems, HSE University MIEM, 2026/2027"
+project: "AW ICS (assembly workshop) — Variant 5"
+course: "Management Information System Design, HSE University MIEM, 2026/2027"
 version: 0.3.0-draft
 status: DRAFT                   # HG-01a: direction conditionally approved by the student on 2026-12-04; not ratified
 ratified: null                  # the approval date and quote are added only after the corrected version is approved
@@ -27,7 +27,7 @@ principles:
   - {id: CP-07, title: "Versioning, auditability and reproducibility", level: MUST}
 ---
 
-# Constitution of the "Assembly workshop IMS" project (Variant 5)
+# Constitution of the "AW ICS (assembly workshop)" project (Variant 5)
 
 **Purpose.** The constitution sets 7 architectural principles and constraints that govern the specification, the models, the plan, the tasks and all later stages of the project (requirement TR-09, SRC-01 p. 1: "5–7 architectural principles and constraints as a machine-readable document").
 
