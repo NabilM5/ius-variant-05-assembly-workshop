@@ -1,0 +1,104 @@
+@startuml DGM-03
+' DGM-03 - UML Activity, TO-BE, main process (BP-00 ... BP-08). English translation of
+' diagrams/stage-01/source/DGM-03-activity-main-to-be.puml; the Russian original is the source of truth (D-64).
+' Same structure and action numbers as the original. Render: diagrams/stage-01/render.sh (locally).
+skinparam shadowing false
+skinparam defaultFontName "Arial"
+skinparam ActivityFontSize 12
+skinparam ArrowFontSize 11
+skinparam SwimlaneTitleFontSize 13
+skinparam TitleFontSize 15
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #333333
+skinparam ArrowColor #333333
+title DGM-03. Main process of computer production\nUML Activity · TO-BE · version 0.4 (2026-12-08) · source: spec 0.3.3, BP-00 … BP-08
+
+|Workshop foreman|
+start
+:3.1 Receive the work order;
+if (Production type?) then ([PT-01: assembly to order])
+  :3.2 Register the sales department's order\n(configuration, N computers, recipient department);
+else ([PT-02: serial production])
+  :3.3 Register the production job\n(model, specification version, N computers);
+endif
+|AW ICS|
+:3.4 Create N products with internal\nidentifiers (status “Created — awaiting assembly”);
+|Workshop foreman|
+:3.5 Receive the components and register\nthe transfer note;
+repeat
+  |AW ICS|
+  :3.6 Check the work order, the note\nand the actual components;
+backward :3.7 Block the work order, register the\ndiscrepancy, notify the warehouse; after it is\nresolved, receive the missing components;
+repeat while (Discrepancy?) is ([yes]) not ([no])
+:3.8 Work order “Checked — ready\nfor incoming inspection”;
+|Inspector-tester|
+while (Items without incoming inspection?) is ([yes])
+  :3.9 Perform the incoming inspection of the item;
+  if (Incoming inspection result?) then ([negative])
+    |AW ICS|
+    :3.10 Register a defect of the “incoming inspection” stage\n(item, note, work order; no product);
+    |Workshop foreman|
+    :3.11 Transfer the item to the rejects department\nand request a replacement from the warehouse;
+    :3.12 Receive the replacement item under a note;
+  else ([positive])
+    |AW ICS|
+    :3.13 Admit the item to assembly;
+  endif
+  |Inspector-tester|
+endwhile ([no])
+|Assembler|
+while (Is there a product “Created — awaiting assembly”?) is ([yes])
+  note right
+    The loop body is the path of one product.
+    The products of a work order follow it
+    independently of each other.
+  end note
+  :3.14 Assemble the computer and register\nthe completion of primary assembly;
+  |Inspector-tester|
+  :3.15 Perform the final test,\nrecord the attempt;
+  if (Attempt result?) then ([failed])
+    :3.16 Diagnose and eliminate the fault\n“call behavior” → DGM-04;
+    note right
+      DGM-04 ends only with a positive
+      repeat attempt. While diagnosis is
+      suspended or the product awaits a replacement,
+      it does not move on to 3.17 (FR-42, FR-43).
+    end note
+  else ([passed])
+  endif
+  |AW ICS|
+  repeat
+    :3.17 Generate a serial number;
+  repeat while (Number already exists?) is ([yes]) not ([no])
+  :3.18 Assign the number and enter it\nin the order form of the work order;
+  |Workshop foreman|
+  if (Recipient department of the work order?) then ([retail sales department])
+    :3.19 Hand over the product to the manager\nof the retail sales department;
+  else ([wholesale and dealer department])
+    :3.20 Hand over the product to the manager\nof the wholesale and dealer department;
+  endif
+  |AW ICS|
+  :3.21 Status “Handed over — awaiting\nwarranty card”;
+  |Workshop foreman|
+  repeat
+    :3.22 Issue the warranty card;
+  backward :3.23 Add the mandatory data;
+  repeat while (Mandatory data incomplete?) is ([yes]) not ([no])
+  |AW ICS|
+  :3.24 Product status “Completed”;
+  |Assembler|
+endwhile ([no])
+|AW ICS|
+while (Are all N products of the work order in the status “Completed”?) is ([no])
+  :3.26 A product of the work order\nreceived the status “Completed”; <<acceptEvent>>
+  note right
+    The work order stays open (not “Fulfilled”).
+    Unfinished products continue their path
+    from where they stopped: resumed diagnosis
+    or a received replacement (DGM-04),
+    then 3.17 … 3.24 (BR-25).
+  end note
+endwhile ([yes])
+:3.25 Work order “Fulfilled”\n(verified: all N products in the status “Completed”);
+stop
+@enduml

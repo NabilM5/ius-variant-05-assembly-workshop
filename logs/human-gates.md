@@ -1,0 +1,167 @@
+# Human-gate log
+
+**Rule:** a gate is recorded as passed **only** when an explicit approval message exists. The approver's own words are quoted, with the date. Student and teacher approvals are separate columns. An AI agent never fills an approval cell on its own judgement.
+
+## Gate register
+
+| Gate | Phase / artifact | Submitted | Student approval | Teacher approval | Status | Evidence / notes |
+|---|---|---|---|---|---|---|
+| HG-00 | Source analysis and project scope (`docs/stage-01/00-hg00-initial-analysis.md` v0.2 and the v0.2 source files) | v0.1: 2026-12-04 · **v0.2: 2026-12-04** | **APPROVED 2026-12-04** as an internal project baseline (quote below) | not required | **APPROVED (student, internal baseline)** | v0.1 was not approved; the student requested corrections (TASK 02). v0.2 approved in TASK 03 §1. This is **not** a teacher approval |
+| HG-01a | Constitution + preliminary specification: `.specify/memory/constitution.md`, `specs/001-stage-one/spec.md`, `docs/glossary.md`, `docs/stage-01/11-traceability-matrix.md` (review package: `validation/HG-01-review-package.md`) | 2026-12-04 | **CONDITIONALLY APPROVED 2026-12-04** — draft *direction* only, subject to mandatory corrections TASK 03 §2.1 … §2.8 (quote below) | not required (the teacher reviews the complete spec at TG-S1) | **APPROVED_WITH_CONDITIONS (direction only)** | The corrections are applied in spec 0.2.0-draft (TASK 03). The corrected drafts are **not** re-approved yet; they go to the student with the TASK 03 review package |
+| HG-01b | Complete specification: models DGM-01 … DGM-06, validated FR, NFR, KPI, 15 EARS + AC, AI requirements, requirements checklist (D-18) | Partial, 2026-12-04: models + FR/NFR (TASK 03 review package) · **Complete, 2026-12-04: TASK 04 review package** (`validation/TASK-04-review-package.md`; spec 0.3.0-draft, constitution 0.3.0-draft, documents 03 … 12) · **Corrected revision, 2026-12-05: TASK 05 review package** (`validation/TASK-05-review-package.md`; spec 0.3.1-draft, REV-01 … REV-06) · **Final revision, 2026-12-05: `validation/FINAL-GATE-REVIEW.md`** (spec 0.3.2-draft, FINAL-01 … FINAL-04) · **Amendment, 2026-12-08: spec 0.3.3-draft** (release-candidate correction instructed by the student: completion check BR-25 / DGM-03 3.26, A-01 wording, NFR-06/16/17 measures, EARS-15 Russian wording; D-71 … D-73) — submitted, **not yet confirmed by the student** | **APPROVED 2026-12-05** — spec 0.3.2-draft as «the internal engineering baseline for completing Stage 1» (quote below) | spec then goes to TG-S1 | **APPROVED (student, internal Specify gate, 2026-12-05)** — not a teacher approval; the teacher's review is TG-S1 | The student instructed: "Do not mark HG-01b or any teacher gate as approved." |
+| HG-02 | Internal Plan gate: `specs/001-stage-one/plan.md` | **Draft, 2026-12-05** (TASK 05 §4; marked «DRAFT — NOT APPROVED — PREPARED FOR REVIEW ONLY») · **0.2-draft, 2026-12-05** (TASK 06, aligned with spec 0.3.2-draft; `validation/FINAL-GATE-REVIEW.md`) | **APPROVED 2026-12-05** — plan 0.2-draft «for completing Stage 1»; decided after HG-01b in the same message (quote below) | no separate teacher approval proposed (D-51, PROPOSED; OQ-21 open) | **APPROVED (student, internal Plan gate, 2026-12-05)** — authorises the Tasks phase; not a teacher approval | Drafted early to save time before the deadlines (D-52). After approval the DRAFT marker is removed from `plan.md` (check X3); `tasks.md` is allowed (check X4) |
+| HG-03 | Internal Tasks gate: `tasks.md` + traceability matrix with ARCH | **0.1, 2026-12-05** (TASK 06, after HG-02) · **0.2, 2026-12-05** (adds WP03-T4: English version of the report and diagrams, D-64) · **0.3, 2026-12-06** (adds WP03-T5: report layout and diagram views after the PDF review, D-66, D-67) | — | — | SUBMITTED_FOR_REVIEW — not passed | `specs/001-stage-one/tasks.md` 0.1: WP-01 … WP-07 with role, dependencies, artifact, acceptance criteria, official IDs; history H-01 … H-06 kept apart from remaining work; student and teacher tasks open. Created only after HG-02 (check X4) |
+| HG-04 | Stage 1 audit + report + learning materials | **2026-12-05** (TASK 06): `validation/stage1-audit.md` 0.1; report `docs/stage-01/13-stage1-report.md` with `docs/stage-01/report/Variant_05_Stage_1_Report_RU.pdf` / `.docx`; `learning/stage1-defense-guide.md` 0.1; package `validation/TASK-06-review-package.md` · **English version, 2026-12-05** (D-64): `docs/stage-01/13-stage1-report.en.md` with `…_EN.pdf` / `.docx`, English diagrams `diagrams/stage-01/rendered/en/` — a translation; the Russian report stays the original · **Revised report, 2026-12-06** (TASK 06.1): both reports rebuilt with diagram views (D-66) and layout rules (D-67), DFD balancing wording corrected (doc 04 0.1.1-draft), English version made standalone, Section 12 rewritten; review `validation/TASK-06.1-report-quality-review.md` · **Concise report, 2026-12-08** (TASK 06.1, D-70 proposed): `docs/stage-01/14-stage1-short-report.md` / `.en.md` with `docs/stage-01/report/Variant_05_Stage_1_Short_Report_{RU,EN}.pdf/.docx` (RU 26, EN 25 pages); the extended report's PDF / DOCX moved unchanged to `archive/stage-01-extended-report/`; review `validation/SHORT-REPORT-review.md`; not yet read or approved by the student · **Release-candidate correction, 2026-12-08** (student's final targeted correction, items 1–12): both concise reports rebuilt (RU 27, EN 26 pages), package rebuilt; not yet read or approved by the student | — | — | SUBMITTED_FOR_REVIEW — not passed | Not a teacher review. The diagram inspection (WP02-T1) and the constitution ratification (WP01-T3) are separate student tasks |
+| TG-S1 | Official Stage 1 gate: «рецензия преподавателя на спецификацию» (SRC-01 p. 2) | — | n/a | — | NOT_SUBMITTED | Only the teacher can pass this gate. Stage 2 is blocked until then (G-04). Timing conflict with the 2026-12-11 deadline: OQ-25 |
+
+## Gate sequence (TASK 05 REV-06, D-51 — accepted for continued internal preparation 2026-12-05; part of plan 0.2-draft approved at HG-02)
+
+The official SDD cycle (SRC-01 p. 1) is «Specify → (human-gate) → Plan → (human-gate) → Tasks». SRC-01 p. 1 also says that the transition to the next stage happens only after «human-gate (проверки преподавателем)», and p. 2 names the Stage 1 gate «рецензия преподавателя на спецификацию». The sources do not say who approves the two SDD human-gates (OQ-21).
+
+| Order | Gate | Kind | Who approves | What it opens | Required by the sources? |
+|---|---|---|---|---|---|
+| 1 | HG-01b | Internal Specify gate | Student (until the teacher says otherwise, OQ-21) | Final `plan.md` (HG-02) | Yes — the first SDD human-gate (SRC-01 p. 1) |
+| 2 | HG-02 | Internal Plan gate | Student (OQ-21) | `tasks.md` (HG-03) | Yes — the second SDD human-gate (SRC-01 p. 1) |
+| 3 | HG-03 | Internal quality gate for tasks | Student | Execution of the remaining Stage 1 work packages | No — project practice (D-18) |
+| 4 | HG-04 | Internal Stage 1 audit | Student | Submission of the Stage 1 package | No — project practice (D-18) |
+| — | TG-S1 | **Official teacher review** of the specification | **Teacher only** | Stage 2 (G-04) | Yes — SRC-01 p. 1–2 |
+
+Rules:
+- No new mandatory teacher approval is added: the teacher approves only TG-S1 (and anything the teacher asks for, OQ-21).
+- Internal gate records never claim teacher approval. TG-S1 is recorded only with a quoted teacher message.
+- **Early teacher review.** The specification is offered for TG-S1 as soon as HG-01b passes, without waiting for HG-02 … HG-04, because the teacher's review time is unknown (OQ-25) and corrections take time before the 2026-12-11 / 2026-12-15 deadlines.
+- **Timing uncertainty.** It is not known whether the teacher reviews before 2026-12-11 23:59 MSK, whether a review is a pass/fail gate or comments only, and in what form Stage 1 is submitted (OQ-21, OQ-22, OQ-25). Until answered, Stage 2 stays blocked (G-04) even if all internal gates pass.
+- A draft of the next artifact may be prepared while the current gate is open only if it is clearly marked as a draft and cannot be mistaken for an approved artifact (D-52): a DRAFT-marked `plan.md` is allowed; `tasks.md` is not created before HG-02.
+
+## Submission history (append-only)
+
+| Date | Gate | Version | Event | Evidence |
+|---|---|---|---|---|
+| 2026-12-04 | HG-00 | v0.1 | Submitted for the student's review | Session 2 summary; `archive/hg00-v0.1/` |
+| 2026-12-04 | HG-00 | v0.1 | **Changes requested** by the student (TASK 02: status scheme, deadlines, diagram package, toolchain, assumptions, AI, source audit). This is not an approval | TASK 02 instruction |
+| 2026-12-04 | HG-00 | v0.2 | Resubmitted | `docs/stage-01/00-hg00-initial-analysis.md` v0.2 |
+| 2026-12-04 | HG-01a | 0.1.0-draft | Submitted for the student's review | `validation/HG-01-review-package.md` |
+| 2026-12-04 | HG-00 | v0.2 | **Approved by the student** as an internal project baseline (TASK 03 §1) | Approval entry below |
+| 2026-12-04 | HG-01a | 0.1.0-draft | **Conditionally approved by the student** (direction only; mandatory corrections TASK 03 §2.1 … §2.8) | Approval entry below |
+| 2026-12-04 | HG-01b | — | Work started (TASK 03: six models, FR/NFR refinement) | `logs/ai-activity-log.md` session 4 |
+| 2026-12-04 | HG-01a | spec 0.2.0-draft, constitution 0.2.0-draft | Corrected drafts (TASK 03 §2.1 … §2.8) submitted for the student's review. Not approved | `validation/TASK-03-review-package.md` §1 |
+| 2026-12-04 | HG-01b | partial (TASK 03) | Six models DGM-01 … DGM-06, FR/NFR refinement, documents 03 … 06, traceability v0.2 submitted for the student's review. EARS, KPI, `plan.md`, `tasks.md` not started (TASK 03 STOP condition). **Not approved** | `validation/TASK-03-review-package.md` |
+| 2026-12-04 | HG-01b | partial (TASK 03) | Student **approved the overall TASK 03 engineering direction** for continued internal development, subject to the TASK 04 §2 corrections. Not an approval of the diagrams or of the complete specification; the student did not state a visual inspection of the diagrams. **HG-01b not passed** | Approval entry «TASK 03 direction» below |
+| 2026-12-04 | HG-01b | complete (TASK 04): spec 0.3.0-draft, constitution 0.3.0-draft | Complete Stage 1 specification (models DGM-01 … DGM-06 corrected, FR-01 … FR-45, NFR, KPI-01 … KPI-09, EARS-01 … EARS-15, AC-01 … AC-72, AI-01 … AI-18 with AIM-01 … AIM-10, traceability v0.3 with preliminary ARCH) submitted for the student's review. `plan.md`, `tasks.md` not created (TASK 04 STOP condition). **Not approved; TG-S1 not submitted** | `validation/TASK-04-review-package.md` |
+| 2026-12-05 | HG-01b | complete (TASK 04): spec 0.3.0-draft | Student **accepted the overall engineering direction of TASK 04** for continued internal development and **provisionally accepted D-34 … D-44**, subject to the TASK 05 §2 targeted corrections (REV-01 … REV-06). Human inspection of the six rendered diagrams **not confirmed** by the student. The corrected revision needs its own explicit approval. **HG-01b not passed; TG-S1 not submitted** | Approval entry «TASK 04 direction» below |
+| 2026-12-05 | HG-01b | corrected (TASK 05): spec 0.3.1-draft | Targeted corrections REV-01 … REV-06 submitted for the student's review: validator exit codes and regression test, AI evaluation policy (AIM-11, gates Г0 … Г5), EARS evidence roles, event time vs registration time (BR-24), retest basis (FR-46, ENT-23), gate sequence. **Not approved**; the corrected revision needs explicit approval | `validation/TASK-05-review-package.md` |
+| 2026-12-05 | HG-02 | draft | Draft `specs/001-stage-one/plan.md` («DRAFT — NOT APPROVED — PREPARED FOR REVIEW ONLY») submitted for the student's review. **Not passed**; HG-01b still open; `tasks.md` not created | `validation/TASK-05-review-package.md` §7 |
+| 2026-12-05 | HG-01b, HG-02 | corrected (TASK 05): spec 0.3.1-draft; draft plan 0.1-draft | Student **accepted the overall TASK 05 engineering direction** and **accepted D-46 … D-53 for continued internal preparation**, subject to the TASK 06 §2 minor corrections FINAL-01 … FINAL-04. **Not a gate pass**: the student will approve HG-01b and HG-02 only after reviewing the corrected specification and the actual plan. Human inspection of the six diagrams **not** confirmed | Approval entry «TASK 05 direction» below |
+| 2026-12-05 | HG-01b, HG-02 | spec 0.3.2-draft; plan 0.2-draft | Final targeted corrections FINAL-01 … FINAL-04 and the combined internal review package submitted. The student is asked for **one combined response with separate decisions: first HG-01b (specification), then HG-02 (plan)**. **Neither gate is passed**; TG-S1 not submitted | `validation/FINAL-GATE-REVIEW.md` |
+| 2026-12-05 | HG-01b | spec 0.3.2-draft | **Approved by the student** as the internal engineering baseline for completing Stage 1; FINAL-01 … FINAL-04, A-26, A-27, D-55, D-56 accepted. Not a teacher approval; TG-S1 not submitted | Quote in «HG-01b — 2026-12-05» below |
+| 2026-12-05 | HG-02 | plan 0.2-draft | **Approved by the student** after the HG-01b decision in the same message; the Tasks phase is authorised. Not a teacher approval | Quote in «HG-02 — 2026-12-05» below |
+| 2026-12-05 | HG-03 | tasks 0.1 | `tasks.md` created after the HG-02 approval and submitted for the student's review. **Not passed** | `specs/001-stage-one/tasks.md`; `validation/TASK-06-review-package.md` |
+| 2026-12-05 | HG-04 | audit 0.1, report, defense guide 0.1 | Stage 1 audit, report (Markdown, PDF, DOCX), defense guide and submission package submitted for the student's review. **Not passed**; not a teacher review; TG-S1 not submitted | `validation/TASK-06-review-package.md` |
+| 2026-12-05 | HG-03 | tasks 0.2 | `tasks.md` 0.2 resubmitted: adds WP03-T4 (English version, agent task, `[?]`); no other change. **Not passed** | `specs/001-stage-one/tasks.md`; `logs/ai-activity-log.md` session 8 |
+| 2026-12-05 | HG-04 | English report and diagrams | English translation of the report (Markdown, PDF, DOCX) and English diagrams added for the student's review at the student's request (D-64). The Russian report is still the submitted original. **Not passed**; not a teacher review | `validation/TASK-06-review-package.md`; `logs/decisions.md` D-64, D-65 |
+| 2026-12-06 | HG-03 | tasks 0.3 | `tasks.md` 0.3 resubmitted: adds WP03-T5 (report revision after the PDF review, agent task, `[?]`); no other change. **Not passed** | `specs/001-stage-one/tasks.md`; `logs/ai-activity-log.md` session 10 |
+| 2026-12-06 | HG-04 | revised report (TASK 06.1) | Russian and English reports revised and rebuilt (PDF 121 → 92 and 115 → 90 pages), diagram views, corrected DFD wording in doc 04 and the report, rebuilt submission package — submitted to the student for internal review only. **Not passed**; not a teacher review; nothing has been submitted to the teacher or uploaded to Smart LMS | `validation/TASK-06.1-report-quality-review.md`; `logs/decisions.md` D-66 … D-69 |
+| 2026-12-08 | HG-01b | amendment: spec 0.3.3-draft | Semantic amendment to the approved spec 0.3.2-draft, made on the student's explicit instruction (final correction items 1–4, 8): explicit completion check of a work order (BR-25, DGM-03 3.26), A-01 wording, NFR-06/16/17 measures, EARS-15 Russian wording (D-71 … D-73, PROPOSED). The student asked to «obtain any necessary internal approval for semantic changes»: the amendment is **submitted for the student's confirmation and not confirmed**. HG-01b stays approved for 0.3.2-draft only; not a teacher approval; TG-S1 not submitted | `specs/001-stage-one/spec.md` (change notes 0.3.3); `logs/decisions.md` D-71 … D-73 |
+| 2026-12-08 | HG-04 | release-candidate reports | Concise reports corrected (items 1–12) and rebuilt: RU 27 / EN 26 pages (one page over the 26 / 25 baseline, allowed by the brief), English term «work order» for «основание», clean package rebuilt. **Not passed**; not a teacher review; nothing submitted to the teacher or uploaded to Smart LMS | `validation/SHORT-REPORT-review.md` §11; `logs/ai-activity-log.md` session 12 |
+
+## Approval entries
+
+### HG-00 — 2026-12-04
+- Approver: student (Мухамеш Набиль)
+- Quote: "I approve HG-00 v0.2 as an internal project baseline."
+- Artifact version: `docs/stage-01/00-hg00-initial-analysis.md` v0.2 and the v0.2 source files, as committed in the baseline commit (hash recorded in `logs/ai-activity-log.md` session 4)
+- Conditions or changes requested: D-11 changed — "Change the internal project completion target to December 10, 2026, 23:59 MSK. December 11, 23:59 remains the conservative external submission deadline." (recorded as D-20)
+- Decisions affected: D-01, D-05, D-06, D-07, D-08, D-09, D-12, D-13, D-15, D-16, D-17, D-18, D-19, D-20 (see `logs/decisions.md`)
+- **Not a teacher approval.**
+
+### HG-01a — 2026-12-04 (conditional)
+- Approver: student (Мухамеш Набиль)
+- Quote: "I conditionally approve the HG-01a draft direction, subject to the mandatory corrections below."
+- Further quote: "Do not mark HG-01b or any teacher gate as approved."
+- Artifact version: constitution 0.1.0-draft, spec 0.1.0-draft (baseline commit)
+- Conditions or changes requested: TASK 03 §2.1 RPT-01 definition; §2.2 failed test ≠ confirmed defect; §2.3 AI recommendation ≠ physical confirmation; §2.4 incoming defects without a product; §2.5 warranty sequence with the intermediate state; §2.6 assignment ≠ computer; §2.7 replacement request / receipt / installation; §2.8 consistency (D-04 → D-14, C-01 … C-19, assumptions, documents)
+- Decisions affected: D-14 ("with the corrections below"), D-21
+- Status: the direction is approved; the corrected drafts are **not yet** approved.
+
+### TASK 03 direction — 2026-12-04 (not a gate pass)
+- Approver: student (Мухамеш Набиль)
+- Quote: "I approve the overall TASK 03 engineering direction for continued internal development, subject to the corrections below."
+- Further quotes: "The actual diagrams and complete specification remain subject to final review." · "Do not claim that I visually inspected diagrams unless I explicitly confirm that inspection." · "Do not mark HG-01b or TG-S1 as passed."
+- Decisions: "I provisionally accept decisions D-22 through D-32 for continued development, subject to the semantic corrections and validation in this task."
+- Assumption: "A-23 is accepted as a proposed engineering assumption, not an official case fact."
+- Open questions: "OQ-20, OQ-26 and OQ-27 remain unresolved teacher or compliance questions."
+- Context reported by the student (not an approval): "The TASK 03 review package received a provisional independent engineering assessment of 9.2/10. This assessment is not an official teacher grade and does not constitute independent verification of the rendered diagrams or executable validation scripts."
+- Artifact version: TASK 03 package (spec 0.2.0-draft, models DGM-01 … DGM-06), committed in the second local commit (hash in `logs/ai-activity-log.md` session 5)
+- Conditions: TASK 04 §2.1 … §2.5 (AS-IS assumptions, unresolved diagnostic cases, report definitions, DFD balancing and diagram inspection, status consistency)
+- **Status:** HG-01b IN_PROGRESS; no visual inspection by the student recorded; **not a teacher approval**.
+
+### TASK 04 direction — 2026-12-05 (not a gate pass)
+- Approver: student (Мухамеш Набиль)
+- Quote: "I accept the overall engineering direction of TASK 04 for continued internal development."
+- Decisions: "I provisionally accept decisions D-34 … D-44, subject to the targeted corrections below."
+- Diagrams: "I have not yet confirmed human inspection of the six rendered diagrams. Do not claim otherwise."
+- Further quotes: "Do not mark the teacher gate TG-S1 as passed." · "Do not mark the final corrected specification as approved without explicit approval of the corrected revision."
+- Context reported by the student (not an approval): "The TASK 04 review documents received a provisional independent engineering assessment of 9.3/10. This is not an official teacher grade or independent verification of the executable repository."
+- Artifact version: TASK 04 package (spec 0.3.0-draft, constitution 0.3.0-draft), committed in the third local commit (hash in `logs/ai-activity-log.md` session 6)
+- Conditions: TASK 05 §2 REV-01 … REV-06 (validator exit codes, AI evaluation policy, EARS acceptance evidence, event time and registration time, retest and unresolved diagnosis, human-gate sequence)
+- **Status:** HG-01b not passed (the corrected revision 0.3.1-draft waits for the student's explicit approval); no visual inspection by the student recorded; **not a teacher approval**.
+
+### TASK 05 direction — 2026-12-05 (not a gate pass)
+- Approver: student (Мухамеш Набиль)
+- Quote: "I accept the overall TASK 05 engineering direction."
+- Decisions: "I accept decisions D-46 through D-53 for continued internal preparation, subject to the minor corrections below."
+- Diagrams: "I have not yet confirmed human inspection of all six diagrams." · "Do not falsely record that inspection."
+- Gates: "Do not mark HG-01b or HG-02 as finally approved before I explicitly approve the corrected specification and actual plan." · "Do not mark TG-S1 as passed." · "The teacher's approval remains mandatory before Stage 2."
+- Context reported by the student (not an approval): "TASK 05 received a provisional independent assessment of 9.5/10 based on the submitted review documents. This is not an official teacher grade or independent verification of the repository."
+- Artifact version: TASK 05 package (spec 0.3.1-draft, plan 0.1-draft), committed in the fourth local commit (hash in `logs/ai-activity-log.md` session 7)
+- Conditions: TASK 06 §2 FINAL-01 … FINAL-04 (event timestamps, AI metric denominators, validation claims, SDD history)
+- **Status:** HG-01b and HG-02 **not passed**; no visual inspection by the student recorded; **not a teacher approval**.
+
+### HG-01b — 2026-12-05
+- Approver: student (Мухамеш Набиль)
+- Quote: "I approve this specification as the internal engineering baseline for completing Stage 1."
+- Accepted items (quoted): "FINAL-01: event-time and registration-time separation." · "FINAL-02: individual AI metric denominators." · "FINAL-03: separation of validation types." · "FINAL-04: honest documentation of the iterative SDD history." · "A-26: controlled retesting, as a proposed engineering assumption." · "A-27: event-time reporting, as a proposed engineering assumption." · "D-55: handling confirmed, incomplete and estimated event timestamps." · "D-56: corrected AI evaluation denominators."
+- Further quotes: "All unconfirmed business assumptions remain explicitly labelled. Teacher-owned questions remain open." · "Do not treat either decision as teacher approval."
+- Artifact version: `specs/001-stage-one/spec.md` 0.3.2-draft with constitution 0.3.0-draft, documents 03 … 12, requirements checklist 0.3 (`validation/FINAL-GATE-REVIEW.md`); committed in the fifth local commit (hash in `logs/ai-activity-log.md` session 8)
+- Order: first decision of the TASK 06 gate message (2026-12-05; recorded by the agent at 04:12 MSK)
+- Diagrams: "Human inspection of DGM-01 … DGM-06 has not yet been confirmed." — WP-02 stays open
+- Decisions affected: D-55, D-56 (APPROVED); A-26, A-27 (accepted as proposed engineering assumptions)
+- Context reported by the student (not an approval): "The FINAL-GATE-REVIEW.md package received a provisional independent assessment of 9.6/10. This is not an official teacher grade."
+- **Not a teacher approval.** TG-S1 is not submitted.
+
+### HG-02 — 2026-12-05
+- Approver: student (Мухамеш Набиль)
+- Quote: "Following my HG-01b decision above, I approve the plan for completing Stage 1."
+- Further quotes: "This authorizes the Tasks phase." · "Record these two internal decisions separately, in the correct chronological order."
+- Artifact version: `specs/001-stage-one/plan.md` 0.2-draft (the DRAFT marker removed after approval, content unchanged); committed in the fifth local commit
+- Order: second decision of the same message, after HG-01b
+- Decisions affected: D-51, D-52, D-53 (content of the approved plan)
+- **Not a teacher approval.**
+
+### Other authorisations — 2026-12-04 (not gates)
+- Commit (D-19): "I authorize a local baseline Git commit after inspecting the exact staged files and checking for private materials, credentials and secrets."
+- Installation: "I authorize installation of PlantUML, Graphviz if required, and diagrams.net through Homebrew, after verifying package names and availability."
+- Security constraint: "Do not install unrelated packages, change system-wide security settings, publish the repository, push to a remote repository or use public diagram-rendering servers."
+- Repository location (D-08): "D-08: Keep the current repository location for now. Do not move or delete source materials."
+- Recording rule: "Record my actual authorization accurately in logs/human-gates.md and logs/decisions.md. Do not claim that the teacher approved these decisions."
+- Second commit (D-33, TASK 04 §1): "I authorize the second local Git commit covering TASK 03 artifacts, including editable diagram sources and rendered PNG/SVG files, after a fresh inspection of the staged files for credentials, private materials and temporary data." · "Do not publish or push the repository."
+- Java (TASK 04 §1): "Keep both installed Java versions unchanged. Do not uninstall Java or install unrelated software."
+- Recording rule (TASK 04 §1): "Record only approvals actually granted by this message."
+- Third commit (D-45, TASK 05 §1): "I authorize a third local Git commit covering TASK 04 artifacts after inspecting the staged files for private materials, credentials, temporary files and unintended changes." · "Do not publish or push the repository."
+- Deadlines restated by the student (TASK 05 §1, unchanged): general practical assignment 2026-12-11 23:59 MSK; Stages 1 and 2 2026-12-15 00:00 MSK; Stage 3 2026-12-17 00:00 MSK; internal consolidated target 2026-12-10 23:59 MSK; working target — complete Stage 1 on 2026-12-05.
+- Fourth commit (D-54, TASK 06 §1): "I authorize a fourth local Git commit covering TASK 05 artifacts after inspecting the exact staged files." · "Do not push, publish or expose the repository."
+- Deadlines restated by the student (TASK 06 §1, unchanged): internal consolidated target 2026-12-10 23:59 MSK; conservative external consolidated deadline 2026-12-11 23:59 MSK; individual Stages 1 and 2 2026-12-15 00:00 MSK; individual Stage 3 2026-12-17 00:00 MSK.
+
+- Fifth commit (D-58, TASK 06 gate message §3): "I authorize a fifth local Git commit covering the TASK 06 specification corrections, approved specification, approved plan and actual internal gate decisions." · "Do not push or publish the repository." · "Do not automatically commit subsequent report or submission artifacts without additional authorization."
+- Diagram inspection (TASK 06 gate message §2): "Human inspection of DGM-01 … DGM-06 has not yet been confirmed." · "Do not mark WP-02 as completed." · "Keep the inspection as an explicit remaining student-owned task."
+
+Entry format:
+
+```
+### <Gate> — <YYYY-MM-DD>
+- Approver: student | teacher (name)
+- Quote: "<exact approval words>"
+- Artifact version: <file list / commit hash>
+- Conditions or changes requested: …
+- Decisions affected: D-xx …
+```

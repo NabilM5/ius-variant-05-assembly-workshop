@@ -1,0 +1,44 @@
+# Private teacher-provided course materials: never publish (decision D-06).
+# Provenance is recorded via MD5 checksums in docs/sources/source-register.md
+materials/
+
+# Credentials and secrets: never commit (constitution CP-06.R7)
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+credentials*.json
+secrets*
+*.token
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+*.swp
+~$*
+
+# Diagram tool backups (sources *.drawio and *.puml ARE versioned)
+*.drawio.bkp
+.$*.drawio.bkp
+*.drawio.dtmp
+
+# Temporary text extractions of teacher PDFs (must stay outside the repository)
+*.pdf.txt
+extract/
+text_extract/
+
+# Python and tooling caches
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+
+# Local scratch / temporary files
+.scratch/
+tmp/
+*.tmp
+*.log
