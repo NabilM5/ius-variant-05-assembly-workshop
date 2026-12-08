@@ -25,7 +25,7 @@ This repository holds the results of Stage 1 "Process model and requirements": t
 | [`diagrams/stage-01/`](diagrams/stage-01/) | The six models: editable sources in `source/` (draw.io `.drawio`, PlantUML `.puml`), PNG and SVG images in `rendered/` |
 | [`logs/`](logs/) | Human-gate log, AI agent activity log, AI agent errors and limitations, design decisions |
 | [`validation/`](validation/) | Compliance checklist — the only record of requirement status |
-| `src/`, `tests/` | Prototype code and tests — added in Stage 3 |
+| `src/`, `tests/` | Prototype code and tests — developed during Stage 2 |
 | [`submission/`](submission/) | Stage 1 report (PDF) |
 
 All documents and diagrams in this repository are in English. The project was written in Russian; the Russian originals are kept locally, and the English texts were translated from them by the AI agent with the same IDs, structure and meaning. Quotations from the course materials and the case are given in English translation; the course materials themselves are not published.
@@ -66,4 +66,5 @@ Tools: diagrams.net (IDEF0, DFD) and PlantUML (UML); the reasons are in [`docs/s
 - Specification version 0.3.3-draft. Version 0.3.2-draft was approved by the student at the internal gate HG-01b; amendment 0.3.3 awaits the student's confirmation.
 - The plan was approved by the student at the internal gate HG-02; the tasks were submitted to gate HG-03 and are not yet approved. The constitution (0.3.0-draft) is not ratified.
 - Internal gates are the student's decisions, not the teacher's. The teacher's review (TG-S1) has not been received yet; Stage 2 has not started.
+- Stage 2 delivers the working AI agent prototype, the MCP integration and their demonstration; the prototype code and tests go to `src/` and `tests/`. Stage 3 focuses on technical and economic justification, TCO, implementation resources, operational metrics and risk assessment.
 - Neither the system nor the AI component has been implemented, and the AI component has not been evaluated.
