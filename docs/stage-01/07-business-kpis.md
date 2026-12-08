@@ -1,285 +1,287 @@
-# 07. Бизнес-показатели (KPI) сборочного цеха
+# 07. Business indicators (KPIs) of the assembly workshop
 
-| Поле | Значение |
+> English translation of the Russian original, which is kept locally (D-76). The KPI catalogue in §2 is the English version of spec §5.1; IDs, formulas and values are unchanged.
+
+| Field | Value |
 |---|---|
-| Версия | 0.3-draft (2026-12-05, TASK 06 FINAL-01: длительности считаются только по подтверждённому времени события; неполное и оценочное время показывается отдельно). 0.2-draft (TASK 05: период по времени события — BR-24, D-49; поздние записи; AIM-11 в справочной строке). v0.1 — в коммите `a34c26d` |
-| Статус | **Черновик для HG-01b.** Все KPI — ПРЕДВАРИТЕЛЬНЫЕ; направление TASK 04 принято студентом для дальнейшей работы (2026-12-05), исправленная редакция студентом не утверждена, преподавателем не рассматривалась |
-| Канонический источник | [`specs/001-stage-one/spec.md`](../../specs/001-stage-one/spec.md) §5.1. Раздел §2 этого документа — **копия**; при расхождении верна спецификация. Копирование — `python3 validation/scripts/sync_requirements.py`, сверка — валидатор (W1) |
-| Определение | «Ключевые показатели результативности (КПР) (Key performance indicator (KPI)) — количественно измеримые параметры, отражающие степень достижения цели» (SRC-05 стр. 13) |
-| Исполняемая проверка | `python3 validation/scripts/reference_model.py` — группа Q12 считает KPI на синтетическом наборе §4 и сравнивает результат с ручным расчётом этого документа |
+| Version | 0.3-draft (2026-12-05, TASK 06 FINAL-01: durations are calculated only from a confirmed event time; incomplete and estimated times are shown separately). 0.2-draft (TASK 05: period by event time — BR-24, D-49; late records; AIM-11 in the reference row). v0.1 — in commit `a34c26d` |
+| Status | **Draft for HG-01b.** All KPIs are PRELIMINARY; the direction of TASK 04 was accepted by the student for further work (2026-12-05), the corrected version was not approved by the student and not reviewed by the teacher |
+| Canonical source | [`specs/001-stage-one/spec.md`](../../specs/001-stage-one/spec.md) §5.1. Section §2 of this document is a **copy**; if they differ, the specification is right. Copying — `python3 validation/scripts/sync_requirements.py`, comparison — the validator (W1) |
+| Definition | "Key performance indicators (KPI) are quantitatively measurable parameters that reflect the degree to which a goal is achieved" (SRC-05 p. 13) |
+| Executable check | `python3 validation/scripts/reference_model.py` — group Q12 calculates the KPIs on the synthetic set of §4 and compares the result with the manual calculation of this document |
 
-**Главное ограничение.** Цех не измерялся, данных эксплуатации нет. Поэтому у каждого KPI вместо значения AS-IS указано «нет исходных измерений», а цель задаётся **методом** (базовая линия за первые три месяца эксплуатации и решение руководства, OQ-11). Любое число без источника помечено «инженерная цель, требует валидации». Числа в §4 — **СИНТЕТИЧЕСКИЕ ДАННЫЕ** для проверки формул, а не измерения.
+**Main limitation.** The workshop has not been measured; there are no operating data. Therefore every KPI has "no baseline measurements" instead of an AS-IS value, and the target is set by a **method** (a baseline over the first three months of operation and a decision of the management, OQ-11). Any number without a source is marked "engineering target, requires validation". The numbers in §4 are **SYNTHETIC DATA** for checking the formulas, not measurements.
 
-**Метки.** Состав KPI, формулы и правила расчёта — DESIGN_DECISION (D-37); правила подсчёта отчётов, на которые опираются KPI, — DESIGN_DECISION (D-36) на основе допущений A-11, A-12, A-18, A-24, A-25.
+**Labels.** The set of KPIs, the formulas and the calculation rules are DESIGN_DECISION (D-37); the report counting rules on which the KPIs rely are DESIGN_DECISION (D-36) based on assumptions A-11, A-12, A-18, A-24, A-25.
 
-## 1. KPI и смежные понятия
+## 1. KPIs and related concepts
 
-KPI показывает, насколько процесс достигает бизнес-цели (BG). Поэтому в каталог не включены величины, которые измеряют что-то другое:
+A KPI shows how well a process achieves a business goal (BG). Therefore quantities that measure something else are not included in the catalogue:
 
-| Категория (TASK 04 §3) | Что измеряет | Где в проекте | KPI? |
+| Category (TASK 04 §3) | What it measures | Where in the project | KPI? |
 |---|---|---|---|
-| Показатели процесса | Объём и длительность прохождения изделия по процессу | KPI-01, KPI-02, KPI-07, KPI-08, KPI-09 | Да |
-| Показатели качества | Доля брака и отказов: продукции, комплектующих, сборки | KPI-03, KPI-04, KPI-05, KPI-06 | Да |
-| Качество системы | Время отклика, доступность, восстановление, аудит | NFR-01 … NFR-17 (spec §17, [`06`](06-nonfunctional-requirements.md)) | Нет — нефункциональные требования |
-| Качество ИИ-компонента | Точность рекомендаций, отказы, невалидные ответы, время ответа | AIM-01 … AIM-11 (spec §18.1, [`10`](10-ai-requirements.md)) | Нет — метрики компонента |
-| Отчёты | Обязательные выходные документы кейса | RPT-01 … RPT-03 (spec §14) | Нет — источник данных для KPI |
-| Критерии успеха проекта | Готовность проекта к защите | SC-01 … SC-06 (spec §19) | Нет |
+| Process indicators | Volume and duration of a product's passage through the process | KPI-01, KPI-02, KPI-07, KPI-08, KPI-09 | Yes |
+| Quality indicators | Share of defects and failures: of products, components, assembly | KPI-03, KPI-04, KPI-05, KPI-06 | Yes |
+| System quality | Response time, availability, recovery, audit | NFR-01 … NFR-17 (spec §17, [`06`](06-nonfunctional-requirements.md)) | No — non-functional requirements |
+| Quality of the AI component | Accuracy of recommendations, refusals, invalid responses, response time | AIM-01 … AIM-11 (spec §18.1, [`10`](10-ai-requirements.md)) | No — metrics of the component |
+| Reports | Mandatory output documents of the case | RPT-01 … RPT-03 (spec §14) | No — a data source for KPIs |
+| Project success criteria | Readiness of the project for the defence | SC-01 … SC-06 (spec §19) | No |
 
-### 1.1 Отчёт и KPI
+### 1.1 Report and KPI
 
-Отчёт кейса — документ, который система обязана выдавать (C-15 … C-17). KPI — число, которое сравнивают с целью. Отчёт может быть источником KPI, но не заменяет его:
+A report of the case is a document that the system must produce (C-15 … C-17). A KPI is a number that is compared with a target. A report can be a source of a KPI but does not replace it:
 
-| Отчёт (дословно) | Что даёт отчёт | Связанный KPI | Чем KPI отличается |
+| Report (verbatim) | What the report gives | Related KPI | How the KPI differs |
 |---|---|---|---|
-| RPT-01 «Количество собранных компьютеров за период» | Счётчик и разрезы по типу производства | KPI-01 | То же число, но сравнивается с плановым выпуском (цель) |
-| RPT-02 «Количество бракованных компьютеров за период в разрезе сборщиков» | Число изделий с отрицательной попыткой по сборщикам (предварительно, A-11) | KPI-03, KPI-06 | KPI-03 — доля первых попыток без отказа по всем изделиям; KPI-06 — доля ошибок сборки среди установленных причин. Оба — доли, а не счётчики; ни один не оценивает конкретного сборщика |
-| RPT-03 «Список наиболее часто выходящих из строя комплектующих за период» | Число различных экземпляров с подтверждённым дефектом по позициям | KPI-04, KPI-05 | Доли с понятным знаменателем: проверенные экземпляры (KPI-04) или установленные экземпляры (KPI-05) |
+| RPT-01 "Number of computers assembled per period" | A count and breakdowns by production type | KPI-01 | The same number, but compared with the planned output (the target) |
+| RPT-02 "Number of defective computers per period, by assembler" | Number of products with a negative attempt, by assembler (preliminary, A-11) | KPI-03, KPI-06 | KPI-03 — share of first attempts without a failure over all products; KPI-06 — share of assembly errors among the established causes. Both are shares, not counts; neither assesses a particular assembler |
+| RPT-03 "List of the components that fail most often, per period" | Number of distinct items with a confirmed defect, by item type | KPI-04, KPI-05 | Shares with a clear denominator: inspected items (KPI-04) or installed items (KPI-05) |
 
-### 1.2 Частота и доля
+### 1.2 Frequency and share
 
-RPT-03 ранжирует позиции **по частоте** (количеству дефектных экземпляров). Частота зависит от того, сколько экземпляров позиции прошло через цех: позиция, которую ставят в каждый компьютер, наберёт больше дефектов, чем редкая, даже при лучшем качестве. **Доля** (KPI-05) делит число отказов на число установленных экземпляров той же позиции и поэтому сравнима между позициями. Обе величины нужны: частота показывает, где больше всего работы, доля — где хуже качество. При малом знаменателе доля неустойчива, поэтому используется порог n_min и пометка «мало данных».
+RPT-03 ranks the item types **by frequency** (number of defective items). Frequency depends on how many items of a type passed through the workshop: a type that is installed in every computer collects more defects than a rare one, even with better quality. A **share** (KPI-05) divides the number of failures by the number of installed items of the same type and is therefore comparable between types. Both quantities are needed: frequency shows where there is most work, the share shows where quality is worse. With a small denominator the share is unstable, so a threshold n_min and the mark "insufficient data" are used.
 
-## 2. Каталог KPI (копия spec §5.1)
+## 2. KPI catalogue (copy of spec §5.1)
 
 <!-- SYNC:KPI:BEGIN -->
-**Определение.** «Ключевые показатели результативности (КПР) (Key performance indicator (KPI)) — количественно измеримые параметры, отражающие степень достижения цели» (SRC-05 стр. 13). KPI связывает цель (BG), процесс (BP), формулу и целевое значение.
+**Definition.** "Key performance indicators (KPI) are quantitatively measurable parameters that reflect the degree to which a goal is achieved" (SRC-05 p. 13). A KPI links a goal (BG), a process (BP), a formula and a target value.
 
-**Что не является KPI бизнес-процесса** (DESIGN_DECISION):
-- обязательный отчёт кейса (RPT-01 … RPT-03, §14) — выходной документ; отчёт может быть источником данных KPI, но сам KPI не является;
-- атрибут качества системы (время отклика, доступность) — НФТ (§17);
-- качество ИИ-компонента — метрики AIM (§18.1);
-- критерий успеха проекта — SC (§19).
+**What is not a business-process KPI** (DESIGN_DECISION):
+- a mandatory report of the case (RPT-01 … RPT-03, §14) is an output document; a report can be a data source of a KPI, but is not a KPI itself;
+- a quality attribute of the system (response time, availability) is an NFR (§17);
+- the quality of the AI component is measured by the AIM metrics (§18.1);
+- a project success criterion is an SC (§19).
 
-**Общие правила расчёта** (DESIGN_DECISION):
-1. Период — включительный интервал календарных дат по московскому времени (МСК), то есть полуоткрытый интервал [начало периода 00:00 МСК; день после конца периода 00:00 МСК). Событие относится к периоду по **времени события** (когда сборка завершена, попытка выполнена, дефект подтверждён), а не по времени его регистрации в системе (BR-24); строка импорта — по дате события из таблицы (FR-45). Поздно зарегистрированное событие учитывается в периоде, в котором оно произошло.
-2. Длительности считаются в календарных часах между **временами событий** (BR-24): рабочий календарь цеха не известен (OQ-11). Событие с неполным или оценочным временем (строка импорта только с датой или с оценочной датой, BR-24) в расчёт длительностей не входит; число таких событий показывается отдельно.
-3. В расчёт не входят аннулированные записи (NFR-17) и строки импорта, исключённые как дубликаты (BR-22).
-4. Нулевой знаменатель даёт значение «нет данных», а не 0 %. Если знаменатель меньше порога n_min, значение показывается с пометкой «мало данных» и не используется для сравнения.
-5. Значений AS-IS нет: «нет исходных измерений». Цель задаётся методом (базовая линия за первые три месяца эксплуатации и решение руководства, OQ-11). Любое числовое значение без источника — «инженерная цель, требует валидации».
-6. Синтетический пример расчёта всех KPI — `docs/stage-01/07-business-kpis.md` §4 (СИНТЕТИЧЕСКИЕ ДАННЫЕ, не измерения).
+**General calculation rules** (DESIGN_DECISION):
+1. A period is an inclusive interval of calendar dates in Moscow time (MSK), that is, the half-open interval [start of the period 00:00 MSK; the day after the end of the period 00:00 MSK). An event is assigned to a period by its **event time** (when the assembly was completed, the attempt performed, the defect confirmed), not by the time it was registered in the system (BR-24); an import row by the event date from the spreadsheet (FR-45). A late-registered event is counted in the period in which it happened.
+2. Durations are calculated in calendar hours between **event times** (BR-24): the workshop's working calendar is not known (OQ-11). An event with an incomplete or estimated time (an import row with a date only or with an estimated date, BR-24) is excluded from durations; the number of such events is shown separately.
+3. Cancelled records (NFR-17) and import rows excluded as duplicates (BR-22) are not counted.
+4. A zero denominator gives the value "no data", not 0 %. If the denominator is below the threshold n_min, the value is shown with the mark "few data" and is not used for comparison.
+5. There are no AS-IS values: "no baseline measurements". The target is set by a method (a baseline over the first three months of operation and a management decision, OQ-11). Any numeric value without a source is an "engineering target, requires validation".
+6. A synthetic calculation example of all KPIs is in `docs/stage-01/07-business-kpis.md` §4 (SYNTHETIC DATA, not measurements).
 
-#### KPI-01. Выпуск собранных компьютеров за период
-- **Класс.** Результативность процесса.
-- **Цель и процесс.** BG-01; BP-03 (в составе BP-00).
-- **Формула.** KPI-01 = |{изделие p : дата завершения первичной сборки p ∈ период}|.
-- **Числитель и знаменатель.** Счётчик; знаменателя нет.
-- **Единица и период.** Компьютеры, шт.; месяц или любой период по запросу.
-- **Источник данных.** ENT-09, ENT-02, ENT-01; сверенные строки импорта (ENT-19, FR-45). Значение совпадает с основным счётчиком RPT-01.
-- **Ответственная роль.** Мастер цеха (ACT-03); потребитель — руководство (ACT-11).
-- **Интерпретация.** Объём выпуска по обоим типам производства. RPT-01 даёт значение и разрезы; KPI сравнивает его с целью.
-- **Цель или метод.** Нет исходных измерений. Цель — плановый выпуск за период, утверждаемый руководством (OQ-11); до утверждения — базовая линия.
-- **ФТ / НФТ.** FR-07, FR-23, FR-45; NFR-03, NFR-16.
-- **Условия качества данных.** Одна запись о первичной сборке на изделие (BR-05); дубликаты импорта исключены (BR-22).
-- **Пропуски и нулевой знаменатель.** Знаменателя нет; 0 — допустимое значение. Если за период есть отклонённый файл импорта (FR-26) без последующей успешной загрузки, значение помечается «данные неполные».
+#### KPI-01. Output of assembled computers per period
+- **Class.** Process effectiveness.
+- **Goal and process.** BG-01; BP-03 (within BP-00).
+- **Formula.** KPI-01 = |{product p : completion date of the primary assembly of p ∈ period}|.
+- **Numerator and denominator.** A counter; no denominator.
+- **Unit and period.** Computers, pcs; a month or any period on request.
+- **Data source.** ENT-09, ENT-02, ENT-01; reconciled import rows (ENT-19, FR-45). The value equals the main counter of RPT-01.
+- **Responsible role.** Workshop foreman (ACT-03); consumer — management (ACT-11).
+- **Interpretation.** Output volume for both production types. RPT-01 gives the value and its breakdowns; the KPI compares it with the target.
+- **Target or method.** No baseline measurements. The target is the planned output for the period, approved by management (OQ-11); until it is approved — the baseline.
+- **FR / NFR.** FR-07, FR-23, FR-45; NFR-03, NFR-16.
+- **Data-quality conditions.** One primary-assembly record per product (BR-05); import duplicates are excluded (BR-22).
+- **Gaps and zero denominator.** No denominator; 0 is a valid value. If there is a rejected import file in the period (FR-26) without a later successful load, the value is marked "data incomplete".
 
-#### KPI-02. Среднее время прохождения изделия от сборки до отпуска
-- **Класс.** Эффективность процесса (время).
-- **Цель и процесс.** BG-01; BP-03 … BP-07.
-- **Формула.** KPI-02 = Σ_{p ∈ H} (t_отпуска(p) − t_сборки(p)) / |H|, где H — изделия, отпуск которых (ENT-14) состоялся в периоде (время события, BR-24).
-- **Числитель и знаменатель.** Сумма длительностей, ч; |H|.
-- **Единица и период.** Часы (календарные); месяц. Дополнительно показывается медиана.
-- **Источник данных.** ENT-09 (дата завершения первичной сборки), ENT-14 (дата отпуска).
-- **Ответственная роль.** ACT-03.
-- **Интерпретация.** Время между сборкой и передачей отделу продаж. Рост указывает на задержки теста, диагностики, ожидания замены или присвоения номера; составляющие — KPI-07 и KPI-09.
-- **Цель или метод.** Нет исходных измерений. Базовая линия; цель — снижение относительно неё, величину утверждает руководство (инженерная цель, требует валидации).
-- **ФТ / НФТ.** FR-07, FR-16; NFR-16.
-- **Условия качества данных.** Обе отметки — время события (BR-24); у изделия ровно одна запись о сборке и одна запись об отпуске.
-- **Пропуски и нулевой знаменатель.** Изделие без одной из отметок (например, импортированное) исключается и показывается отдельно: «исключено: нет отметки времени». |H| = 0 → «нет данных».
+#### KPI-02. Mean lead time of a product from assembly to handover
+- **Class.** Process efficiency (time).
+- **Goal and process.** BG-01; BP-03 … BP-07.
+- **Formula.** KPI-02 = Σ_{p ∈ H} (t_handover(p) − t_assembly(p)) / |H|, where H is the set of products whose handover (ENT-14) took place in the period (event time, BR-24).
+- **Numerator and denominator.** Sum of durations, h; |H|.
+- **Unit and period.** Hours (calendar); month. The median is shown as well.
+- **Data source.** ENT-09 (completion date of the primary assembly), ENT-14 (handover date).
+- **Responsible role.** ACT-03.
+- **Interpretation.** The time between assembly and transfer to the sales department. Growth points to delays in testing, diagnosis, waiting for a replacement or assigning a number; the components are KPI-07 and KPI-09.
+- **Target or method.** No baseline measurements. A baseline; the target is a reduction relative to it, its size approved by management (engineering target, requires validation).
+- **FR / NFR.** FR-07, FR-16; NFR-16.
+- **Data-quality conditions.** Both timestamps are event times (BR-24); a product has exactly one assembly record and one handover record.
+- **Gaps and zero denominator.** A product without one of the timestamps (for example, an imported one) is excluded and shown separately: "excluded: no timestamp". |H| = 0 → "no data".
 
-#### KPI-03. Доля изделий, прошедших выходной тест с первой попытки (FPY)
-- **Класс.** Качество продукции и процесса сборки.
-- **Цель и процесс.** BG-02; BP-04.
-- **Формула.** FPY = |{p : попытка № 1 изделия p выполнена в периоде и пройдена}| / |{p : попытка № 1 изделия p выполнена в периоде}| × 100 %.
-- **Числитель и знаменатель.** Изделия с положительной первой попыткой; изделия с первой попыткой в периоде. Попытки № 2 и далее не входят ни в числитель, ни в знаменатель; отрицательная попытка № 1 остаётся в знаменателе и тогда, когда повторный тест разрешён по основанию FR-46 (OQ-28).
-- **Единица и период.** %; месяц.
-- **Источник данных.** ENT-10.
-- **Ответственная роль.** Данные — контролёр-тестировщик (ACT-02); владелец показателя — ACT-03.
-- **Интерпретация.** Доля изделий без дефектов, выявляемых выходным тестом. Снижение — сигнал проблем сборки или комплектующих; причины — KPI-06 и RPT-03. FPY — доля; RPT-02 — количество изделий с отрицательной попыткой по сборщикам, без знаменателя.
-- **Цель или метод.** Нет исходных измерений. Цель — не ниже базовой линии; величину утверждает руководство (инженерная цель, требует валидации).
-- **ФТ / НФТ.** FR-09, FR-10; NFR-16, NFR-17.
-- **Условия качества данных.** Номер попытки присваивает система (FR-09); у изделия ровно одна попытка № 1.
-- **Пропуски и нулевой знаменатель.** Нет первых попыток в периоде → «нет данных». Строка импорта без номера попытки — ошибка шаблона, файл отклоняется (FR-26).
+#### KPI-03. Share of products that passed the final test at the first attempt (FPY)
+- **Class.** Quality of the product and the assembly process.
+- **Goal and process.** BG-02; BP-04.
+- **Formula.** FPY = |{p : attempt No. 1 of product p was performed in the period and passed}| / |{p : attempt No. 1 of product p was performed in the period}| × 100 %.
+- **Numerator and denominator.** Products with a positive first attempt; products with a first attempt in the period. Attempts No. 2 and later enter neither the numerator nor the denominator; a negative attempt No. 1 stays in the denominator even when a repeat test is allowed with a justification under FR-46 (OQ-28).
+- **Unit and period.** %; month.
+- **Data source.** ENT-10.
+- **Responsible role.** Data — inspector-tester (ACT-02); owner of the indicator — ACT-03.
+- **Interpretation.** The share of products without defects detected by the final test. A decrease signals problems with assembly or components; the causes are shown by KPI-06 and RPT-03. FPY is a share; RPT-02 is the number of products with a negative attempt by assembler, without a denominator.
+- **Target or method.** No baseline measurements. The target is not below the baseline; its size is approved by management (engineering target, requires validation).
+- **FR / NFR.** FR-09, FR-10; NFR-16, NFR-17.
+- **Data-quality conditions.** The attempt number is assigned by the system (FR-09); a product has exactly one attempt No. 1.
+- **Gaps and zero denominator.** No first attempts in the period → "no data". An import row without an attempt number is a template error, and the file is rejected (FR-26).
 
-#### KPI-04. Доля брака на входном контроле
-- **Класс.** Качество поступающих комплектующих.
-- **Цель и процесс.** BG-02; BP-02.
-- **Формула.** KPI-04 = |{экземпляры с отрицательным результатом входного контроля в периоде}| / |{экземпляры с результатом входного контроля в периоде}| × 100 %; разрез — номенклатурная позиция.
-- **Числитель и знаменатель.** Экземпляры с отрицательным результатом; все проверенные экземпляры. Каждый экземпляр — один раз (внутренний идентификатор, FR-44).
-- **Единица и период.** %; месяц.
-- **Источник данных.** ENT-07, ENT-06, ENT-03.
-- **Ответственная роль.** Данные — ACT-02; владелец — ACT-03.
-- **Интерпретация.** Качество комплектующих, поступающих со склада; рост по позиции — повод для обращения к складу (за границей системы, C-06).
-- **Цель или метод.** Нет исходных измерений. Базовая линия.
-- **ФТ / НФТ.** FR-05, FR-06, FR-44.
-- **Условия качества данных.** Входной контроль каждого экземпляра (A-06); при выборочном контроле (OQ-03) смысл показателя меняется.
-- **Пропуски и нулевой знаменатель.** Нет результатов в периоде → «нет данных»; по позиции со знаменателем меньше n_min → «мало данных».
+#### KPI-04. Defect rate at incoming inspection
+- **Class.** Quality of incoming components.
+- **Goal and process.** BG-02; BP-02.
+- **Formula.** KPI-04 = |{items with a negative incoming-inspection result in the period}| / |{items with an incoming-inspection result in the period}| × 100 %; breakdown by item type.
+- **Numerator and denominator.** Items with a negative result; all inspected items. Each item counts once (internal identifier, FR-44).
+- **Unit and period.** %; month.
+- **Data source.** ENT-07, ENT-06, ENT-03.
+- **Responsible role.** Data — ACT-02; owner — ACT-03.
+- **Interpretation.** Quality of the components coming from the warehouse; growth for an item type is a reason to contact the warehouse (outside the system boundary, C-06).
+- **Target or method.** No baseline measurements. A baseline.
+- **FR / NFR.** FR-05, FR-06, FR-44.
+- **Data-quality conditions.** Incoming inspection of every item (A-06); with sample inspection (OQ-03) the meaning of the indicator changes.
+- **Gaps and zero denominator.** No results in the period → "no data"; for an item type with a denominator below n_min → "few data".
 
-#### KPI-05. Доля отказов номенклатурной позиции на выходном контроле
-- **Класс.** Качество комплектующих в изделиях.
-- **Цель и процесс.** BG-02; BP-05.
-- **Формула.** Для позиции X: KPI-05(X) = |{экземпляры X, установленные в изделия в периоде, по которым на дату расчёта подтверждён дефект стадии «выходной контроль»}| / |{экземпляры X, установленные в изделия в периоде (первичная сборка или замена)}| × 100 %.
-- **Числитель и знаменатель.** Когорта установленных в периоде экземпляров X; числитель — её подмножество, поэтому значение лежит в диапазоне 0 … 100 %. Дата расчёта показывается: значение за недавний период может расти, пока изделия ещё тестируются.
-- **Единица и период.** %; месяц или квартал.
-- **Источник данных.** ENT-09 (исходный состав), ENT-12 (установка замены), ENT-11, ENT-06, ENT-03.
-- **Ответственная роль.** ACT-03.
-- **Интерпретация.** Частота отказов позиции с учётом объёма её использования. RPT-03 ранжирует позиции по количеству подтверждённых дефектов, и часто используемая позиция может лидировать только из-за объёма; KPI-05 сравнивает доли.
-- **Цель или метод.** Нет исходных измерений. Порог n_min = 20 установленных экземпляров позиции за период (инженерная цель, требует валидации).
-- **ФТ / НФТ.** FR-07, FR-11, FR-25, FR-34, FR-44.
-- **Условия качества данных.** Дефект относится к экземпляру по внутреннему идентификатору; экземпляр учитывается один раз.
-- **Пропуски и нулевой знаменатель.** Нет установок X → «нет данных»; знаменатель меньше n_min → «мало данных».
+#### KPI-05. Failure rate of an item type at final inspection
+- **Class.** Quality of components in products.
+- **Goal and process.** BG-02; BP-05.
+- **Formula.** For item type X: KPI-05(X) = |{items of X installed in products in the period for which a defect of the "final inspection" stage is confirmed at the calculation date}| / |{items of X installed in products in the period (primary assembly or replacement)}| × 100 %.
+- **Numerator and denominator.** The cohort of items of X installed in the period; the numerator is a subset of it, so the value lies in the range 0 … 100 %. The calculation date is shown: the value for a recent period can grow while products are still being tested.
+- **Unit and period.** %; month or quarter.
+- **Data source.** ENT-09 (original configuration), ENT-12 (installation of a replacement), ENT-11, ENT-06, ENT-03.
+- **Responsible role.** ACT-03.
+- **Interpretation.** The failure frequency of an item type, taking its usage volume into account. RPT-03 ranks item types by the number of confirmed defects, and a frequently used item type can lead only because of its volume; KPI-05 compares rates.
+- **Target or method.** No baseline measurements. Threshold n_min = 20 installed items of the type per period (engineering target, requires validation).
+- **FR / NFR.** FR-07, FR-11, FR-25, FR-34, FR-44.
+- **Data-quality conditions.** A defect is assigned to an item by its internal identifier; an item counts once.
+- **Gaps and zero denominator.** No installations of X → "no data"; denominator below n_min → "few data".
 
-#### KPI-06. Доля ошибок сборки среди установленных причин отказов
-- **Класс.** Качество сборки.
-- **Цель и процесс.** BG-02; BP-05.
-- **Формула.** KPI-06 = |{находки с исходом «ошибка сборки подтверждена» в периоде}| / |{находки с исходом «ошибка сборки подтверждена» или «дефект комплектующего подтверждён» в периоде}| × 100 %.
-- **Числитель и знаменатель.** Находки «подозрение не подтверждено» и «причина не установлена» не входят ни в числитель, ни в знаменатель: причина по ним не установлена.
-- **Единица и период.** %; месяц. Разрез по сборщику — только для ACT-03 и ACT-11 (NFR-15).
-- **Источник данных.** ENT-20, ENT-09.
-- **Ответственная роль.** ACT-03.
-- **Интерпретация.** Помогает читать RPT-02: если у сборщика много изделий с отрицательной попыткой, но доля ошибок сборки мала, отказы связаны в основном с комплектующими. Показатель не оценивает вину сборщика.
-- **Цель или метод.** Нет исходных измерений. Базовая линия.
-- **ФТ / НФТ.** FR-24, FR-32, FR-35.
-- **Условия качества данных.** Каждая находка имеет доказательство (BR-17).
-- **Пропуски и нулевой знаменатель.** Нет находок с установленной причиной → «нет данных».
+#### KPI-06. Share of assembly errors among the established causes of failures
+- **Class.** Assembly quality.
+- **Goal and process.** BG-02; BP-05.
+- **Formula.** KPI-06 = |{findings with the outcome "assembly error confirmed" in the period}| / |{findings with the outcome "assembly error confirmed" or "component defect confirmed" in the period}| × 100 %.
+- **Numerator and denominator.** Findings "suspicion not confirmed" and "cause not established" enter neither the numerator nor the denominator: no cause was established for them.
+- **Unit and period.** %; month. The breakdown by assembler is available only to ACT-03 and ACT-11 (NFR-15).
+- **Data source.** ENT-20, ENT-09.
+- **Responsible role.** ACT-03.
+- **Interpretation.** Helps to read RPT-02: if an assembler has many products with a negative attempt but the share of assembly errors is small, the failures are mainly related to the components. The indicator does not assess the assembler's fault.
+- **Target or method.** No baseline measurements. A baseline.
+- **FR / NFR.** FR-24, FR-32, FR-35.
+- **Data-quality conditions.** Every finding has evidence (BR-17).
+- **Gaps and zero denominator.** No findings with an established cause → "no data".
 
-#### KPI-07. Среднее время диагностики
-- **Класс.** Эффективность процесса (время); связан с BG-05.
-- **Цель и процесс.** BG-05; BP-05.
-- **Формула.** Эпизод диагностики начинается отрицательной попыткой выходного теста и заканчивается первой находкой с установленной причиной. KPI-07 = Σ длительностей эпизодов, завершённых в периоде / число таких эпизодов.
-- **Числитель и знаменатель.** Сумма длительностей, ч; число завершённых эпизодов. Время приостановки (FR-42) входит в длительность и показывается отдельно.
-- **Единица и период.** Часы (календарные); месяц.
-- **Источник данных.** ENT-10, ENT-20, ENT-22.
-- **Ответственная роль.** Данные — ACT-02; владелец — ACT-03.
-- **Интерпретация.** Скорость установления причины отказа. Разница этого показателя «с ИИ» и «без ИИ» сама по себе не доказывает эффект ИИ: нужна контролируемая оценка (AI-16).
-- **Цель или метод.** Нет исходных измерений. Базовая линия; цель BG-05 — снижение, величина — инженерная цель, требует валидации.
-- **ФТ / НФТ.** FR-09, FR-32, FR-42, FR-43.
-- **Условия качества данных.** Отметки времени попытки и находки — время события (BR-24); находка с доказательством (BR-17).
-- **Пропуски и нулевой знаменатель.** Открытые эпизоды (причина на конец периода не установлена) в среднее не входят и показываются отдельно: число и возраст (FR-43). Нет завершённых эпизодов → «нет данных».
+#### KPI-07. Mean diagnosis time
+- **Class.** Process efficiency (time); related to BG-05.
+- **Goal and process.** BG-05; BP-05.
+- **Formula.** A diagnosis episode starts with a negative final-test attempt and ends with the first finding with an established cause. KPI-07 = Σ of the durations of the episodes completed in the period / number of such episodes.
+- **Numerator and denominator.** Sum of durations, h; number of completed episodes. Suspension time (FR-42) is included in the duration and shown separately.
+- **Unit and period.** Hours (calendar); month.
+- **Data source.** ENT-10, ENT-20, ENT-22.
+- **Responsible role.** Data — ACT-02; owner — ACT-03.
+- **Interpretation.** The speed of establishing the cause of a failure. A difference of this indicator "with AI" and "without AI" does not by itself prove an effect of the AI: a controlled evaluation is needed (AI-16).
+- **Target or method.** No baseline measurements. A baseline; the target of BG-05 is a reduction, its size an engineering target that requires validation.
+- **FR / NFR.** FR-09, FR-32, FR-42, FR-43.
+- **Data-quality conditions.** The timestamps of the attempt and the finding are event times (BR-24); a finding has evidence (BR-17).
+- **Gaps and zero denominator.** Open episodes (cause not established at the end of the period) are excluded from the mean and shown separately: number and age (FR-43). No completed episodes → "no data".
 
-#### KPI-08. Среднее время от отпуска до оформления гарантийного талона
-- **Класс.** Эффективность процесса (полнота документов).
-- **Цель и процесс.** BG-03; BP-07, BP-08.
-- **Формула.** KPI-08 = Σ_{p ∈ W} (t_талона(p) − t_отпуска(p)) / |W|, где W — изделия, гарантийный талон которых оформлен в периоде.
-- **Числитель и знаменатель.** Сумма длительностей, ч; |W|.
-- **Единица и период.** Часы (календарные); месяц.
-- **Источник данных.** ENT-14, ENT-15.
-- **Ответственная роль.** ACT-03.
-- **Интерпретация.** Задержка оформления гарантии после передачи изделия; долгое ожидание — риск неполных гарантийных данных.
-- **Цель или метод.** Нет исходных измерений. Базовая линия.
-- **ФТ / НФТ.** FR-16, FR-17, FR-36, FR-41.
-- **Условия качества данных.** Талон оформляется только после отпуска (BR-11), поэтому длительность неотрицательна.
-- **Пропуски и нулевой знаменатель.** Изделия без талона на конец периода в среднее не входят и показываются отдельно (FR-41). |W| = 0 → «нет данных».
+#### KPI-08. Mean time from handover to issuing the warranty card
+- **Class.** Process efficiency (completeness of documents).
+- **Goal and process.** BG-03; BP-07, BP-08.
+- **Formula.** KPI-08 = Σ_{p ∈ W} (t_card(p) − t_handover(p)) / |W|, where W is the set of products whose warranty card was issued in the period.
+- **Numerator and denominator.** Sum of durations, h; |W|.
+- **Unit and period.** Hours (calendar); month.
+- **Data source.** ENT-14, ENT-15.
+- **Responsible role.** ACT-03.
+- **Interpretation.** The delay in issuing the warranty after the product is handed over; a long wait is a risk of incomplete warranty data.
+- **Target or method.** No baseline measurements. A baseline.
+- **FR / NFR.** FR-16, FR-17, FR-36, FR-41.
+- **Data-quality conditions.** The card is issued only after handover (BR-11), so the duration is non-negative.
+- **Gaps and zero denominator.** Products without a card at the end of the period are excluded from the mean and shown separately (FR-41). |W| = 0 → "no data".
 
-#### KPI-09. Среднее время ожидания заменяющего экземпляра
-- **Класс.** Эффективность процесса (взаимодействие со складом).
-- **Цель и процесс.** BG-01, BG-03; BP-05.
-- **Формула.** KPI-09 = Σ_{r ∈ Q} (t_получения(r) − t_запроса(r)) / |Q|, где Q — запросы на замену, по которым в периоде зарегистрировано получение экземпляра, прошедшего проверку BR-08 (FR-33).
-- **Числитель и знаменатель.** Сумма длительностей, ч; |Q|. Отклонённый экземпляр (BR-08) ожидание не завершает.
-- **Единица и период.** Часы (календарные); месяц.
-- **Источник данных.** ENT-12.
-- **Ответственная роль.** ACT-03.
-- **Интерпретация.** Сколько изделия ждут комплектующие; при заменах — основная составляющая KPI-02.
-- **Цель или метод.** Нет исходных измерений. Цель согласуется со складом (за границей системы).
-- **ФТ / НФТ.** FR-12, FR-33, FR-38, FR-43.
-- **Условия качества данных.** Отметки запроса и получения — время события (BR-24).
-- **Пропуски и нулевой знаменатель.** Открытые запросы на конец периода в среднее не входят и показываются отдельно (FR-43). |Q| = 0 → «нет данных».
+#### KPI-09. Mean waiting time for a replacement item
+- **Class.** Process efficiency (interaction with the warehouse).
+- **Goal and process.** BG-01, BG-03; BP-05.
+- **Formula.** KPI-09 = Σ_{r ∈ Q} (t_receipt(r) − t_request(r)) / |Q|, where Q is the set of replacement requests for which the receipt of an item that passed the BR-08 check was registered in the period (FR-33).
+- **Numerator and denominator.** Sum of durations, h; |Q|. A rejected item (BR-08) does not end the wait.
+- **Unit and period.** Hours (calendar); month.
+- **Data source.** ENT-12.
+- **Responsible role.** ACT-03.
+- **Interpretation.** How long products wait for components; with replacements it is the main component of KPI-02.
+- **Target or method.** No baseline measurements. The target is agreed with the warehouse (outside the system boundary).
+- **FR / NFR.** FR-12, FR-33, FR-38, FR-43.
+- **Data-quality conditions.** The timestamps of the request and the receipt are event times (BR-24).
+- **Gaps and zero denominator.** Open requests at the end of the period are excluded from the mean and shown separately (FR-43). |Q| = 0 → "no data".
 
-**Рассмотрены и не включены** (DESIGN_DECISION): производительность сборщика (нет данных о рабочем времени, OQ-11); доля изделий с отрицательной попыткой (дублирует FPY и RPT-02); доля заказов, выполненных в срок (в кейсе нет сроков заказов); полнота прослеживаемости (критерий успеха SC-02, а не показатель процесса).
+**Considered and not included** (DESIGN_DECISION): assembler productivity (no data on working time, OQ-11); share of products with a negative attempt (duplicates FPY and RPT-02); share of orders completed on time (the case has no order deadlines); completeness of traceability (success criterion SC-02, not a process indicator).
 <!-- SYNC:KPI:END -->
 
-## 3. Сводка
+## 3. Summary
 
-| KPI | Категория | Тип величины | BG | AS-IS | Цель |
+| KPI | Category | Kind of quantity | BG | AS-IS | Target |
 |---|---|---|---|---|---|
-| KPI-01 | Процесс | Счётчик | BG-01 | нет исходных измерений | План выпуска (OQ-11) |
-| KPI-02 | Процесс | Средняя длительность, ч | BG-01 | нет исходных измерений | Базовая линия → снижение |
-| KPI-03 | Качество | Доля, % | BG-02 | нет исходных измерений | Не ниже базовой линии |
-| KPI-04 | Качество | Доля, % | BG-02 | нет исходных измерений | Базовая линия |
-| KPI-05 | Качество | Доля, % (по позиции) | BG-02 | нет исходных измерений | Базовая линия; n_min — инженерная цель, требует валидации |
-| KPI-06 | Качество | Доля, % | BG-02 | нет исходных измерений | Базовая линия |
-| KPI-07 | Процесс | Средняя длительность, ч | BG-05 | нет исходных измерений | Базовая линия → снижение |
-| KPI-08 | Процесс | Средняя длительность, ч | BG-03 | нет исходных измерений | Базовая линия |
-| KPI-09 | Процесс | Средняя длительность, ч | BG-01, BG-03 | нет исходных измерений | Согласуется со складом |
+| KPI-01 | Process | Count | BG-01 | no baseline measurements | Output plan (OQ-11) |
+| KPI-02 | Process | Mean duration, h | BG-01 | no baseline measurements | Baseline → reduction |
+| KPI-03 | Quality | Share, % | BG-02 | no baseline measurements | Not below the baseline |
+| KPI-04 | Quality | Share, % | BG-02 | no baseline measurements | Baseline |
+| KPI-05 | Quality | Share, % (by item type) | BG-02 | no baseline measurements | Baseline; n_min — engineering target, requires validation |
+| KPI-06 | Quality | Share, % | BG-02 | no baseline measurements | Baseline |
+| KPI-07 | Process | Mean duration, h | BG-05 | no baseline measurements | Baseline → reduction |
+| KPI-08 | Process | Mean duration, h | BG-03 | no baseline measurements | Baseline |
+| KPI-09 | Process | Mean duration, h | BG-01, BG-03 | no baseline measurements | Agreed with the warehouse |
 
-Девять KPI покрывают цели BG-01 … BG-05 и процессы BP-02 … BP-09. Для BG-04 (отчёты без ручной консолидации) отдельный KPI не введён: её выполнение проверяется критериями приёмки отчётов (AC-41 … AC-45, AC-68 … AC-71), а не показателем процесса.
+Nine KPIs cover goals BG-01 … BG-05 and processes BP-02 … BP-09. No separate KPI was introduced for BG-04 (reports without manual consolidation): its achievement is checked by the acceptance criteria of the reports (AC-41 … AC-45, AC-68 … AC-71), not by a process indicator.
 
-## 4. Синтетический пример расчёта
+## 4. Synthetic calculation example
 
 <!-- SYNTHETIC:BEGIN -->
-**СИНТЕТИЧЕСКИЕ ДАННЫЕ.** Набор придуман для проверки формул и правил подсчёта. Он не описывает реальный цех и не является измерением. Тот же набор построен в `validation/scripts/reference_model.py` (функция `kpi_dataset`, группа Q12); значения ниже посчитаны вручную, модель считает их независимо, и валидатор сравнивает результаты (KP3).
+**SYNTHETIC DATA.** The set was invented to check the formulas and the counting rules. It does not describe a real workshop and is not a measurement. The same set is built in `validation/scripts/reference_model.py` (function `kpi_dataset`, group Q12); the values below were calculated by hand, the model calculates them independently, and the validator compares the results (KP3).
 
-### 4.1 Состав набора
+### 4.1 Content of the set
 
-Период расчёта — ноябрь 2026 (2026-11-01 … 2026-11-30). Номенклатура: RAM, SSD, PSU — по одному экземпляру каждой позиции в изделии.
+Calculation period — November 2026 (2026-11-01 … 2026-11-30). Item types: RAM, SSD, PSU — one item of each type per product.
 
-| Основание | Тип | N | Изделия (в модели) | Сборщик |
+| Work order | Type | N | Products (in the model) | Assembler |
 |---|---|---|---|---|
-| O0 | PT-01 | 1 | P0 (O0/P1) — собрано в октябре | S1 |
+| O0 | PT-01 | 1 | P0 (O0/P1) — assembled in October | S1 |
 | O1 | PT-01 | 2 | P1 (O1/P1), P2 (O1/P2) | S1 |
 | O2 | PT-02 | 4 | P3 (O2/P1), P4 (O2/P2) — S2; P5 (O2/P3) — S1; P6 (O2/P4) — S2 | S1, S2 |
 
-Входной контроль 2026-11-01: 18 экземпляров оснований O1 и O2 — пройден; дополнительный экземпляр RAM основания O1 — **не пройден** (дефект без изделия). Экземпляры P0 проверены 2026-10-29. Заменяющие экземпляры R-RAM-1 и R-SSD-1 прошли входной контроль 2026-11-05 и 2026-11-13.
+Incoming inspection on 2026-11-01: 18 items of work orders O1 and O2 — passed; an additional RAM item of work order O1 — **failed** (a defect without a product). The items of P0 were inspected on 2026-10-29. The replacement items R-RAM-1 and R-SSD-1 passed incoming inspection on 2026-11-05 and 2026-11-13.
 
-### 4.2 Хронология изделий
+### 4.2 Timeline of the products
 
-| Изделие | События (дата 2026, время MSK) |
+| Product | Events (date 2026, time MSK) |
 |---|---|
-| P0 | сборка 10-30 10:00; тест № 1 пройден 11-02 09:00; номер 11-02 12:00; отпуск 11-03 10:00; талон 11-03 11:00 |
-| P1 | сборка 11-02 10:00; тест № 1 пройден 11-02 14:00; номер 11-02 15:00; отпуск 11-03 12:00; талон 11-04 12:00 |
-| P2 | сборка 11-03 10:00; тест № 1 не пройден 11-03 14:00; находка «дефект RAM» 11-04 09:00; запрос замены 11-04 10:00; получение R-RAM-1 11-06 10:00; установка 11-06 12:00; передача в отдел брака 11-06 13:00; тест № 2 пройден 11-06 15:00; номер 11-06 16:00; отпуск 11-07 10:00; талон 11-07 16:00 |
-| P3 | сборка 11-05 10:00; тест № 1 пройден 11-05 14:00; номер 11-05 15:00; отпуск 11-06 10:00; талон 11-06 11:00 |
-| P4 | сборка 11-06 10:00; тест № 1 не пройден 11-06 14:00; «подозрение на PSU не подтверждено» 11-06 16:00; «ошибка сборки подтверждена» 11-07 10:00; устранение 11-07 12:00; тест № 2 не пройден 11-07 14:00; «причина не установлена» 11-08 10:00; приостановка «нужен специалист по накопителям» 11-08 11:00; возобновление 11-10 09:00; находка «дефект SSD» 11-10 12:00; запрос 11-10 13:00; получение R-SSD-1 11-13 13:00; установка 11-13 15:00; тест № 3 пройден 11-13 16:00; номер 11-13 17:00; отпуск 11-14 10:00; **талон не оформлен** |
-| P5 | сборка 11-10 10:00; тест № 1 не пройден 11-10 14:00; находка «дефект RAM» 11-11 10:00; запрос замены 11-11 11:00; **замена не получена** |
-| P6 | сборка 11-28 10:00; тест № 1 пройден 11-28 14:00; номер 11-29 10:00; **не отпущено** |
+| P0 | assembly 10-30 10:00; test No. 1 passed 11-02 09:00; number 11-02 12:00; handover 11-03 10:00; warranty card 11-03 11:00 |
+| P1 | assembly 11-02 10:00; test No. 1 passed 11-02 14:00; number 11-02 15:00; handover 11-03 12:00; warranty card 11-04 12:00 |
+| P2 | assembly 11-03 10:00; test No. 1 failed 11-03 14:00; finding "RAM defect" 11-04 09:00; replacement request 11-04 10:00; receipt of R-RAM-1 11-06 10:00; installation 11-06 12:00; transfer to the rejects department 11-06 13:00; test No. 2 passed 11-06 15:00; number 11-06 16:00; handover 11-07 10:00; warranty card 11-07 16:00 |
+| P3 | assembly 11-05 10:00; test No. 1 passed 11-05 14:00; number 11-05 15:00; handover 11-06 10:00; warranty card 11-06 11:00 |
+| P4 | assembly 11-06 10:00; test No. 1 failed 11-06 14:00; "PSU suspicion not confirmed" 11-06 16:00; "assembly error confirmed" 11-07 10:00; correction 11-07 12:00; test No. 2 failed 11-07 14:00; "cause not established" 11-08 10:00; suspension "a storage-device specialist is needed" 11-08 11:00; resumption 11-10 09:00; finding "SSD defect" 11-10 12:00; request 11-10 13:00; receipt of R-SSD-1 11-13 13:00; installation 11-13 15:00; test No. 3 passed 11-13 16:00; number 11-13 17:00; handover 11-14 10:00; **no warranty card issued** |
+| P5 | assembly 11-10 10:00; test No. 1 failed 11-10 14:00; finding "RAM defect" 11-11 10:00; replacement request 11-11 11:00; **replacement not received** |
+| P6 | assembly 11-28 10:00; test No. 1 passed 11-28 14:00; number 11-29 10:00; **not handed over** |
 
-### 4.3 Ручной расчёт
+### 4.3 Manual calculation
 
 <!-- KPIEXAMPLE:BEGIN -->
-| Показатель | Расчёт | Значение |
+| Indicator | Calculation | Value |
 |---|---|---|
-| KPI-01 | Первичная сборка в ноябре: P1 … P6 (P0 собрано в октябре) | 6 |
-| KPI-02 | Отпуск в ноябре: P0 96 ч, P1 26 ч, P2 96 ч, P3 24 ч, P4 192 ч; 434 / 5 (медиана 96 ч) | 86,8 ч |
-| KPI-03 | Первые попытки в ноябре: P0, P1, P3, P6 пройдены; P2, P4, P5 — нет; 4 / 7 | 57,14 % |
-| KPI-04 | Входной контроль в ноябре: 18 + 1 + 2 заменяющих = 21 экземпляр, 1 отрицательный; 1 / 21 | 4,76 % |
-| KPI-05 RAM | Установлено в ноябре 7 экземпляров RAM (6 исходных + R-RAM-1); дефект выходного контроля — 2; 2 / 7, «мало данных» (7 < n_min = 20) | 28,57 % |
-| KPI-05 SSD | 7 экземпляров SSD (6 + R-SSD-1); 1 дефект; 1 / 7, «мало данных» | 14,29 % |
-| KPI-05 PSU | 6 экземпляров PSU; 0 дефектов; 0 / 6, «мало данных» | 0 % |
-| KPI-06 | Находки с установленной причиной: P2 дефект, P4 ошибка сборки, P4 дефект, P5 дефект; 1 / 4 («не подтверждено» и «не установлена» не входят) | 25 % |
-| KPI-07 | Эпизоды: P2 № 1 — 19 ч; P4 № 1 — 20 ч; P4 № 2 — 70 ч (в т. ч. приостановка 46 ч); P5 № 1 — 20 ч; 129 / 4; открытых эпизодов нет | 32,25 ч |
-| KPI-08 | Талоны в ноябре: P0 1 ч, P1 24 ч, P2 6 ч, P3 1 ч; 32 / 4; без талона — P4 (перечень FR-41) | 8 ч |
-| KPI-09 | Получение замены в ноябре: P2 48 ч, P4 72 ч; 120 / 2; открыт запрос P5 (перечень FR-43) | 60 ч |
+| KPI-01 | Primary assembly in November: P1 … P6 (P0 was assembled in October) | 6 |
+| KPI-02 | Handover in November: P0 96 h, P1 26 h, P2 96 h, P3 24 h, P4 192 h; 434 / 5 (median 96 h) | 86.8 h |
+| KPI-03 | First attempts in November: P0, P1, P3, P6 passed; P2, P4, P5 did not; 4 / 7 | 57.14 % |
+| KPI-04 | Incoming inspection in November: 18 + 1 + 2 replacement = 21 items, 1 negative; 1 / 21 | 4.76 % |
+| KPI-05 RAM | 7 RAM items installed in November (6 original + R-RAM-1); final-inspection defects — 2; 2 / 7, "insufficient data" (7 < n_min = 20) | 28.57 % |
+| KPI-05 SSD | 7 SSD items (6 + R-SSD-1); 1 defect; 1 / 7, "insufficient data" | 14.29 % |
+| KPI-05 PSU | 6 PSU items; 0 defects; 0 / 6, "insufficient data" | 0 % |
+| KPI-06 | Findings with an established cause: P2 defect, P4 assembly error, P4 defect, P5 defect; 1 / 4 (“not confirmed” and “not established” are not included) | 25 % |
+| KPI-07 | Episodes: P2 No. 1 — 19 h; P4 No. 1 — 20 h; P4 No. 2 — 70 h (including a 46 h suspension); P5 No. 1 — 20 h; 129 / 4; no open episodes | 32.25 h |
+| KPI-08 | Warranty cards in November: P0 1 h, P1 24 h, P2 6 h, P3 1 h; 32 / 4; without a card: P4 (list FR-41) | 8 h |
+| KPI-09 | Receipt of a replacement in November: P2 48 h, P4 72 h; 120 / 2; open request P5 (list FR-43) | 60 h |
 <!-- KPIEXAMPLE:END -->
 
-**Пустой период.** Для периода без событий KPI-01 = 0, а KPI-02 … KPI-09 — «нет данных» (знаменатель равен нулю). Модель проверяет это отдельно (Q12, «Нулевой знаменатель»): нулевой знаменатель не превращается в 0 %.
+**Empty period.** For a period without events KPI-01 = 0, and KPI-02 … KPI-09 are "no data" (the denominator is zero). The model checks this separately (Q12, "Zero denominator"): a zero denominator does not turn into 0 %.
 
-### 4.4 Отчёты на тех же данных
+### 4.4 Reports on the same data
 
-| Отчёт | Значение | Почему |
+| Report | Value | Why |
 |---|---|---|
-| RPT-01 | 6 (PT-01 — 2, PT-02 — 4) | Совпадает с KPI-01; повторные тесты P2 и P4 не добавляют сборок (BR-19) |
-| RPT-02 (предварительно, A-11) | S1 — 2 компьютера (P2, P5; 2 отрицательные попытки); S2 — 1 компьютер (P4; 2 попытки) | P4 учтено один раз, хотя не прошло тест дважды |
-| RPT-03 | RAM — 3 (входной контроль 1, выходной 2); SSD — 1 | Отклонённое подозрение на PSU не учитывается; каждый экземпляр — один раз |
+| RPT-01 | 6 (PT-01 — 2, PT-02 — 4) | Matches KPI-01; the repeat tests of P2 and P4 do not add assemblies (BR-19) |
+| RPT-02 (preliminary, A-11) | S1 — 2 computers (P2, P5; 2 negative attempts); S2 — 1 computer (P4; 2 attempts) | P4 is counted once, although it failed the test twice |
+| RPT-03 | RAM — 3 (incoming inspection 1, final 2); SSD — 1 | The rejected PSU suspicion is not counted; every item is counted once |
 
-На конец периода перечень незавершённой диагностики (FR-43) содержит одно изделие — P5 («Ожидает замены комплектующего»).
+At the end of the period the list of unfinished diagnoses (FR-43) contains one product — P5 ("Awaiting component replacement").
 <!-- SYNTHETIC:END -->
 
-### 4.5 Сверка с исполняемой моделью
+### 4.5 Comparison with the executable model
 
-Команда `python3 validation/scripts/reference_model.py` печатает для группы Q12 значение модели и ручное значение каждой строки §4.3. Совпадение показывает, что формулы spec §5.1 однозначны и ручной расчёт не содержит арифметических ошибок. Это **не** проверка реализации системы и не измерение цеха. Мутационная проверка (`reference_model_mutations.py`) подтверждает, что Q12 обнаруживает две типовые ошибки: FPY, считающий все попытки, и 0 % вместо «нет данных».
+The command `python3 validation/scripts/reference_model.py` prints, for group Q12, the model value and the manual value of every row of §4.3. The match shows that the formulas of spec §5.1 are unambiguous and that the manual calculation has no arithmetic errors. This is **not** a check of the system implementation and not a measurement of the workshop. The mutation check (`reference_model_mutations.py`) confirms that Q12 detects two typical errors: an FPY that counts all attempts, and 0 % instead of "no data".
 
-## 5. Как будут установлены цели
+## 5. How the targets will be set
 
-1. Этап 2: KPI-01 … KPI-09 реализуются как расчёты по данным системы; правила spec §5.1 становятся приёмочными тестами расчёта.
-2. Первые три месяца эксплуатации: значения накапливаются как базовая линия; KPI-05 и разрезы с малым знаменателем показываются с пометкой «мало данных».
-3. Руководство цеха утверждает целевые значения (OQ-11). До утверждения любое предлагаемое число — «инженерная цель, требует валидации».
-4. KPI не используются для оценки отдельных сборщиков: разрез KPI-06 по сборщику доступен только мастеру и руководству (NFR-15), а RPT-02 показывает атрибуцию изделия, а не вину (A-11).
+1. Stage 2: KPI-01 … KPI-09 are implemented as calculations on the system data; the rules of spec §5.1 become acceptance tests of the calculation.
+2. The first three months of operation: the values are accumulated as a baseline; KPI-05 and breakdowns with a small denominator are shown with the mark "insufficient data".
+3. The workshop management approves the target values (OQ-11). Until then any proposed number is an "engineering target, requires validation".
+4. The KPIs are not used to assess individual assemblers: the breakdown of KPI-06 by assembler is available only to the foreman and the management (NFR-15), and RPT-02 shows the attribution of a product, not guilt (A-11).
 
-## 6. Допущения и открытые вопросы
+## 6. Assumptions and open questions
 
-| ID | Влияние на KPI |
+| ID | Effect on the KPIs |
 |---|---|
-| A-11, OQ-01 | Определение «бракованного компьютера» в RPT-02; KPI-03 и KPI-06 от него не зависят |
-| A-18, OQ-26 | Событие включения сборки в период (KPI-01, RPT-01) |
-| A-24, OQ-06 | Идентичность экземпляров без серийного номера производителя (KPI-04, KPI-05, RPT-03) |
-| A-25, OQ-08 | Ключи дедупликации импорта (KPI-01, RPT-01 … RPT-03) |
-| OQ-11 | Владелец целевых значений и рабочий календарь (длительности KPI-02, KPI-07 … KPI-09 считаются в календарных часах) |
+| A-11, OQ-01 | Definition of a "defective computer" in RPT-02; KPI-03 and KPI-06 do not depend on it |
+| A-18, OQ-26 | The event that includes an assembly in a period (KPI-01, RPT-01) |
+| A-24, OQ-06 | Identity of items without a manufacturer's serial number (KPI-04, KPI-05, RPT-03) |
+| A-25, OQ-08 | Keys for deduplication of the import (KPI-01, RPT-01 … RPT-03) |
+| OQ-11 | Owner of the target values and the working calendar (the durations of KPI-02, KPI-07 … KPI-09 are calculated in calendar hours) |

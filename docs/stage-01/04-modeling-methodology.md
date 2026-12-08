@@ -1,103 +1,105 @@
-# 04. Методика моделирования и инструментальные средства
+# 04. Modelling method and tools
 
-| Поле | Значение |
+> English translation of the Russian original, which is kept locally (D-76). Quotations from the course materials are given in English translation.
+
+| Field | Value |
 |---|---|
-| Версия | 0.1.1-draft (2026-12-06) — исправлена формулировка о балансировке DFD в §3 (строка DGM-06) и в таблице ограничений §4: балансировка DFD — соответствие контекстных потоков CF-01 … CF-13 внешним потокам уровня 1; связь с A-0 — межмодельное сопоставление, а не балансировка (doc 03 §8.5, §8.6). Модели и требования не менялись; исправление подано студенту на проверку. 0.1-draft (2026-12-04) |
-| Статус | **Черновик для HG-01b.** Набор инструментов (D-13) одобрен студентом **при условии принятия преподавателем** (OQ-20 открыт) |
-| Требования задания | TR-01: «Построить модель автоматизируемых процессов с использованием выбранной методологии/нотации моделирования бизнес-процессов и соответствующего CASE-средства»; TR-02: «Обосновать выбор методологии/нотации моделирования и CASE-средства» (SRC-01 стр. 1). Результат этапа — «модель процессов (UML/ARIS)» (SRC-01 стр. 2) |
-| Модели | [`03-business-processes.md`](03-business-processes.md) |
+| Version | 0.1.1-draft (2026-12-06) — the wording about DFD balancing in §3 (row DGM-06) and in the table of limitations in §4 was corrected: DFD balancing is the correspondence of the context flows CF-01 … CF-13 to the external flows of level 1; the link with A-0 is a cross-model mapping, not balancing (doc 03 §8.5, §8.6). The models and the requirements did not change; the correction was submitted to the student for review. 0.1-draft (2026-12-04) |
+| Status | **Draft for HG-01b.** The set of tools (D-13) was approved by the student **on condition that the teacher accepts it** (OQ-20 is open) |
+| Requirements of the assignment | TR-01: "Build a model of the processes to be automated using the chosen business-process modelling methodology/notation and the corresponding CASE tool"; TR-02: "Justify the choice of the modelling methodology/notation and of the CASE tool" (SRC-01 p. 1). The result of the stage is a "process model (UML/ARIS)" (SRC-01 p. 2) |
+| Models | [`03-business-processes.md`](03-business-processes.md) |
 
-## 1. Что требуется от моделей
+## 1. What is required of the models
 
-1. Показать процессы цеха в двух состояниях — «как есть» (AS-IS) и «как должно быть» (TO-BE) — последовательной декомпозицией (SRC-05 стр. 3).
-2. Из моделей вывести функциональные требования: «модель бизнес-процесса определяет функциональные требования к КИС» (SRC-05 стр. 23).
-3. Определить границу системы и её пользователей (Use Case, SRC-05 стр. 59).
-4. Показать данные, которые система принимает, хранит и выдаёт, — в том числе для трёх отчётов (C-14 … C-17).
-5. Сделать видимой «красную линию» ИИ-компонента: модель предлагает, детерминированное ядро выполняет, человек подтверждает (CP-05, D-14).
+1. Show the processes of the workshop in two states — "as is" (AS-IS) and "to be" (TO-BE) — by successive decomposition (SRC-05 p. 3).
+2. Derive the functional requirements from the models: "the business-process model defines the functional requirements for the corporate information system" (SRC-05 p. 23).
+3. Define the boundary of the system and its users (Use Case, SRC-05 p. 59).
+4. Show the data that the system receives, stores and outputs, including for the three reports (C-14 … C-17).
+5. Make the "red line" of the AI component visible: the model proposes, the deterministic core executes, a human confirms (CP-05, D-14).
 
-## 2. Сравнение нотаций
+## 2. Comparison of notations
 
-| Критерий | IDEF0 | UML Activity | ARIS eEPC | DFD |
+| Criterion | IDEF0 | UML Activity | ARIS eEPC | DFD |
 |---|---|---|---|---|
-| Назначение | Функциональная модель: что делает система или организация и чем это управляется | Поток управления и объектов: порядок действий, решения, циклы, параллельность, исполнители (разделы) | Событийная цепочка процессов: события → функции → события, с исполнителями, документами и ИС | Потоки данных между процессами, хранилищами и внешними сущностями |
-| Что показывает хорошо | Входы, управление, выходы, механизмы (ICOM); границу и контекст; иерархию функций | Ветвления и циклы (повторный тест, проверка замены); кто выполняет действие; вызов подпроцесса; сигналы | На одной диаграмме — подразделения, документы, ИС и устройства (SRC-14, T07@40 600); понятна бизнес-заказчику | Какие данные откуда приходят, где хранятся и куда уходят; основа для модели данных и интерфейсов |
-| Чего не показывает | Последовательность и время (SRC-05 стр. 33–34) | Структуру данных; ICOM-роли | Структуру данных (нужна отдельная модель ERM); строгую семантику исполнения | Порядок действий и условия; физические потоки |
-| Стандарт | Р 50.1.028-2001 (SRC-05 стр. 40) | UML 2.5 (OMG) | Методология ARIS; стандарта ГОСТ/ISO нет | Нотации Йордона — Де Марко и Гейна — Сарсона; правило балансировки (SRC-05 стр. 64–67) |
-| Место в курсе | «Для серьёзного моделирования производства хорошо зарекомендовала себя методология IDEF» (SRC-05 стр. 30); заказчики ценят IDEF0 как верхнеуровневую картину (SRC-14, T07@42 500) | «модель процессов (UML/ARIS)» (SRC-01 стр. 2); навыки UML — результат обучения (SRC-21 стр. 3, 6) | ARIS Express — инструмент курса (SRC-20 стр. 2; SRC-14, T07@39 400); EPC — «наиболее часто используемая модель» (T07@40 600) | «Чаще всего … в качестве дополнения модели бизнес-процессов, выполненной в IDEF0» (SRC-05 стр. 64–67) |
-| Применение в проекте | DGM-01, DGM-02 (AS-IS) | DGM-03, DGM-04 (TO-BE) | Не применена; условная DGM-07 (OQ-20) | DGM-06 (TO-BE) |
+| Purpose | Functional model: what a system or an organisation does and what controls it | Control and object flow: order of actions, decisions, loops, concurrency, performers (partitions) | Event-driven process chain: events → functions → events, with performers, documents and information systems | Data flows between processes, data stores and external entities |
+| What it shows well | Inputs, controls, outputs, mechanisms (ICOM); boundary and context; hierarchy of functions | Branches and loops (repeat test, replacement check); who performs an action; call of a subprocess; signals | On one diagram — departments, documents, information systems and devices (SRC-14, T07@40 600); clear to a business customer | Which data come from where, where they are stored and where they go; a basis for the data model and the interfaces |
+| What it does not show | Sequence and time (SRC-05 pp. 33–34) | Data structure; ICOM roles | Data structure (a separate ERM model is needed); strict execution semantics | Order of actions and conditions; physical flows |
+| Standard | R 50.1.028-2001 (SRC-05 p. 40) | UML 2.5 (OMG) | ARIS methodology; no GOST/ISO standard | Yourdon — DeMarco and Gane — Sarson notations; balancing rule (SRC-05 pp. 64–67) |
+| Place in the course | "For serious modelling of production the IDEF methodology has proved itself well" (SRC-05 p. 30); customers value IDEF0 as a top-level picture (SRC-14, T07@42 500) | "process model (UML/ARIS)" (SRC-01 p. 2); UML skills are a learning outcome (SRC-21 pp. 3, 6) | ARIS Express is a tool of the course (SRC-20 p. 2; SRC-14, T07@39 400); EPC is "the most frequently used model" (T07@40 600) | "Most often … as a supplement to a business-process model made in IDEF0" (SRC-05 pp. 64–67) |
+| Use in the project | DGM-01, DGM-02 (AS-IS) | DGM-03, DGM-04 (TO-BE) | Not used; conditional DGM-07 (OQ-20) | DGM-06 (TO-BE) |
 
-Дополнительно использована **UML Use Case** (DGM-05) — для границы системы, акторов и общих функциональных требований (SRC-05 стр. 59). **BPMN 2.0** (SRC-05 стр. 43–50) рассмотрена и не выбрана: она решает ту же задачу, что UML Activity, а задание называет «UML/ARIS».
+**UML Use Case** (DGM-05) is used in addition — for the system boundary, the actors and the general functional requirements (SRC-05 p. 59). **BPMN 2.0** (SRC-05 pp. 43–50) was considered and not chosen: it solves the same task as UML Activity, and the assignment names "UML/ARIS".
 
-## 3. Выбор нотации для каждой модели
+## 3. Choice of notation for each model
 
-| Модель | Нотация | Почему именно она | Почему не другая |
+| Model | Notation | Why this one | Why not another |
 |---|---|---|---|
-| DGM-01, DGM-02 (AS-IS) | IDEF0 | Производственный цех со строгими входами, управлением и выходами; граница автоматизации видна через ICOM; есть российский стандарт; курс рекомендует IDEF для производства | UML Activity и eEPC в AS-IS навязали бы последовательность, которой кейс не задаёт (место входного контроля — допущение A-06) |
-| DGM-03, DGM-04 (TO-BE) | UML Activity | В TO-BE важны порядок, условия и циклы (сверка с повтором, цикл по N изделиям, повторный тест, проверка замены). Разделы делают видимым, что раздел ИИ содержит только черновик рекомендации. Удовлетворяет «UML/ARIS» | eEPC — нотация, которую преподаватель называет удобной для детализации (T07@42 500). Но ARIS Express официально поддерживается только в Windows (EXT-01), а проект ведётся на macOS. Поэтому eEPC оставлена как условная DGM-07 — по требованию преподавателя (OQ-20) |
-| DGM-05 (TO-BE) | UML Use Case | Граница системы, роли пользователей, связь UR → функции системы | Другие нотации не показывают границу системы и пользователей |
-| DGM-06 (TO-BE) | DFD (Гейн — Сарсон), уровень 1 | Дополняет IDEF0 (SRC-05 стр. 64–67); показывает хранилища, нужные для трёх отчётов. Балансировка DFD проверяется по контекстным потокам CF-01 … CF-13 (doc 03 §8.5); связь с A-0 — межмодельное сопоставление (§8.6), а не балансировка: стрелки IDEF0, в том числе физические [Ф], не являются потоками данных | IDEF0 TO-BE повторил бы DGM-02; UML Activity не показывает хранилища. Гейн — Сарсон выбран за различимые символы процесса, хранилища и сущности (D-23) |
+| DGM-01, DGM-02 (AS-IS) | IDEF0 | A production workshop with strict inputs, controls and outputs; the boundary of automation is visible through ICOM; there is a Russian standard; the course recommends IDEF for production | UML Activity and eEPC in AS-IS would impose a sequence that the case does not give (the place of incoming inspection is assumption A-06) |
+| DGM-03, DGM-04 (TO-BE) | UML Activity | In TO-BE the order, the conditions and the loops matter (reconciliation with a repeat, loop over N products, repeat test, replacement check). Partitions make it visible that the AI partition contains only the draft recommendation. Satisfies "UML/ARIS" | eEPC is the notation the teacher calls convenient for detailing (T07@42 500). But ARIS Express is officially supported only on Windows (EXT-01), and the project is done on macOS. Therefore eEPC is kept as the conditional DGM-07 — on the teacher's request (OQ-20) |
+| DGM-05 (TO-BE) | UML Use Case | System boundary, user roles, link UR → system functions | Other notations do not show the system boundary and the users |
+| DGM-06 (TO-BE) | DFD (Gane — Sarson), level 1 | Supplements IDEF0 (SRC-05 pp. 64–67); shows the data stores needed for the three reports. DFD balancing is checked against the context flows CF-01 … CF-13 (doc 03 §8.5); the link with A-0 is a cross-model mapping (§8.6), not balancing: IDEF0 arrows, including physical [P] ones, are not data flows | A TO-BE IDEF0 would repeat DGM-02; UML Activity does not show data stores. Gane — Sarson was chosen for the distinct symbols of a process, a data store and an entity (D-23) |
 
-## 4. Инструментальные средства
+## 4. Tools
 
-| Инструмент | Версия | Для чего | Формат исходника |
+| Tool | Version | Purpose | Source format |
 |---|---|---|---|
-| PlantUML | 1.2026.10 (Homebrew) | UML Activity и Use Case (DGM-03 … DGM-05) | `.puml` — текст |
-| Graphviz | 16.1.2 (Homebrew) | Раскладка Use Case в PlantUML (EXT-02) | — |
-| OpenJDK | 27.0.1.1 (Homebrew; обновлён при установке PlantUML, E-14) | Среда выполнения PlantUML | — |
-| diagrams.net (draw.io desktop) | 32.7.4 (Homebrew cask) | IDEF0 и DFD (DGM-01, DGM-02, DGM-06); экспорт в SVG и PNG из командной строки | `.drawio` — несжатый XML |
-| Python 3 | системный | Генератор `.drawio` (`diagrams/stage-01/tools/gen_drawio.py`), валидатор, исполняемая модель правил | `.py` |
+| PlantUML | 1.2026.10 (Homebrew) | UML Activity and Use Case (DGM-03 … DGM-05) | `.puml` — text |
+| Graphviz | 16.1.2 (Homebrew) | Use Case layout in PlantUML (EXT-02) | — |
+| OpenJDK | 27.0.1.1 (Homebrew; updated when PlantUML was installed, E-14) | Runtime for PlantUML | — |
+| diagrams.net (draw.io desktop) | 32.7.4 (Homebrew cask) | IDEF0 and DFD (DGM-01, DGM-02, DGM-06); export to SVG and PNG from the command line | `.drawio` — uncompressed XML |
+| Python 3 | system | Generator of `.drawio` (`diagrams/stage-01/tools/gen_drawio.py`), validator, executable model of the rules | `.py` |
 
-Установка выполнена 2026-12-04 с разрешения студента ("I authorize installation of PlantUML, Graphviz if required, and diagrams.net through Homebrew, after verifying package names and availability."). Публичные серверы рендеринга не используются.
+Installation was done on 2026-12-04 with the student's permission ("I authorize installation of PlantUML, Graphviz if required, and diagrams.net through Homebrew, after verifying package names and availability."). Public rendering servers are not used.
 
-### 4.1 Это не интегрированное CASE-средство
+### 4.1 This is not an integrated CASE tool
 
-CASE-средство — «аппаратные и программные средства, реализующие выбранную методологию, модели и нотации» (SRC-05 стр. 29). Выбранный набор реализует **нотации** (рисует диаграммы по правилам), но **не является интегрированным CASE-средством с общим репозиторием**:
+A CASE tool is "hardware and software that implement the chosen methodology, models and notations" (SRC-05 p. 29). The chosen set implements the **notations** (it draws diagrams by the rules), but it **is not an integrated CASE tool with a shared repository**:
 
-| Возможность интегрированного CASE-средства (ARIS, Business Studio, Enterprise Architect) | В нашем наборе | Чем компенсировано |
+| Capability of an integrated CASE tool (ARIS, Business Studio, Enterprise Architect) | In our set | How it is compensated |
 |---|---|---|
-| Единый репозиторий объектов: функция, документ, роль — один объект на всех диаграммах | Нет. Каждая диаграмма — отдельный файл; один и тот же объект нарисован заново | Единые идентификаторы из спецификации (BP, ACT, ENT, FR, DGM; коды ICOM, P, D, E, F, UC) и семантические атрибуты в `.drawio` (`kind`, `code`, `from`, `to`, `icom`) |
-| Автоматическая согласованность между диаграммами (переименование, балансировка) | Нет | Скриптовые проверки: балансировка ICOM DGM-01 ↔ DGM-02 (M2d), балансировка DFD: контекстные потоки ↔ внешние потоки уровня 1 (M3h); межмодельное сопоставление стрелок A-0 с TO-BE (M3i), ссылки ФТ на элементы моделей (Y4), синхронизация таблиц ФТ/НФТ (Y1, Y2) |
-| Проверка правил нотации при рисовании | Нет | Структурные проверки M1 … M5 валидатора по исходникам |
-| Отчёты по модели, имитация процессов, стоимостной анализ (ABC) | Нет | Исполняемая модель правил подсчёта и жизненного цикла (`reference_model.py`) — только для правил, не для имитации процессов |
-| Совместная работа и контроль версий внутри инструмента | Нет | Git (текстовые исходники; сравнение версий построчно) |
+| A single object repository: a function, a document, a role is one object on all diagrams | No. Each diagram is a separate file; the same object is drawn again | Common IDs from the specification (BP, ACT, ENT, FR, DGM; ICOM codes, P, D, E, F, UC) and semantic attributes in `.drawio` (`kind`, `code`, `from`, `to`, `icom`) |
+| Automatic consistency between diagrams (renaming, balancing) | No | Script checks: ICOM balancing DGM-01 ↔ DGM-02 (M2d), DFD balancing: context flows ↔ external flows of level 1 (M3h); cross-model mapping of the A-0 arrows to TO-BE (M3i), FR references to model elements (Y4), synchronisation of the FR/NFR tables (Y1, Y2) |
+| Checking the notation rules while drawing | No | Structural checks M1 … M5 of the validator on the sources |
+| Model reports, process simulation, cost analysis (ABC) | No | Executable model of the counting and life-cycle rules (`reference_model.py`) — only for rules, not for process simulation |
+| Collaboration and version control inside the tool | No | Git (text sources; line-by-line comparison of versions) |
 
-**Вывод.** Набор пригоден, если преподаватель принимает «CASE-средство» как связку инструментов моделирования с контролем согласованности скриптами. Если требуется именно интегрированное CASE-средство (ARIS Express или другое), модели DGM-03/DGM-04 можно перенести в eEPC (условная DGM-07), а остальные модели — перерисовать в выбранном инструменте. Решение за преподавателем (OQ-20); решение D-13 одобрено студентом **при условии принятия преподавателем**.
+**Conclusion.** The set is suitable if the teacher accepts a "CASE tool" as a bundle of modelling tools with consistency checked by scripts. If an integrated CASE tool is required (ARIS Express or another), models DGM-03/DGM-04 can be moved to eEPC (the conditional DGM-07), and the other models redrawn in the chosen tool. The decision is the teacher's (OQ-20); decision D-13 was approved by the student **on condition that the teacher accepts it**.
 
-## 5. Воспроизводимая процедура
+## 5. Reproducible procedure
 
-| Шаг | Команда (из корня репозитория) | Результат |
+| Step | Command (from the repository root) | Result |
 |---|---|---|
-| 1. Сгенерировать `.drawio` для IDEF0 и DFD (только если исходник ещё не правился вручную) | `python3 diagrams/stage-01/tools/gen_drawio.py` (без `--force` существующие файлы не перезаписываются) | `diagrams/stage-01/source/DGM-01-…`, `DGM-02-…`, `DGM-06-….drawio` |
-| 2. Отрендерить все модели локально | `sh diagrams/stage-01/render.sh` | `diagrams/stage-01/rendered/DGM-0x.svg` и `.png` |
-| 3. Скопировать таблицы ФТ/НФТ и матрицу трассировки из спецификации | `python3 validation/scripts/sync_requirements.py` | Блоки между маркерами в документах 05, 06, 11 |
-| 4. Проверить модели и требования | `python3 validation/scripts/validate_hg01.py` | Отчёт PASS/FAIL по группам C, S, I, T, V, N, X, K, M, Q, Y |
-| 5. Проверить чувствительность исполняемой модели | `python3 validation/scripts/reference_model_mutations.py` | Каждое намеренно испорченное правило должно быть обнаружено |
-| 6. Визуально осмотреть PNG | вручную | Отметка в `03-business-processes.md` §9 |
+| 1. Generate `.drawio` for IDEF0 and DFD (only if the source has not yet been edited by hand) | `python3 diagrams/stage-01/tools/gen_drawio.py` (without `--force` existing files are not overwritten) | `diagrams/stage-01/source/DGM-01-…`, `DGM-02-…`, `DGM-06-….drawio` |
+| 2. Render all models locally | `sh diagrams/stage-01/render.sh` | `diagrams/stage-01/rendered/DGM-0x.svg` and `.png` |
+| 3. Copy the FR/NFR tables and the traceability matrix from the specification | `python3 validation/scripts/sync_requirements.py` | Blocks between the markers in documents 05, 06, 11 |
+| 4. Check the models and the requirements | `python3 validation/scripts/validate_hg01.py` | PASS/FAIL report by groups C, S, I, T, V, N, X, K, M, Q, Y |
+| 5. Check the sensitivity of the executable model | `python3 validation/scripts/reference_model_mutations.py` | Every deliberately broken rule must be detected |
+| 6. Inspect the PNG visually | by hand | A mark in `03-business-processes.md` §9 |
 
-**Правило источника истины для `.drawio` (D-28).** Пока файл создаётся генератором, источник истины — генератор. После любой ручной правки в diagrams.net источником истины становится `.drawio`, и генератор с ключом `--force` запускать нельзя, иначе правка будет потеряна. На 2026-12-04 ручных правок не было: изменения DGM-06 (символ E5, подписи F12 и F27) внесены в генератор, после чего DGM-01 и DGM-02 перегенерированы побайтно идентичными.
+**Source-of-truth rule for `.drawio` (D-28).** While a file is produced by the generator, the generator is the source of truth. After any manual edit in diagrams.net the `.drawio` file becomes the source of truth, and the generator must not be run with `--force`, otherwise the edit is lost. As of 2026-12-04 there were no manual edits: the changes of DGM-06 (symbol E5, labels F12 and F27) were made in the generator, after which DGM-01 and DGM-02 were regenerated byte-identical.
 
-**Эталонный рендер — PNG.** SVG, экспортированный diagrams.net, хранит подписи как HTML внутри `foreignObject`. Браузеры его показывают, но часть программ просмотра и конвертеров (например, при вставке в отчёт) текст не отображает. Поэтому для отчёта и просмотра используется PNG (масштаб 1,5); SVG хранится как векторная копия.
+**The reference render is PNG.** An SVG exported by diagrams.net stores labels as HTML inside `foreignObject`. Browsers show it, but some viewers and converters (for example, when inserting into a report) do not display the text. Therefore PNG (scale 1.5) is used for the report and for viewing; SVG is kept as a vector copy.
 
-## 6. Отклонения от нотаций и ограничения
+## 6. Deviations from the notations and limitations
 
-| Модель | Отклонение или ограничение | Почему допустимо | Метка |
+| Model | Deviation or limitation | Why it is acceptable | Label |
 |---|---|---|---|
-| DGM-01, DGM-02 | Метки [Ф]/[Д] и толщина линий для физических и информационных стрелок | Р 50.1.028-2001 их не различает; соглашение указано в легенде как соглашение проекта | DESIGN_DECISION |
-| DGM-01, DGM-02 | Упрощённая рамка: «Узел — Название — Номер»; поля автора, даты, статуса и читателей бланка стандарта не воспроизведены | Версия и дата указаны в заголовке; автор — в метаданных документа | DESIGN_DECISION |
-| DGM-02 | Высокая плотность: 6 блоков, 34 стрелки, около 30 пересечений (показаны дугами) | Шесть функций необходимы для покрытия BP-01 … BP-09; дальнейшая декомпозиция (A4) — в TO-BE-модели DGM-04 | — |
-| DGM-03, DGM-04 | Символ «вызов поведения» (вилы) отсутствует в PlantUML — вместо него текст «вызов поведения → DGM-04» | Смысл передан; ограничение инструмента | Ограничение инструмента |
-| DGM-03 | Цикл «для каждого из N изделий» показан циклом `while`, а не областью расширения (expansion region) | Область расширения в PlantUML не поддерживается | Ограничение инструмента |
-| DGM-04 | Отправка и приём сигнала (4.10, 4.12) заданы стереотипами `<<sendSignal>>`, `<<acceptEvent>>`, а не сокращённым синтаксисом `>`/`<` | В PlantUML 1.2026.10 `>`/`<` не распознаются как фигуры (ошибка синтаксиса при первом рендере); стереотипы дают стандартные фигуры UML отправки и приёма сигнала. Отклонения от нотации нет — это особенность записи | Особенность инструмента |
-| DGM-04 | Ромб «Экземпляр допустим?» нарисован в разделе «Мастер цеха» | PlantUML помещает ромб цикла в раздел обратного действия; проверку выполняет ядро (4.13) | Ограничение инструмента |
-| DGM-03, DGM-04 | Условие решения записано вопросом в ромбе, ветви — охранными условиями в скобках | Распространённое соглашение PlantUML; охранные условия взаимоисключающие | — |
-| DGM-05 | Подпись «extend» частично лежит на своей линии; две ассоциации справа пересекаются | Читаемость не нарушена; автоматическая раскладка Graphviz | Ограничение инструмента |
-| DGM-06 | Символы Гейна — Сарсона собраны из базовых фигур diagrams.net; признаки дубликатов — отдельные штрихи | Специальной библиотеки DFD Гейна — Сарсона в diagrams.net нет | Ограничение инструмента |
-| DGM-06 | Контекстная DFD (уровень 0) заменена таблицей границы с проверкой балансировки | Контекст уже показан в DGM-01 и DGM-05; таблица проверяется скриптом (D-23) | DESIGN_DECISION |
-| Все | Визуальная проверка выполнена ИИ-агентом по PNG; студент рендеры ещё не смотрел | Ошибки раскладки, которые агент не заметил, возможны | Ограничение проверки |
+| DGM-01, DGM-02 | The marks [P]/[I] and the line thickness for physical and information arrows | R 50.1.028-2001 does not distinguish them; the convention is stated in the legend as a convention of the project | DESIGN_DECISION |
+| DGM-01, DGM-02 | Simplified frame: "Node — Title — Number"; the author, date, status and reader fields of the standard form are not reproduced | The version and the date are given in the title; the author — in the document metadata | DESIGN_DECISION |
+| DGM-02 | High density: 6 boxes, 34 arrows, about 30 crossings (shown as arcs) | Six functions are needed to cover BP-01 … BP-09; further decomposition (A4) is in the TO-BE model DGM-04 | — |
+| DGM-03, DGM-04 | The "call behaviour" symbol (the rake) is missing in PlantUML — the text "call behaviour → DGM-04" is used instead | The meaning is conveyed; a limitation of the tool | Tool limitation |
+| DGM-03 | The loop "for each of the N products" is shown as a `while` loop, not as an expansion region | PlantUML does not support expansion regions | Tool limitation |
+| DGM-04 | Sending and accepting a signal (4.10, 4.12) are given by the stereotypes `<<sendSignal>>`, `<<acceptEvent>>`, not by the short syntax `>`/`<` | In PlantUML 1.2026.10 `>`/`<` are not recognised as shapes (syntax error in the first render); the stereotypes give the standard UML shapes for sending and accepting a signal. This is not a deviation from the notation — it is a feature of how it is written | Tool feature |
+| DGM-04 | The diamond "Is the item admissible?" is drawn in the "Workshop foreman" partition | PlantUML puts the loop diamond into the partition of the return action; the check is performed by the core (4.13) | Tool limitation |
+| DGM-03, DGM-04 | The decision condition is written as a question in the diamond, the branches as guard conditions in brackets | A common PlantUML convention; the guard conditions are mutually exclusive | — |
+| DGM-05 | The «extend» label partly lies on its line; two associations on the right cross | Readability is not affected; automatic Graphviz layout | Tool limitation |
+| DGM-06 | The Gane — Sarson symbols are built from basic diagrams.net shapes; duplicate marks are separate strokes | diagrams.net has no special Gane — Sarson DFD library | Tool limitation |
+| DGM-06 | The context DFD (level 0) is replaced by a boundary table with a balancing check | The context is already shown in DGM-01 and DGM-05; the table is checked by a script (D-23) | DESIGN_DECISION |
+| All | The visual check was done by the AI agent on the PNG; the student has not yet looked at the renders | Layout errors that the agent did not notice are possible | Verification limitation |
 
-## 7. Как модели определяют требования
+## 7. How the models define the requirements
 
-1. Каждое действие, функция, поток и вариант использования TO-BE-моделей сопоставлено с ФТ (`05-functional-requirements.md` §3). Валидатор проверяет, что у каждого ФТ есть элемент модели (Y3) и что каждый названный элемент существует (Y4).
-2. Элементы моделей без ФТ разобраны отдельно: это физические действия людей (A-15, A-23) или физические потоки, которые система лишь регистрирует (05, §3).
-3. Сверка ФТ с моделями выявила расхождения, исправленные в TASK 03: запись о передаче в отдел брака отсутствовала в хранилищах DFD (FR-13); двойные типы CR (FR-27, FR-28); смешение правила и запроса (FR-36); отсутствие сценариев для двух заданных поведений (ACS-46, ACS-47).
-4. Правила, которые модели только изображают (подсчёт отчётов, жизненный цикл, условия замены), проверены исполнением на эталонных сценариях (`reference_model.py`, группы Q валидатора).
+1. Every action, function, flow and use case of the TO-BE models is mapped to an FR (`05-functional-requirements.md` §3). The validator checks that every FR has a model element (Y3) and that every named element exists (Y4).
+2. Model elements without an FR are analysed separately: they are physical actions of people (A-15, A-23) or physical flows that the system only records (05, §3).
+3. Checking the FRs against the models revealed discrepancies that were corrected in TASK 03: the record of the transfer to the rejects department was missing in the DFD data stores (FR-13); double CR types (FR-27, FR-28); a rule mixed with a request (FR-36); missing scenarios for two specified behaviours (ACS-46, ACS-47).
+4. The rules that the models only depict (report counting, life cycle, replacement conditions) were checked by execution on reference scenarios (`reference_model.py`, groups Q of the validator).

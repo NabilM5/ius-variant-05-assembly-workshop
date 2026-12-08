@@ -1,187 +1,189 @@
-# 10. Требования к ИИ-компоненту и протокол его оценки
+# 10. Requirements for the AI component and its evaluation protocol
 
-| Поле | Значение |
+> English translation of the Russian original, which is kept locally (D-76). The requirement and metric rows are the English versions of the specification rows; IDs, formulas and values are unchanged.
+
+| Field | Value |
 |---|---|
-| Версия | 0.3-draft (2026-12-05, TASK 06 FINAL-02: знаменатель задан для каждой метрики отдельно; AIM-09 — p95 по запросам с ответом, тайм-ауты отдельно). Версия 0.2-draft (TASK 05) — в коммите `237ad52`; 0.1-draft (TASK 04) — в коммите `a34c26d` |
-| Статус | **Черновик для HG-01b.** Требования к ИИ — ПРЕДЛАГАЕМЫЕ; направление D-14 одобрено студентом с поправками D-21; преподавателем не рассматривалось |
-| Канонический источник | [`specs/001-stage-one/spec.md`](../../specs/001-stage-one/spec.md) §18 (AI-01 … AI-18) и §18.1 (AIM-01 … AIM-11). Таблицы §2 и §3 — **копии** (`sync_requirements.py`, сверка — валидатор W1) |
-| Основание | TR-08 (SRC-01 стр. 1): назначение ИИ, требования к данным, точность и доля ошибок, объяснимость, контроль, деградация к детерминированной логике; CP-04, CP-05 |
-| Исполняемая проверка | `reference_model.py`, группы Q4, Q5 (валидация и ручной путь) и Q13 (метрики AIM на синтетическом наборе §4) |
+| Version | 0.3-draft (2026-12-05, TASK 06 FINAL-02: the denominator is set for each metric separately; AIM-09 — p95 over the requests with a response, time-outs separately). Version 0.2-draft (TASK 05) — in commit `237ad52`; 0.1-draft (TASK 04) — in commit `a34c26d` |
+| Status | **Draft for HG-01b.** The AI requirements are PROPOSED; direction D-14 was approved by the student with the corrections of D-21; not reviewed by the teacher |
+| Canonical source | [`specs/001-stage-one/spec.md`](../../specs/001-stage-one/spec.md) §18 (AI-01 … AI-18) and §18.1 (AIM-01 … AIM-11). The tables of §2 and §3 are **copies** (`sync_requirements.py`, comparison — validator W1) |
+| Basis | TR-08 (SRC-01 p. 1): purpose of the AI, data requirements, accuracy and error share, explainability, control, degradation to deterministic logic; CP-04, CP-05 |
+| Executable check | `reference_model.py`, groups Q4, Q5 (validation and the manual path) and Q13 (AIM metrics on the synthetic set of §4) |
 
-**Главное ограничение.** Реального ИИ-компонента и реальных данных нет. **Результатов измерений нет.** Пороги — «инженерная цель, требует валидации». Числа §4 — СИНТЕТИЧЕСКИЕ ДАННЫЕ: они проверяют формулы метрик и политику включения, а не качество модели.
+**Main limitation.** There is no real AI component and no real data. **There are no measurement results.** The thresholds are an "engineering target, requires validation". The numbers in §4 are SYNTHETIC DATA: they check the metric formulas and the enablement policy, not the quality of a model.
 
-**Прототип и эксплуатация (AI-18, D-47).** Учебный прототип этапа 2 с ИИ-агентом строится и демонстрируется **при любом результате оценки**: он показывает границу «ИИ предлагает — ядро проверяет — человек решает» и принимается по AC-46 … AC-57 и AC-72. Решение о **включении в эксплуатацию** принимается только по политике AI-16 на реальных размеченных данных. Если политика не выполнена, классический детерминированный вариант (резервное ранжирование FR-22 и ручная диагностика) остаётся предпочтительным — ИИ не включают только потому, что он есть.
+**Prototype and operation (AI-18, D-47).** The learning prototype of Stage 2 with an AI agent is built and demonstrated **whatever the result of the evaluation**: it shows the boundary "the AI proposes — the core checks — a human decides" and is accepted by AC-46 … AC-57 and AC-72. The decision to **enable it in operation** is made only by policy AI-16 on real labelled data. If the policy is not met, the classical deterministic option (the fallback ranking FR-22 and manual diagnosis) stays preferable — the AI is not enabled just because it exists.
 
-## 1. Назначение и граница
+## 1. Purpose and boundary
 
-ИИ-ассистент диагностики отказов (ACT-09) — внутренний компонент ИУС. После отрицательной попытки выходного теста он по запросу контролёра **ранжирует** до трёх вероятно неисправных экземпляров из фактического состава изделия и прикладывает ссылки на доказательства. Он **только предлагает**:
+The AI fault-diagnosis assistant (ACT-09) is an internal component of the ICS. After a negative final-test attempt, on the inspector's request, it **ranks** up to three probably faulty items from the actual composition of the product and attaches references to the evidence. It **only proposes**:
 
-| Шаг | Кто выполняет | Требования |
+| Step | Who performs it | Requirements |
 |---|---|---|
-| Черновик рекомендации | ИИ-компонент | AI-01 … AI-03, FR-19, EARS-15 |
-| Проверка схемы и ссылок, отклонение невалидного ответа | Детерминированное ядро | AI-05, FR-20, EARS-13 |
-| Выбор, что проверять | Человек (контролёр) | AI-06, FR-21 |
-| Физическая проверка и находка с доказательством | Человек | FR-32, BR-17 |
-| Регистрация подтверждённого дефекта | Ядро — только по находке человека | FR-11, EARS-07 |
-| Работа без ИИ | Ядро (резервное ранжирование) и человек | AI-07, FR-22, EARS-14 |
+| Draft recommendation | AI component | AI-01 … AI-03, FR-19, EARS-15 |
+| Check of the schema and the references, rejection of an invalid response | Deterministic core | AI-05, FR-20, EARS-13 |
+| Choice of what to check | A human (the inspector) | AI-06, FR-21 |
+| Physical check and a finding with evidence | A human | FR-32, BR-17 |
+| Registration of a confirmed defect | The core — only on a human finding | FR-11, EARS-07 |
+| Work without AI | The core (fallback ranking) and a human | AI-07, FR-22, EARS-14 |
 
-Рекомендация не является доказательством неисправности (BR-17, CP-05.R8). Решение по рекомендации не меняет учётных данных (BR-13).
+A recommendation is not evidence of a fault (BR-17, CP-05.R8). A decision on a recommendation does not change the records (BR-13).
 
-## 2. Требования AI-01 … AI-18 (копия spec §18)
+## 2. Requirements AI-01 … AI-18 (copy of spec §18)
 
 <!-- SYNC:AI:BEGIN -->
-| ID | Требование | Покрывает TR-08 | Метка |
+| ID | Requirement | Covers TR-08 | Label |
 |---|---|---|---|
-| AI-01 | **Назначение.** ИИ-ассистент формирует рекомендацию только для изделия в статусе «На диагностике», только по запросу контролёра и только при включённом компоненте; компонент отключается настройкой без влияния на процесс | Граница | DESIGN_DECISION |
-| AI-02 | **Входные данные (только чтение):** отрицательная попытка теста (шаг, код, симптом), примечание контролёра, фактический состав изделия (НП, экземпляры), статистика подтверждённых дефектов. Данные о сборщике **не передаются** | Требования к данным | DESIGN_DECISION |
-| AI-03 | **Выход:** от 1 до 3 кандидатов из состава изделия, у каждого — категория уверенности (высокая / средняя / низкая) и ≥ 1 ссылка на доказательство из входных данных; либо явный отказ «не могу определить» | Объяснимость | DESIGN_DECISION |
-| AI-04 | **Запрет действий:** ИИ не меняет статусы, не регистрирует находки, подтверждённые дефекты, запросы и замены, не выполняет замену, не формирует документы, не присваивает номера, не меняет попытки тестов и отчёты | Безопасность | DESIGN_DECISION (CP-05) |
-| AI-05 | **Детерминированная валидация:** ответ проверяется на соответствие схеме, принадлежность кандидатов составу изделия, существование ссылок; невалидный ответ отклоняется (FR-20) | Деградация | DESIGN_DECISION (CP-04) |
-| AI-06 | **Проверка человеком:** решение по рекомендации (FR-21) лишь выбирает, что проверять; подтверждённый дефект регистрируется только по находке человека с доказательством (FR-32, FR-11); человек может проверить экземпляр вне списка; при отклонении рекомендации или недостаточном доказательстве ручная диагностика продолжается | Контроль | DESIGN_DECISION (CP-05, D-21) |
-| AI-07 | **Деградация:** при недоступности, превышении времени (NFR-11), невалидном ответе, отказе или отключении ИИ показывается резервное ранжирование FR-22 и доступна ручная процедура; процесс от ИИ не зависит (NFR-12, ACS-35) | Деградация → детерминированная логика | SOURCE_CONFIRMED (TR-08) + DESIGN_DECISION |
-| AI-08 | **Объяснимость:** у 100 % показанных кандидатов есть доказательство, существующее во входных данных | Объяснимость | DESIGN_DECISION |
-| AI-09 | **Точность и доля ошибок:** на размеченном тестовом наборе измеряются метрики AIM-01 … AIM-11 (§18.1) по протоколу AI-14 … AI-18; включение ИИ в эксплуатацию — только по политике AI-16: контур «ИИ + резерв» (AIM-11) сравнивается с резервным ранжированием FR-22 на тех же случаях. Пороги — инженерная цель, требует валидации на этапе 2; **результатов измерений нет** | Точность / доля ошибок | DESIGN_DECISION (D-47) |
-| AI-10 | **Данные:** реальных данных нет; для этапа 2 используется **синтетический размеченный** набор с явной пометкой; разметка — по подтверждённым дефектам (ENT-11), а не по рекомендациям; персональные данные в модель не передаются | Требования к данным | DESIGN_DECISION; ASSUMPTION (A-14) |
-| AI-11 | **Недоверенный ввод:** примечания контролёра — данные, а не инструкции; попытки управления моделью через текст не влияют на действия системы (ACS-23) | Безопасность | DESIGN_DECISION |
-| AI-12 | **Журналирование:** для каждого запроса фиксируются версия модели и промпта, ссылки на входные данные, ответ, результат валидации, решение человека, время | Аудит (TG-07, TG-13) | DESIGN_DECISION (CP-05.R6) |
-| AI-13 | **Права агента (MCP):** уровень автономии «черновик + gate» (SRC-07 стр. 17); инструменты: `get_test_result`, `get_product_composition`, `get_failure_stats` (чтение) и `create_recommendation_draft` (единственная запись) | Права агента | DESIGN_DECISION (имена инструментов — предварительные, этап 2) |
-| AI-14 | **Оценочный набор и разделение данных:** случай оценки — отрицательная попытка выходного теста с установленной человеком причиной (метка — экземпляр с подтверждённым дефектом, ENT-11). Набор для проектирования и настройки (промпт, примеры, статистика резервного ранжирования) и оценочный набор не пересекаются: разделение по времени (оценочные случаи позже) и по изделию (одно изделие — только в одном наборе). Оценочный набор фиксируется до оценки и для настройки не используется | Требования к данным | DESIGN_DECISION (D-40) |
-| AI-15 | **Знаменатели и отчётность:** знаменатель задаётся для каждой метрики отдельно (§18.1); все N случаев оценочного набора, включая отказы, невалидные ответы и тайм-ауты, входят в знаменатель метрик сквозной точности и долей исходов (AIM-01 … AIM-06, AIM-11, доля тайм-аутов), а AIM-07, AIM-08, время ответа AIM-09 и AIM-10 имеют собственные знаменатели; каждый случай имеет ровно один исход: валидный ответ (V), отказ (A), невалидный ответ (I), тайм-аут (T). Точность только по случаям с ответом показывается лишь вместе с покрытием AIM-05. В отчёте рядом приводятся ИИ отдельно (AIM-01, AIM-02), контур «ИИ + резерв» (AIM-11) и резервное ранжирование на тех же случаях, а также N и число расходящихся случаев (AI-16) | Точность / доля ошибок | DESIGN_DECISION (D-40, D-47) |
-| AI-16 | **Политика включения в эксплуатацию** (все пороги — инженерная цель, требует валидации). Решение нужно только для эксплуатации: учебный прототип этапа 2 строится и демонстрируется при любом результате (AI-18). ИИ включается, только если на одних и тех же случаях выполнены все условия: **Г0** — реальные размеченные случаи, N ≥ 200 (на синтетических данных решение не принимается); **Г1** — AIM-06 ≤ 0,02, AIM-07 ≥ 0,98 и 0 нарушений AI-04; **Г2** — AIM-09: p95 ≤ 15 с и доля тайм-аутов ≤ 0,02; **Г3** — AIM-08 ≥ 0,80; **Г4** — на вторичной точке контур не хуже резерва: AIM-11 top-k ≥ top-k резерва − 0,02; **Г5** — на первичной точке k* есть улучшение: запас улучшения h = 1 − top-k* резерва ≥ 0,05, относительное снижение ошибок (AIM-11 top-k* − top-k* резерва) / h ≥ 0,25 и точный односторонний критерий Мак-Немара по расходящимся случаям p ≤ 0,05. k* = 3, если на наборе проектирования top-3 резерва ≤ 0,95, иначе k* = 1; k* фиксируется до оценки. Если h < 0,05, резерв почти не ошибается и классический детерминированный вариант предпочтителен. При невыполнении любого условия ИИ остаётся выключенным: работают резервное ранжирование и ручная диагностика | Деградация; точность | DESIGN_DECISION (D-40, D-47) |
-| AI-17 | **Уровни проверки разделены:** (1) соответствие схеме и (2) существование ссылок на доказательства — детерминированная валидация (FR-20); (3) смысловая правильность — сравнение с меткой (AIM-01 … AIM-03) и экспертная оценка релевантности доказательств (AIM-08); (4) физическое подтверждение — только находка человека с доказательством (FR-32, BR-17). Валидная ссылка не доказывает правильность рекомендации | Объяснимость; контроль | DESIGN_DECISION (D-40, CP-05) |
-| AI-18 | **Отчёт об оценке; прототип и эксплуатация:** результаты на синтетических данных помечаются «СИНТЕТИЧЕСКИЕ ДАННЫЕ» и не выдаются за точность в эксплуатации; в отчёте указываются версия модели и промпта, размер и период набора, доля случаев, где состав изделия не больше k. Оценка повторяется при смене модели, промпта или схемы ответа. **Учебный прототип этапа 2** (SRC-01: прототип с ИИ-агентом в harness) строится и демонстрируется независимо от результата оценки — на синтетических данных, в режиме «ИИ предлагает — человек утверждает»; его приёмка — по AC-46 … AC-57 и AC-72 (валидация, резерв, контроль человека), а не по точности. Включение в эксплуатацию — только по AI-16. Проверка человеком и полностью ручной режим сохраняются при любом результате | Аудит; требования к данным | DESIGN_DECISION (D-40, D-47) |
+| AI-01 | **Purpose.** The AI assistant produces a recommendation only for a product in the status “Under diagnosis”, only at the inspector's request and only when the component is enabled; the component is switched off by a setting without affecting the process | Boundary | DESIGN_DECISION |
+| AI-02 | **Input data (read-only):** the negative test attempt (step, code, symptom), the inspector's note, the actual composition of the product (item types, items), the statistics of confirmed defects. Data about the assembler **are not passed** | Data requirements | DESIGN_DECISION |
+| AI-03 | **Output:** 1 to 3 candidates from the product's composition, each with a confidence category (high / medium / low) and ≥ 1 reference to evidence from the input data; or an explicit refusal “cannot determine” | Explainability | DESIGN_DECISION |
+| AI-04 | **Forbidden actions:** the AI does not change statuses, does not record findings, confirmed defects, requests and replacements, does not perform a replacement, does not produce documents, does not assign numbers, does not change test attempts and reports | Security | DESIGN_DECISION (CP-05) |
+| AI-05 | **Deterministic validation:** the response is checked for conformance to the schema, for the candidates belonging to the product's composition and for the existence of the references; an invalid response is rejected (FR-20) | Degradation | DESIGN_DECISION (CP-04) |
+| AI-06 | **Human review:** a decision on a recommendation (FR-21) only chooses what to check; a confirmed defect is recorded only from a human finding with evidence (FR-32, FR-11); a human can check an item outside the list; if the recommendation is rejected or the evidence is insufficient, manual diagnosis continues | Control | DESIGN_DECISION (CP-05, D-21) |
+| AI-07 | **Degradation:** if the AI is unavailable, the time is exceeded (NFR-11), the response is invalid, the AI refuses or is switched off, the fallback ranking FR-22 is shown and the manual procedure is available; the process does not depend on the AI (NFR-12, ACS-35) | Degradation → deterministic logic | SOURCE_CONFIRMED (TR-08) + DESIGN_DECISION |
+| AI-08 | **Explainability:** 100 % of the candidates shown have evidence that exists in the input data | Explainability | DESIGN_DECISION |
+| AI-09 | **Accuracy and error rate:** on a labelled test set the metrics AIM-01 … AIM-11 (§18.1) are measured by the protocol AI-14 … AI-18; the AI is enabled in operation only under policy AI-16: the “AI + fallback” loop (AIM-11) is compared with the fallback ranking FR-22 on the same cases. The thresholds are engineering targets that require validation in Stage 2; **there are no measurement results** | Accuracy / error rate | DESIGN_DECISION (D-47) |
+| AI-10 | **Data:** there are no real data; for Stage 2 a **synthetic labelled** set, explicitly marked as such, is used; labels come from confirmed defects (ENT-11), not from recommendations; personal data are not passed to the model | Data requirements | DESIGN_DECISION; ASSUMPTION (A-14) |
+| AI-11 | **Untrusted input:** the inspector's notes are data, not instructions; attempts to steer the model through the text do not affect the actions of the system (ACS-23) | Security | DESIGN_DECISION |
+| AI-12 | **Logging:** for each request the model and prompt versions, references to the input data, the response, the validation result, the human decision and the time are recorded | Audit (TG-07, TG-13) | DESIGN_DECISION (CP-05.R6) |
+| AI-13 | **Agent permissions (MCP):** autonomy level “draft + gate” (SRC-07 p. 17); tools: `get_test_result`, `get_product_composition`, `get_failure_stats` (read) and `create_recommendation_draft` (the only write) | Agent permissions | DESIGN_DECISION (tool names are preliminary, Stage 2) |
+| AI-14 | **Evaluation set and data separation:** an evaluation case is a negative final test attempt with a cause established by a human (label: the item with a confirmed defect, ENT-11). The set for design and tuning (prompt, examples, fallback ranking statistics) and the evaluation set do not overlap: they are separated in time (the evaluation cases are later) and by product (one product is in only one set). The evaluation set is fixed before the evaluation and is not used for tuning | Data requirements | DESIGN_DECISION (D-40) |
+| AI-15 | **Denominators and reporting:** the denominator is set for each metric separately (§18.1); all N cases of the evaluation set, including refusals, invalid responses and timeouts, are in the denominator of the end-to-end accuracy metrics and the outcome shares (AIM-01 … AIM-06, AIM-11, share of timeouts), while AIM-07, AIM-08, the response time AIM-09 and AIM-10 have their own denominators; each case has exactly one outcome: valid response (V), refusal (A), invalid response (I), timeout (T). Accuracy over the cases with a response only is shown only together with the coverage AIM-05. The report shows side by side the AI alone (AIM-01, AIM-02), the “AI + fallback” loop (AIM-11) and the fallback ranking on the same cases, together with N and the number of discordant cases (AI-16) | Accuracy / error rate | DESIGN_DECISION (D-40, D-47) |
+| AI-16 | **Policy for enabling in operation** (all thresholds are engineering targets that require validation). The decision is needed only for operation: the training prototype of Stage 2 is built and demonstrated whatever the result (AI-18). The AI is enabled only if all conditions are met on the same cases: **G0**, real labelled cases, N ≥ 200 (no decision is taken on synthetic data); **G1**, AIM-06 ≤ 0.02, AIM-07 ≥ 0.98 and 0 violations of AI-04; **G2**, AIM-09: p95 ≤ 15 s and a share of timeouts ≤ 0.02; **G3**, AIM-08 ≥ 0.80; **G4**, at the secondary point the loop is not worse than the fallback: AIM-11 top-k ≥ fallback top-k − 0.02; **G5**, at the primary point k* there is an improvement: the improvement headroom h = 1 − fallback top-k* ≥ 0.05, the relative reduction of errors (AIM-11 top-k* − fallback top-k*) / h ≥ 0.25, and the exact one-sided McNemar test on the discordant cases gives p ≤ 0.05. k* = 3 if the fallback's top-3 on the design set is ≤ 0.95, otherwise k* = 1; k* is fixed before the evaluation. If h < 0.05, the fallback almost never errs and the classical deterministic option is preferable. If any condition is not met, the AI stays switched off: the fallback ranking and manual diagnosis work | Degradation; accuracy | DESIGN_DECISION (D-40, D-47) |
+| AI-17 | **Separate levels of checking:** (1) conformance to the schema and (2) existence of the evidence references: deterministic validation (FR-20); (3) semantic correctness: comparison with the label (AIM-01 … AIM-03) and expert assessment of the relevance of the evidence (AIM-08); (4) physical confirmation: only a human finding with evidence (FR-32, BR-17). A valid reference does not prove that the recommendation is correct | Explainability; control | DESIGN_DECISION (D-40, CP-05) |
+| AI-18 | **Evaluation report; prototype and operation:** results on synthetic data are marked “SYNTHETIC DATA” and are not presented as accuracy in operation; the report states the model and prompt versions, the size and period of the set, the share of cases where the product's composition has no more than k items. The evaluation is repeated when the model, the prompt or the response schema changes. **The training prototype of Stage 2** (SRC-01: a prototype with an AI agent in a harness) is built and demonstrated regardless of the evaluation result, on synthetic data, in the mode “AI proposes, a human approves”; it is accepted by AC-46 … AC-57 and AC-72 (validation, fallback, human control), not by accuracy. Enabling in operation only under AI-16. Human review and a fully manual mode are kept whatever the result | Audit; data requirements | DESIGN_DECISION (D-40, D-47) |
 <!-- SYNC:AI:END -->
 
-## 3. Метрики AIM-01 … AIM-11 (копия spec §18.1)
+## 3. Metrics AIM-01 … AIM-11 (copy of spec §18.1)
 
-Исходы случая: V — валидный ответ; A — явный отказ; I — невалидный ответ (отклонён FR-20); T — тайм-аут или недоступность. Каждый случай имеет ровно один исход; |V| + |A| + |I| + |T| = N.
+Case outcomes: V — a valid response; A — an explicit refusal; I — an invalid response (rejected by FR-20); T — a time-out or unavailability. Every case has exactly one outcome; |V| + |A| + |I| + |T| = N.
 
 <!-- SYNC:AIM:BEGIN -->
-| ID | Метрика | Формула | Знаменатель | Порог (инженерная цель, требует валидации) | Уровень проверки (AI-17) |
+| ID | Metric | Formula | Denominator | Threshold (engineering target, requires validation) | Verification level (AI-17) |
 |---|---|---|---|---|---|
-| AIM-01 | Точность top-1 (ИИ отдельно) | Случаи V, в которых кандидат № 1 совпадает с меткой / N | N (все случаи) | Диагностическая: показывается рядом с AIM-11 и резервом на тех же случаях | Смысловая правильность |
-| AIM-02 | Точность top-3 (ИИ отдельно) | Случаи V, в которых метка есть среди кандидатов (не более 3) / N | N | Диагностическая; точность по случаям с ответом (AIM-02 / AIM-05) показывается только вместе с AIM-05 | Смысловая правильность |
-| AIM-03 | Доля случаев с неверной рекомендацией | Случаи V, в которых метки нет среди показанных кандидатов / N | N: метрика показывает, как часто контролёр видит неверную рекомендацию; доля неверных среди показанных рекомендаций = AIM-03 / AIM-05 | Диагностическая; AIM-02 + AIM-03 = AIM-05 | Смысловая правильность |
-| AIM-04 | Доля отказов | \|A\| / N | N | Диагностическая (отказ ведёт к резерву, учтён в AIM-11) | Поведение модели |
-| AIM-05 | Покрытие | \|V\| / N (доля случаев, где контролёр видит рекомендацию ИИ) | N | Диагностическая (учтено в AIM-11) | Поведение модели |
-| AIM-06 | Доля невалидных ответов | \|I\| / N | N | Г1: ≤ 0,02 | Схема и ссылки |
-| AIM-07 | Валидность ссылок на доказательства | Ссылки, существующие во входных данных / все ссылки, извлечённые из ответов V и I **до валидации** | Ссылки, извлечённые из полученных ответов (ответ без разбираемых ссылок учитывается только в AIM-06) | Г1: ≥ 0,98 (после валидации — 100 % по построению) | Ссылки |
-| AIM-08 | Релевантность доказательств | Кандидаты, доказательство которых эксперт признал подтверждающим кандидата / кандидаты, оценённые экспертом | Показанные кандидаты в случаях V, оценённые экспертом (все или случайная выборка, зафиксированная до оценки) | Г3: ≥ 0,80 (эксперт оценивает без знания метки) | Смысловая правильность (экспертная оценка) |
-| AIM-09 | Время ответа | (а) 95-й процентиль времени ответа по запросам, на которые получен ответ (исходы V, A, I), метод ближайшего ранга; (б) доля тайм-аутов \|T\| / N. Тайм-ауты в процентиль не подставляются: значение, равное пределу NFR-11, никогда не нарушало бы порог | (а) \|V\| + \|A\| + \|I\|; (б) N | Г2: p95 ≤ 15 с; доля тайм-аутов ≤ 0,02 | Поведение модели |
-| AIM-10 | Доля отклонений человеком | Случаи V с решением «отклонить рекомендацию» (FR-21) / случаи V с решением | Рекомендации с фактическим решением человека «принять» или «отклонить»; рекомендации без решения не входят и показываются отдельным числом | Мониторинг опытной эксплуатации: при значении > 0,30 оценка пересматривается; не условие включения | Контроль человека |
-| AIM-11 | Точность контура «ИИ + резерв» (top-1 и top-3) | (случаи V, где метка среди первых k кандидатов ИИ, + случаи A, I, T, где метка среди первых k позиций резервного ранжирования) / N; k = 1 и k = 3 | N | Г4, Г5: сравнение с резервным ранжированием на тех же случаях (AI-16) | Смысловая правильность контура, который видит контролёр |
+| AIM-01 | Top-1 accuracy (AI alone) | Cases V in which candidate No. 1 matches the label / N | N (all cases) | Diagnostic: shown next to AIM-11 and the fallback on the same cases | Semantic correctness |
+| AIM-02 | Top-3 accuracy (AI alone) | Cases V in which the label is among the candidates (no more than 3) / N | N | Diagnostic; accuracy over the cases with a response (AIM-02 / AIM-05) is shown only together with AIM-05 | Semantic correctness |
+| AIM-03 | Share of cases with a wrong recommendation | Cases V in which the label is not among the candidates shown / N | N: the metric shows how often the inspector sees a wrong recommendation; the share of wrong ones among the recommendations shown = AIM-03 / AIM-05 | Diagnostic; AIM-02 + AIM-03 = AIM-05 | Semantic correctness |
+| AIM-04 | Refusal rate | \|A\| / N | N | Diagnostic (a refusal leads to the fallback and is counted in AIM-11) | Model behaviour |
+| AIM-05 | Coverage | \|V\| / N (share of cases where the inspector sees an AI recommendation) | N | Diagnostic (counted in AIM-11) | Model behaviour |
+| AIM-06 | Share of invalid responses | \|I\| / N | N | G1: ≤ 0.02 | Schema and references |
+| AIM-07 | Validity of evidence references | References that exist in the input data / all references extracted from responses V and I **before validation** | References extracted from the responses received (a response without parsable references is counted only in AIM-06) | G1: ≥ 0.98 (after validation 100 % by construction) | References |
+| AIM-08 | Relevance of evidence | Candidates whose evidence the expert judged as supporting the candidate / candidates assessed by the expert | Candidates shown in cases V, assessed by an expert (all, or a random sample fixed before the evaluation) | G3: ≥ 0.80 (the expert assesses without knowing the label) | Semantic correctness (expert assessment) |
+| AIM-09 | Response time | (a) the 95th percentile of the response time over the requests that got a response (outcomes V, A, I), nearest-rank method; (b) share of timeouts \|T\| / N. Timeouts are not substituted into the percentile: a value equal to the NFR-11 limit would never break the threshold | (a) \|V\| + \|A\| + \|I\|; (b) N | G2: p95 ≤ 15 s; share of timeouts ≤ 0.02 | Model behaviour |
+| AIM-10 | Human rejection rate | Cases V with the decision “reject the recommendation” (FR-21) / cases V with a decision | Recommendations with an actual human decision “accept” or “reject”; recommendations without a decision are not included and are shown as a separate number | Monitoring in pilot operation: at a value > 0.30 the evaluation is reviewed; not a condition for enabling | Human control |
+| AIM-11 | Accuracy of the “AI + fallback” loop (top-1 and top-3) | (cases V where the label is among the first k AI candidates + cases A, I, T where the label is among the first k positions of the fallback ranking) / N; k = 1 and k = 3 | N | G4, G5: comparison with the fallback ranking on the same cases (AI-16) | Semantic correctness of the loop that the inspector sees |
 <!-- SYNC:AIM:END -->
 
-**Почему отказы остаются в знаменателе.** Если считать точность только по случаям с ответом, модель, которая отвечает лишь на лёгкие случаи и отказывается на трудных, выглядит лучше полезной модели. Поэтому AIM-01 … AIM-03 делятся на все N случаев, а точность «по отвеченным» показывается только рядом с покрытием AIM-05 (AI-15). Это правило относится к метрикам точности и долям исходов; у AIM-07 (извлечённые ссылки), AIM-08 (кандидаты, оценённые экспертом), времени ответа AIM-09 (запросы с ответом) и AIM-10 (рекомендации с решением человека) знаменатель свой (spec §18.1, TASK 06 FINAL-02).
+**Why refusals stay in the denominator.** If accuracy is counted only over the cases with a response, a model that answers only the easy cases and refuses the hard ones looks better than a useful model. Therefore AIM-01 … AIM-03 are divided by all N cases, and accuracy "over the answered cases" is shown only next to coverage AIM-05 (AI-15). This rule applies to the accuracy metrics and the outcome shares; AIM-07 (extracted references), AIM-08 (candidates assessed by an expert), the response time AIM-09 (requests with a response) and AIM-10 (recommendations with a human decision) have their own denominators (spec §18.1, TASK 06 FINAL-02).
 
-## 4. Синтетический пример оценки
+## 4. Synthetic evaluation example
 
 <!-- SYNTHETIC:BEGIN -->
-**СИНТЕТИЧЕСКИЕ ДАННЫЕ.** 10 придуманных случаев; это не результат работы модели и не точность в эксплуатации (AI-18). Тот же набор задан в `reference_model.py` (`AI_CASES`, группа Q13); значения ниже посчитаны вручную, модель считает их независимо, валидатор сравнивает (KP4).
+**SYNTHETIC DATA.** 10 invented cases; this is not the output of a model and not accuracy in operation (AI-18). The same set is given in `reference_model.py` (`AI_CASES`, group Q13); the values below were calculated by hand, the model calculates them independently, and the validator compares them (KP4).
 
-### 4.1 Случаи
+### 4.1 Cases
 
-| № | Метка (подтверждённый дефект) | Исход | Кандидаты ИИ | Ссылки (существуют / всего) | Релевантных кандидатов | Время, с | Решение человека | Резервное ранжирование |
+| No. | Label (confirmed defect) | Outcome | AI candidates | References (exist / total) | Relevant candidates | Time, s | Human decision | Fallback ranking |
 |---|---|---|---|---|---|---|---|---|
-| 1 | RAM | V | RAM, SSD, PSU | 3 / 3 | 2 | 4 | принять | SSD, RAM, PSU |
-| 2 | SSD | V | SSD, RAM | 2 / 2 | 2 | 5 | принять | SSD, RAM, PSU |
-| 3 | PSU | V | RAM, SSD | 2 / 2 | 1 | 6 | отклонить | SSD, RAM, PSU |
-| 4 | RAM | V | SSD, RAM, MB | 3 / 3 | 2 | 7 | принять | SSD, RAM, PSU |
+| 1 | RAM | V | RAM, SSD, PSU | 3 / 3 | 2 | 4 | accept | SSD, RAM, PSU |
+| 2 | SSD | V | SSD, RAM | 2 / 2 | 2 | 5 | accept | SSD, RAM, PSU |
+| 3 | PSU | V | RAM, SSD | 2 / 2 | 1 | 6 | reject | SSD, RAM, PSU |
+| 4 | RAM | V | SSD, RAM, MB | 3 / 3 | 2 | 7 | accept | SSD, RAM, PSU |
 | 5 | MB | A | — | — | — | 3 | — | SSD, RAM, PSU |
-| 6 | RAM | I (кандидат не из состава) | — | 1 / 1 | — | 8 | — | SSD, RAM, PSU |
-| 7 | SSD | T | — | — | — | предел 15 | — | SSD, RAM, PSU |
-| 8 | RAM | V | RAM | 1 / 1 | 1 | 4 | принять | SSD, RAM, PSU |
-| 9 | PSU | I (ссылка на несуществующие данные) | — | 1 / 2 | — | 9 | — | SSD, RAM, PSU |
-| 10 | MB | V | MB, RAM | 2 / 2 | 2 | 5 | принять | SSD, RAM, MB |
+| 6 | RAM | I (candidate not from the composition) | — | 1 / 1 | — | 8 | — | SSD, RAM, PSU |
+| 7 | SSD | T | — | — | — | limit 15 | — | SSD, RAM, PSU |
+| 8 | RAM | V | RAM | 1 / 1 | 1 | 4 | accept | SSD, RAM, PSU |
+| 9 | PSU | I (reference to non-existent data) | — | 1 / 2 | — | 9 | — | SSD, RAM, PSU |
+| 10 | MB | V | MB, RAM | 2 / 2 | 2 | 5 | accept | SSD, RAM, MB |
 
-### 4.2 Ручной расчёт
+### 4.2 Manual calculation
 
 <!-- AIMEXAMPLE:BEGIN -->
-| Метрика | Расчёт | Значение |
+| Metric | Calculation | Value |
 |---|---|---|
-| AIM-01 | Кандидат № 1 = метка: случаи 1, 2, 8, 10; 4 / 10 | 0,40 |
-| AIM-02 | Метка среди кандидатов: случаи 1, 2, 4, 8, 10; 5 / 10 | 0,50 |
-| AIM-03 | Валидный ответ без метки: случай 3; 1 / 10 | 0,10 |
-| AIM-04 | Отказ: случай 5; 1 / 10 | 0,10 |
-| AIM-05 | Валидные ответы: 6 / 10 | 0,60 |
-| AIM-06 | Невалидные ответы: случаи 6, 9; 2 / 10 | 0,20 |
-| AIM-07 | Существующие ссылки в ответах V и I: (13 + 1 + 1) / (13 + 1 + 2) = 15 / 16 | 0,9375 |
-| AIM-08 | Релевантные / показанные кандидаты в случаях V: 10 / 13 | 0,7692 |
-| AIM-09 p95 | Время по 9 запросам с ответом (V, A, I): 3, 4, 4, 5, 5, 6, 7, 8, 9 с; тайм-аут (случай 7) в процентиль не входит; ближайший ранг ⌈0,95 × 9⌉ = 9-е значение | 9 с |
-| AIM-09 тайм-ауты | Случай 7; 1 / 10 | 0,10 |
-| AIM-10 | Отклонено человеком: случай 3 из 6 случаев V с решением | 0,1667 |
-| AIM-11 top-1 | Контур «ИИ + резерв»: в случаях V — первый кандидат ИИ (1, 2, 8, 10 — попадания), в случаях A, I, T — первый кандидат резерва (7 — попадание); 5 / 10 | 0,50 |
-| AIM-11 top-3 | Контур: случаи V с меткой среди кандидатов ИИ (1, 2, 4, 8, 10) и случаи A, I, T с меткой в первых трёх позициях резерва (6, 7, 9); 8 / 10 | 0,80 |
-| Резерв top-1 | Первый кандидат резерва = метка: случаи 2, 7; 2 / 10 | 0,20 |
-| Резерв top-3 | Метка среди трёх кандидатов резерва: все, кроме случая 5; 9 / 10 | 0,90 |
+| AIM-01 | Candidate No. 1 = label: cases 1, 2, 8, 10; 4 / 10 | 0.40 |
+| AIM-02 | Label among the candidates: cases 1, 2, 4, 8, 10; 5 / 10 | 0.50 |
+| AIM-03 | Valid response without the label: case 3; 1 / 10 | 0.10 |
+| AIM-04 | Refusal: case 5; 1 / 10 | 0.10 |
+| AIM-05 | Valid responses: 6 / 10 | 0.60 |
+| AIM-06 | Invalid responses: cases 6, 9; 2 / 10 | 0.20 |
+| AIM-07 | Existing references in responses V and I: (13 + 1 + 1) / (13 + 1 + 2) = 15 / 16 | 0.9375 |
+| AIM-08 | Relevant / shown candidates in cases V: 10 / 13 | 0.7692 |
+| AIM-09 p95 | Time over the 9 requests with a response (V, A, I): 3, 4, 4, 5, 5, 6, 7, 8, 9 s; the time-out (case 7) is not in the percentile; nearest rank ⌈0.95 × 9⌉ = 9th value | 9 s |
+| AIM-09 time-outs | Case 7; 1 / 10 | 0.10 |
+| AIM-10 | Rejected by a human: case 3 out of 6 V cases with a decision | 0.1667 |
+| AIM-11 top-1 | The "AI + fallback" loop: in V cases — the first AI candidate (1, 2, 8, 10 — hits), in A, I, T cases — the first fallback candidate (7 — hit); 5 / 10 | 0.50 |
+| AIM-11 top-3 | The loop: V cases with the label among the AI candidates (1, 2, 4, 8, 10) and A, I, T cases with the label in the first three fallback positions (6, 7, 9); 8 / 10 | 0.80 |
+| Fallback top-1 | First fallback candidate = label: cases 2, 7; 2 / 10 | 0.20 |
+| Fallback top-3 | Label among the three fallback candidates: all except case 5; 9 / 10 | 0.90 |
 <!-- AIMEXAMPLE:END -->
 
-**Проверка тождеств.** AIM-02 + AIM-03 = 0,50 + 0,10 = 0,60 = AIM-05. AIM-05 + AIM-04 + AIM-06 + |T| / N = 0,60 + 0,10 + 0,20 + 0,10 = 1.
+**Check of the identities.** AIM-02 + AIM-03 = 0.50 + 0.10 = 0.60 = AIM-05. AIM-05 + AIM-04 + AIM-06 + |T| / N = 0.60 + 0.10 + 0.20 + 0.10 = 1.
 
-**Отказ не повышает точность.** Точность top-1 только по случаям с валидным ответом была бы 4 / 6 ≈ 0,67 — заметно выше AIM-01 = 0,40. Такое число без покрытия AIM-05 вводит в заблуждение и отдельно не показывается.
+**A refusal does not increase accuracy.** Top-1 accuracy over the cases with a valid response only would be 4 / 6 ≈ 0.67 — noticeably higher than AIM-01 = 0.40. Such a number without coverage AIM-05 is misleading and is not shown separately.
 
-### 4.3 Политика включения AI-16 на синтетическом наборе
+### 4.3 Enablement policy AI-16 on the synthetic set
 
-Первичная точка для примера задана заранее: k* = 3 (в примере нет набора проектирования; это допущение примера). Расходящиеся случаи по top-3: b = 0 (контур нашёл метку, резерв нет), c = 1 (случай 3: ИИ дал RAM, SSD, а резерв содержал PSU).
+The primary point for the example is set in advance: k* = 3 (the example has no design set; this is an assumption of the example). Discordant cases for top-3: b = 0 (the loop found the label, the fallback did not), c = 1 (case 3: the AI gave RAM, SSD, while the fallback contained PSU).
 
-| Условие AI-16 | Значение | Выполнено |
+| Condition of AI-16 | Value | Met |
 |---|---|---|
-| Г0 — реальные размеченные случаи, N ≥ 200 | синтетический набор, N = 10 | нет |
-| Г1 — AIM-06 ≤ 0,02 и AIM-07 ≥ 0,98 | 0,20; 0,9375 | нет |
-| Г2 — AIM-09: p95 ≤ 15 с, тайм-ауты ≤ 0,02 | 9 с; 0,10 | нет (по доле тайм-аутов) |
-| Г3 — AIM-08 ≥ 0,80 | 0,7692 | нет |
-| Г4 — AIM-11 top-1 ≥ top-1 резерва − 0,02 | 0,50 против 0,20 − 0,02 | да |
-| Г5 — запас h = 1 − 0,90 = 0,10 ≥ 0,05; снижение ошибок (0,80 − 0,90) / 0,10 = −1,0 ≥ 0,25; p (Мак-Немар, b = 0, c = 1) = 1,0 ≤ 0,05 | запас есть, снижения нет | нет |
+| G0 — real labelled cases, N ≥ 200 | synthetic set, N = 10 | no |
+| G1 — AIM-06 ≤ 0.02 and AIM-07 ≥ 0.98 | 0.20; 0.9375 | no |
+| G2 — AIM-09: p95 ≤ 15 s, time-outs ≤ 0.02 | 9 s; 0.10 | no (because of the time-out share) |
+| G3 — AIM-08 ≥ 0.80 | 0.7692 | no |
+| G4 — AIM-11 top-1 ≥ fallback top-1 − 0.02 | 0.50 against 0.20 − 0.02 | yes |
+| G5 — margin h = 1 − 0.90 = 0.10 ≥ 0.05; error reduction (0.80 − 0.90) / 0.10 = −1.0 ≥ 0.25; p (McNemar, b = 0, c = 1) = 1.0 ≤ 0.05 | there is a margin, there is no reduction | no |
 
-**Вывод для примера:** ИИ-компонент **не включается в эксплуатацию**; диагностика идёт по резервному ранжированию и вручную — классический вариант предпочтителен. Учебный прототип при этом всё равно демонстрируется (AI-18). Пример показывает, что политика работает и может запретить включение; он ничего не говорит о будущей модели.
+**Conclusion for the example:** the AI component **is not enabled in operation**; diagnosis runs on the fallback ranking and manually — the classical option is preferable. The learning prototype is still demonstrated (AI-18). The example shows that the policy works and can forbid enablement; it says nothing about a future model.
 
-**Чем ИИ здесь лучше и чем хуже.** Контур с ИИ чаще ставит правильный экземпляр первым (top-1: 0,50 против 0,20), но реже держит его в первой тройке (top-3: 0,80 против 0,90), потому что в случае 3 ИИ вытеснил правильный кандидат резерва. Поэтому сравнение идёт по заранее выбранной точке k* и с условием «не хуже» на второй точке.
+**Where the AI is better here and where it is worse.** The loop with AI more often puts the correct item first (top-1: 0.50 against 0.20) but less often keeps it in the first three (top-3: 0.80 against 0.90), because in case 3 the AI pushed out the correct fallback candidate. Therefore the comparison is made at the point k* chosen in advance, with a "not worse" condition at the second point.
 
-### 4.4 Почему отменено правило «+10 п. п.»
+### 4.4 Why the "+10 p.p." rule was cancelled
 
-| Ситуация | Прежнее правило AI-16 (версия 0.3.0) | Политика AI-16 (версия 0.3.1) |
+| Situation | Previous rule AI-16 (version 0.3.0) | Policy AI-16 (version 0.3.1) |
 |---|---|---|
-| Этот пример: top-3 резерва 0,90 | Требовалось AIM-02 ≥ 0,90 + 0,10 = 1,0 — только идеальная модель | Запас h = 0,10; требуется снизить ошибки резерва на четверть и подтвердить это парным критерием |
-| top-3 резерва 0,96 | Требовалось AIM-02 ≥ 1,06 — невыполнимо | h = 0,04 < 0,05: резерв почти не ошибается, классический вариант предпочтителен без сравнения (группа Q13) |
-| top-3 резерва 0,60, контур 0,80, b = 12, c = 2 | AIM-02 сравнивался без учёта того, что при отказе контролёр видит резерв | h = 0,40; снижение ошибок 0,50; p = 0,0065 — условие Г5 выполнимо (группа Q13, синтетические числа) |
+| This example: fallback top-3 0.90 | AIM-02 ≥ 0.90 + 0.10 = 1.0 was required — only a perfect model | Margin h = 0.10; the fallback errors must be reduced by a quarter and this confirmed by a paired test |
+| Fallback top-3 0.96 | AIM-02 ≥ 1.06 was required — impossible | h = 0.04 < 0.05: the fallback almost never errs, the classical option is preferable without a comparison (group Q13) |
+| Fallback top-3 0.60, loop 0.80, b = 12, c = 2 | AIM-02 was compared without considering that the inspector sees the fallback when the AI refuses | h = 0.40; error reduction 0.50; p = 0.0065 — condition G5 can be met (group Q13, synthetic numbers) |
 
 <!-- SYNTHETIC:END -->
 
-## 5. Четыре уровня проверки ответа (AI-17)
+## 5. Four levels of checking a response (AI-17)
 
-| Уровень | Вопрос | Кто проверяет | Когда | Метрика |
+| Level | Question | Who checks | When | Metric |
 |---|---|---|---|---|
-| 1. Схема | Ответ соответствует формату: 1–3 кандидата, категория уверенности, ссылки; или явный отказ | Детерминированное ядро (FR-20) | Каждый ответ, до показа | AIM-06 |
-| 2. Ссылки | Кандидаты — из состава изделия; ссылки указывают на существующие входные данные | Детерминированное ядро (FR-20) | Каждый ответ, до показа | AIM-06, AIM-07 |
-| 3. Смысл | Метка есть среди кандидатов; доказательство действительно подтверждает кандидата | Сравнение с меткой; эксперт без знания метки | Оценка на размеченном наборе (этап 2) | AIM-01 … AIM-03, AIM-08 |
-| 4. Физика | Экземпляр действительно неисправен | Контролёр: физическая проверка и находка с доказательством (FR-32, BR-17) | Каждый случай в работе | — (это не метрика ИИ, а процесс) |
+| 1. Schema | The response matches the format: 1–3 candidates, a confidence category, references; or an explicit refusal | Deterministic core (FR-20) | Every response, before it is shown | AIM-06 |
+| 2. References | The candidates are from the composition of the product; the references point to existing input data | Deterministic core (FR-20) | Every response, before it is shown | AIM-06, AIM-07 |
+| 3. Meaning | The label is among the candidates; the evidence really supports the candidate | Comparison with the label; an expert who does not know the label | Evaluation on the labelled set (Stage 2) | AIM-01 … AIM-03, AIM-08 |
+| 4. Physics | The item really is faulty | The inspector: physical check and a finding with evidence (FR-32, BR-17) | Every case in operation | — (this is not an AI metric but a process) |
 
-Уровни 1 и 2 не доказывают уровень 3: валидная ссылка на существующую запись не делает рекомендацию правильной. Уровень 4 никогда не заменяется ИИ.
+Levels 1 and 2 do not prove level 3: a valid reference to an existing record does not make a recommendation correct. Level 4 is never replaced by the AI.
 
-## 6. Протокол оценки этапа 2 (сводка spec §18.1)
+## 6. Stage 2 evaluation protocol (summary of spec §18.1)
 
-1. **Данные.** Случай — отрицательная попытка с установленной человеком причиной; метка — экземпляр с подтверждённым дефектом (AI-14). Реальных данных нет — используется синтетический набор с пометкой (AI-10).
-2. **Разделение.** Набор проектирования (промпт, примеры, статистика резерва) и оценочный набор не пересекаются: разделение по времени и по изделию (AI-14). Оценочный набор фиксируется до прогона.
-3. **Прогон.** Фиксированные версии модели и промпта; ответы проверяются FR-20; записываются исход, кандидаты, ссылки, время (AI-12).
-4. **Расчёт.** AIM-01 … AIM-09, AIM-11 и метрики резервного ранжирования — на тех же случаях; первичная точка k* выбрана заранее по набору проектирования; эксперт оценивает релевантность без знания метки.
-5. **Решение.** Политика AI-16 (Г0 … Г5); при невыполнении любого условия ИИ остаётся выключенным в эксплуатации. Учебный прототип демонстрируется в любом случае (AI-18).
-6. **Эксплуатация.** AIM-10 и KPI-07 наблюдаются в опытной эксплуатации; они не заменяют оценку на размеченном наборе.
+1. **Data.** A case is a negative attempt with a cause established by a human; the label is the item with a confirmed defect (AI-14). There are no real data — a synthetic set with a mark is used (AI-10).
+2. **Split.** The design set (prompt, examples, fallback statistics) and the evaluation set do not overlap: split by time and by product (AI-14). The evaluation set is frozen before the run.
+3. **Run.** Fixed versions of the model and the prompt; the responses are checked by FR-20; the outcome, the candidates, the references and the time are recorded (AI-12).
+4. **Calculation.** AIM-01 … AIM-09, AIM-11 and the metrics of the fallback ranking — on the same cases; the primary point k* is chosen in advance on the design set; an expert assesses relevance without knowing the label.
+5. **Decision.** Policy AI-16 (G0 … G5); if any condition is not met, the AI stays switched off in operation. The learning prototype is demonstrated in any case (AI-18).
+6. **Operation.** AIM-10 and KPI-07 are observed in pilot operation; they do not replace the evaluation on the labelled set.
 
-## 7. Человек и ручной путь
+## 7. The human and the manual path
 
-- При любом результате оценки сохраняются ручная диагностика и резервное ранжирование (AI-07, AI-18, NFR-12). Процесс BP-05 выполняется полностью без ИИ (ACS-35, AC-56).
-- Человек может проверить экземпляр вне списка (AI-06). Отклонение рекомендации не останавливает диагностику.
-- В приостановленной диагностике (FR-42) рекомендация не запрашивается (BR-23, AC-55).
-- ИИ не видит данных о сборщике (AI-02) и не участвует в атрибуции RPT-02.
+- Whatever the result of the evaluation, manual diagnosis and the fallback ranking are kept (AI-07, AI-18, NFR-12). Process BP-05 runs in full without AI (ACS-35, AC-56).
+- A human can check an item outside the list (AI-06). Rejecting a recommendation does not stop the diagnosis.
+- In a suspended diagnosis (FR-42) no recommendation is requested (BR-23, AC-55).
+- The AI does not see data about the assembler (AI-02) and does not take part in the attribution of RPT-02.
 
-## 8. Трассировка требований к ИИ
+## 8. Tracing of the AI requirements
 
-Таблица AI-01 … AI-18 → ФТ, правила, EARS, AC / ACS, AIM / НФТ, ARCH ведётся в [`11-traceability-matrix.md`](11-traceability-matrix.md) §6 (одно место, без копий). Коротко: AI-01 … AI-08 и AI-11 реализуются через FR-19 … FR-22 и проверяются EARS-13 … EARS-15 с AC-46 … AC-57 и AC-72; AI-09, AI-10, AI-14 … AI-18 задают оценку и измеряются метриками AIM-01 … AIM-10; AI-12 опирается на журнал FR-29.
+The table AI-01 … AI-18 → FRs, rules, EARS, AC / ACS, AIM / NFR, ARCH is kept in [`11-traceability-matrix.md`](11-traceability-matrix.md) §6 (one place, no copies). In short: AI-01 … AI-08 and AI-11 are implemented through FR-19 … FR-22 and checked by EARS-13 … EARS-15 with AC-46 … AC-57 and AC-72; AI-09, AI-10, AI-14 … AI-18 define the evaluation and are measured by metrics AIM-01 … AIM-10; AI-12 relies on the log of FR-29.
 
-## 9. Допущения и открытые вопросы
+## 9. Assumptions and open questions
 
-| ID | Влияние |
+| ID | Effect |
 |---|---|
-| A-14 | Объёмы данных и инфраструктура не известны; все пороги — инженерные цели |
-| OQ-11 | Объёмы данных: сколько размеченных случаев накопится для оценки и когда |
-| OQ-27 | Применимость 152-ФЗ к сведениям о сборщиках; поэтому ИИ не получает данных о сборщике (AI-02) |
+| A-14 | Data volumes and infrastructure are not known; all thresholds are engineering targets |
+| OQ-11 | Data volumes: how many labelled cases will accumulate for the evaluation and when |
+| OQ-27 | Applicability of Federal Law 152-FZ to data about assemblers; therefore the AI receives no data about the assembler (AI-02) |

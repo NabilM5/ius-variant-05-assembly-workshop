@@ -1,112 +1,114 @@
-# 06. Нефункциональные требования: методы проверки и трассировка
+# 06. Non-functional requirements: verification methods and tracing
 
-| Поле | Значение |
+> English translation of the Russian original, which is kept locally (D-76). The requirement texts are the English versions of the specification rows; IDs and meaning are unchanged.
+
+| Field | Value |
 |---|---|
-| Версия | 0.2-draft (2026-12-04, TASK 04). 0.1-draft — TASK 03 (коммит `5aa076b`) |
-| Статус | **Черновик для HG-01b.** Все НФТ — ПРЕДВАРИТЕЛЬНЫЕ; не утверждены студентом и не рассматривались преподавателем |
-| Канонический источник | [`specs/001-stage-one/spec.md`](../../specs/001-stage-one/spec.md) §17. Таблица §2 — **копия**; при расхождении верна спецификация (проверка Y2 валидатора; копирование — `python3 validation/scripts/sync_requirements.py`) |
-| Метод | Типы НФТ — по SRC-04 стр. 10, 22: применение, производительность, реализация, надёжность, интерфейс. Каждое НФТ — сценарий качества «стимул → отклик» с мерой (SRC-06 стр. 12). Классы критичности — по SRC-08 стр. 26 |
+| Version | 0.2-draft (2026-12-04, TASK 04). 0.1-draft — TASK 03 (commit `5aa076b`) |
+| Status | **Draft for HG-01b.** All NFRs are PRELIMINARY; not approved by the student and not reviewed by the teacher |
+| Canonical source | [`specs/001-stage-one/spec.md`](../../specs/001-stage-one/spec.md) §17. The table in §2 is a **copy**; if they differ, the specification is right (validator check Y2; copying — `python3 validation/scripts/sync_requirements.py`) |
+| Method | NFR types per SRC-04 pp. 10, 22: usability, performance, implementation, reliability, interface. Every NFR is a "stimulus → response" quality scenario with a measure (SRC-06 p. 12). Criticality classes per SRC-08 p. 26 |
 
-**Главное ограничение.** Объёмы, численность пользователей и инфраструктура цеха в кейсе не приведены (C-19). Поэтому **все числовые значения — «инженерная цель, требует валидации»** (A-14). **Результатов измерений нет ни для одного НФТ**: проверки, требующие работающей системы, планируются на этапы 2–3. Исключения отмечены явно (NFR-12, NFR-13, NFR-16 — частичная проверка уже на этапе 1).
+**Main limitation.** The case gives no volumes, number of users or infrastructure of the workshop (C-19). Therefore **all numeric values are an "engineering target, requires validation"** (A-14). **There are no measurement results for any NFR**: checks that need a working system are planned for Stages 2–3. Exceptions are marked explicitly (NFR-12, NFR-13, NFR-16 — partial verification already at Stage 1).
 
-## 1. Как читать НФТ
+## 1. How to read the NFRs
 
-| Элемент | Значение |
+| Element | Meaning |
 |---|---|
-| Тип | Один из пяти типов SRC-04; в скобках — уточнение (например, «Надёжность (аудит)») |
-| Сценарий | Стимул и условия, при которых измеряется качество |
-| Мера | Проверяемое значение; без источника — с пометкой «инженерная цель, требует валидации» |
-| Класс критичности | Business operational / Office productivity (SRC-08 стр. 26); «проектное ограничение» — для NFR-13 |
-| Метод проверки | Как именно будет показано выполнение (§3) |
+| Type | One of the five types of SRC-04; a refinement in brackets (for example, "Reliability (audit)") |
+| Scenario | The stimulus and the conditions under which the quality is measured |
+| Measure | A verifiable value; without a source — marked "engineering target, requires validation" |
+| Criticality class | Business operational / Office productivity (SRC-08 p. 26); "design constraint" — for NFR-13 |
+| Verification method | How exactly fulfilment will be shown (§3) |
 
-## 2. Таблица НФТ (копия spec §17)
+## 2. NFR table (copy of spec §17)
 
 <!-- SYNC:NFR:BEGIN -->
-| ID | Тип | Атрибут | Сценарий (стимул → отклик) | Мера | Класс критичности | Метод проверки | Трассировка |
+| ID | Type | Attribute | Scenario (stimulus → response) | Measure | Criticality class | Verification method | Tracing |
 |---|---|---|---|---|---|---|---|
-| NFR-01 | Применение | Удобство ввода | Обученный контролёр регистрирует попытку выходного теста | ≤ 60 с на одну регистрацию (инженерная цель, требует валидации) | Business operational | Хронометраж на прототипе интерфейса (этап 2) | BP-04; FR-09 |
-| NFR-02 | Производительность | Время отклика | Пользователь сохраняет учётную операцию при 20 одновременных пользователях | p95 ≤ 2 с (инженерная цель, требует валидации) | Business operational | Нагрузочный тест | BP-01 … BP-08 |
-| NFR-03 | Производительность | Время формирования отчёта | Запрос любого из RPT-01 … RPT-03 за период до 12 месяцев | ≤ 10 с (инженерная цель, требует валидации) | Office productivity (отчётность — пример SRC-06 стр. 12) | Тест производительности на синтетических данных | BP-09; FR-23 … FR-25 |
-| NFR-04 | Надёжность | Доступность | Работа в рабочее время цеха | ≥ 99,5 % в рабочее время; плановые окна — вне смены (инженерная цель, требует валидации) | Business operational («часы + плановые окна», SRC-08 стр. 26) | Мониторинг в опытной эксплуатации | BG-01 |
-| NFR-05 | Надёжность | Восстановление | Отказ сервера / потеря данных | RPO ≤ 24 ч, RTO ≤ 4 ч (инженерная цель, требует валидации) | Business operational | Учебное восстановление из резервной копии | CP-06 |
-| NFR-06 | Реализация (безопасность) | Минимальные привилегии | Пользователь выполняет операцию вне своей роли | 100 % попыток выполнить операцию, не разрешённую роли пользователя, отклоняются и записываются в журнал | Business operational | Негативные тесты по матрице «роль — операция» | BR-12; FR-39; ACS-11 |
-| NFR-07 | Надёжность (аудит) | Аудируемость | Любое изменение статуса или учётной записи | 100 % изменений имеют запись: автор, время, старое/новое значение; журнал только для добавления | Business operational | Тест и инспекция журнала | CP-07; FR-29 |
-| NFR-08 | Надёжность (целостность данных) | Уникальность | Параллельные запросы на присвоение одного номера | 0 дубликатов серийных номеров; ограничение уникальности на уровне хранилища | Business operational | Параллельный тест; проверка схемы данных | BR-07; FR-14; ACS-09 |
-| NFR-09 | Интерфейс | Импорт таблиц | Загрузка файла электронной таблицы | Форматы XLSX/CSV по шаблону; файл с ошибкой отклоняется целиком; протокол ошибок — в 100 % случаев | Office productivity | Тест импорта с набором некорректных файлов | FR-26; ACS-19, ACS-40 |
-| NFR-10 | Интерфейс | Обмен с подразделениями | Формирование документов и сведений для склада, отдела брака и отделов продаж | Печатные формы (PDF) DOC-03 и DOC-04; уведомления складу и сведения о передаче в отдел брака — электронные записи; способ электронного обмена — после ответа на OQ-10 | Business operational | Инспекция форм и записей | BG-03; FR-30, FR-38 |
-| NFR-11 | Производительность (ИИ) | Время ответа ИИ | Запрос рекомендации | Ответ ≤ 15 с, иначе — резервное ранжирование (инженерная цель, требует валидации) | Business operational | Тест с заглушкой ИИ, задержка выше порога | FR-19, FR-22; ACS-18 |
-| NFR-12 | Надёжность (ИИ) | Деградация | ИИ-компонент недоступен или отключён | 100 % шагов BP-05 выполнимы без ИИ | Business operational | Сценарии ACS-18, ACS-35; проверка модели DGM-04 | CP-04; SC-05 |
-| NFR-13 | Реализация | Воспроизводимость моделей | Изменение спецификации или модели | 100 % моделей имеют исходник в Git и воспроизводимый рендер (CP-07) | — (проектное ограничение) | Скрипт рендеринга и проверка наличия исходников | CP-07; TR-02 |
-| NFR-14 | Применение | Язык | Работа пользователей цеха | 100 % интерфейса и печатных форм на русском языке | Business operational | Инспекция интерфейса и форм | BG-03 |
-| NFR-15 | Реализация (ограничение) | Защита персональных данных | Доступ к RPT-02 и данным сборщиков | Доступ только ACT-03, ACT-11; персональные данные не передаются ИИ-модели; применимость 152-ФЗ требует проверки | Business operational | Тест прав доступа; проверка состава запроса к ИИ (AI-02) | RPT-02; CP-06 |
-| NFR-16 | Надёжность (корректность) | Воспроизводимость отчётов | Повторный расчёт RPT-01 … RPT-03 на неизменных данных | Повторный расчёт RPT-01 … RPT-03 за тот же период на неизменных данных даёт результат, совпадающий с первым в 100 % случаев | Business operational | Автоматический тест на эталонном наборе (исполняемая модель правил подсчёта) | CP-04; FR-23 … FR-25 |
-| NFR-17 | Надёжность (целостность) | Неизменяемость доказательств | Попытка изменить или удалить попытку теста, находку или подтверждённый дефект | 100 % попыток изменить или удалить зарегистрированную попытку теста, находку или подтверждённый дефект отклоняются; исправление — только записью об аннулировании с причиной и автором | Business operational | Негативный тест; инспекция журнала | CP-06, CP-07; FR-09, FR-11, FR-32 |
+| NFR-01 | Usability | Ease of input | A trained inspector records a final test attempt | ≤ 60 s per registration (engineering target, requires validation) | Business operational | Timing on an interface prototype (Stage 2) | BP-04; FR-09 |
+| NFR-02 | Performance | Response time | A user saves a recording operation with 20 concurrent users | p95 ≤ 2 s (engineering target, requires validation) | Business operational | Load test | BP-01 … BP-08 |
+| NFR-03 | Performance | Report generation time | A request for any of RPT-01 … RPT-03 for a period of up to 12 months | ≤ 10 s (engineering target, requires validation) | Office productivity (reporting: the example in SRC-06 p. 12) | Performance test on synthetic data | BP-09; FR-23 … FR-25 |
+| NFR-04 | Reliability | Availability | Work during the workshop's working hours | ≥ 99.5 % in working hours; planned windows outside the shift (engineering target, requires validation) | Business operational (“hours + planned windows”, SRC-08 p. 26) | Monitoring in pilot operation | BG-01 |
+| NFR-05 | Reliability | Recovery | Server failure / data loss | RPO ≤ 24 h, RTO ≤ 4 h (engineering target, requires validation) | Business operational | Practise restore from a backup | CP-06 |
+| NFR-06 | Implementation (security) | Least privilege | A user performs an operation outside their role | 100 % of attempts to perform an operation not permitted for the user's role are rejected and logged | Business operational | Negative tests by the “role — operation” matrix | BR-12; FR-39; ACS-11 |
+| NFR-07 | Reliability (audit) | Auditability | Any change of a status or an account | 100 % of changes have a record: author, time, old/new value; append-only log | Business operational | Test and inspection of the log | CP-07; FR-29 |
+| NFR-08 | Reliability (data integrity) | Uniqueness | Concurrent requests to assign the same number | 0 duplicate serial numbers; uniqueness constraint at the storage level | Business operational | Concurrent test; check of the data schema | BR-07; FR-14; ACS-09 |
+| NFR-09 | Interface | Spreadsheet import | Uploading a spreadsheet file | XLSX/CSV formats by template; a file with an error is rejected as a whole; an error report in 100 % of cases | Office productivity | Import test with a set of incorrect files | FR-26; ACS-19, ACS-40 |
+| NFR-10 | Interface | Exchange with departments | Producing documents and information for the warehouse, the rejects department and the sales departments | Printable forms (PDF) DOC-03 and DOC-04; notifications to the warehouse and information on transfers to the rejects department as electronic records; the electronic exchange method after the answer to OQ-10 | Business operational | Inspection of the forms and records | BG-03; FR-30, FR-38 |
+| NFR-11 | Performance (AI) | AI response time | A recommendation request | Response ≤ 15 s, otherwise the fallback ranking (engineering target, requires validation) | Business operational | Test with an AI stub, delay above the threshold | FR-19, FR-22; ACS-18 |
+| NFR-12 | Reliability (AI) | Degradation | The AI component is unavailable or switched off | 100 % of BP-05 steps can be performed without AI | Business operational | Scenarios ACS-18, ACS-35; check of model DGM-04 | CP-04; SC-05 |
+| NFR-13 | Implementation | Reproducibility of models | A change of the specification or a model | 100 % of models have a source in Git and a reproducible rendering (CP-07) | — (design constraint) | Rendering script and check that the sources exist | CP-07; TR-02 |
+| NFR-14 | Usability | Language | Work of the workshop users | 100 % of the interface and printable forms in Russian | Business operational | Inspection of the interface and forms | BG-03 |
+| NFR-15 | Implementation (constraint) | Protection of personal data | Access to RPT-02 and the data about assemblers | Access only for ACT-03, ACT-11; personal data are not passed to the AI model; applicability of Federal Law 152-FZ requires checking | Business operational | Access rights test; check of the content of the AI request (AI-02) | RPT-02; CP-06 |
+| NFR-16 | Reliability (correctness) | Reproducibility of reports | Recalculation of RPT-01 … RPT-03 on unchanged data | A repeated calculation of RPT-01 … RPT-03 for the same period on unchanged data gives the same result as the first one in 100 % of cases | Business operational | Automated test on a reference set (executable model of the counting rules) | CP-04; FR-23 … FR-25 |
+| NFR-17 | Reliability (integrity) | Immutability of evidence | An attempt to change or delete a test attempt, a finding or a confirmed defect | 100 % of attempts to change or delete a recorded test attempt, finding or confirmed defect are rejected; correction only by a cancellation record with a reason and an author | Business operational | Negative test; inspection of the log | CP-06, CP-07; FR-09, FR-11, FR-32 |
 <!-- SYNC:NFR:END -->
 
-## 3. План проверки НФТ
+## 3. NFR verification plan
 
 <!-- NFRVALID:BEGIN -->
-| НФТ | Метод проверки | Когда | Критерий прохождения | Данные и средства | Что есть сейчас |
+| NFR | Verification method | When | Pass criterion | Data and tools | Current state |
 |---|---|---|---|---|---|
-| NFR-01 | Хронометраж регистрации попытки теста обученным пользователем на прототипе интерфейса; не менее 10 регистраций | Этап 2 (прототип) | Медиана ≤ 60 с (инженерная цель) | Прототип экранной формы; тестовые изделия | Нет измерений |
-| NFR-02 | Нагрузочный тест учётных операций BP-01 … BP-08 с 20 одновременными сессиями | Этап 3 | p95 ≤ 2 с (инженерная цель) | Синтетические данные; инструмент нагрузочного тестирования — выбирается на этапе 2 | Нет измерений |
-| NFR-03 | Тест производительности RPT-01 … RPT-03 за 12 месяцев на синтетическом наборе | Этап 3 | ≤ 10 с на отчёт (инженерная цель) | Синтетический набор; объём — после ответа на OQ-11 | Нет измерений |
-| NFR-04 | Мониторинг доступности в опытной эксплуатации | Опытная эксплуатация | ≥ 99,5 % в рабочее время цеха (инженерная цель) | Журнал мониторинга | Нет измерений; режим работы цеха неизвестен (C-19) |
-| NFR-05 | Учебное восстановление из резервной копии | Этап 3 | Потеря данных ≤ 24 ч, восстановление ≤ 4 ч (инженерная цель) | Резервная копия тестовой базы | Нет измерений |
-| NFR-06 | Негативные тесты по матрице «роль — операция»: каждая операция смены статуса от каждой роли без права | Этап 3 | 100 % отклонены и записаны в журнал | Матрица прав (FR-39); ACS-11 | Матрица ролей — после ответа на OQ-23 |
-| NFR-07 | Тест: каждое изменение статуса и учётной записи создаёт запись аудита; инспекция: журнал только для добавления | Этап 3 | 100 % изменений имеют запись с автором, временем, старым и новым значением | Журнал ENT-18 | Нет измерений |
-| NFR-08 | Параллельный тест присвоения одного номера; инспекция ограничения уникальности в схеме данных | Этап 2 (схема), этап 3 (тест) | 0 дубликатов; ограничение уникальности есть в схеме | Схема данных; ACS-09 | Сценарий ACS-09 воспроизведён исполняемой моделью последовательно (Q9 — PASS); параллельный доступ модель не воспроизводит |
-| NFR-09 | Тест импорта набором корректных и некорректных файлов XLSX/CSV | Этап 3 | Корректный файл загружен; некорректный отклонён целиком с протоколом в 100 % случаев | Набор тестовых файлов; шаблон — после ответа на OQ-08 | Нет измерений |
-| NFR-10 | Инспекция печатных форм DOC-03, DOC-04 и электронных записей для склада и отдела брака | Этап 2 (макеты), этап 3 | Все обязательные поля присутствуют; формат обмена — после ответа на OQ-10 | Макеты форм | Состав полей талона — OQ-07 |
-| NFR-11 | Тест с заглушкой ИИ, отвечающей с задержкой выше порога | Этап 3 | При превышении 15 с показано резервное ранжирование (инженерная цель) | Заглушка ИИ; ACS-18 | Логика деградации проверена исполняемой моделью (Q5, ACS-18) без измерения времени |
-| NFR-12 | Сценарии ACS-18, ACS-35; структурная проверка модели DGM-04 | **Этап 1** (модель и правила); этап 3 (система) | 100 % шагов BP-05 выполнимы без ИИ | DGM-04; `reference_model.py` | **Частично проверено на этапе 1:** в DGM-04 есть путь без ИИ (M4g — PASS); исполняемая модель доводит BP-05 до положительного повторного теста при отключённом и недоступном ИИ (Q5 — PASS). Работающей системы нет |
-| NFR-13 | Наличие исходника каждой модели и воспроизводимого рендера; хранение в Git | **Этап 1** | 100 % моделей: исходник + рендер одной командой + исходник в Git | `diagrams/stage-01/render.sh`; валидатор M0a, M0b | **Частично выполнено:** исходники и рендеры есть, рендер воспроизводится (M0a, M0b — PASS). Исходники **ещё не закоммичены** — нужен второй коммит с разрешения студента |
-| NFR-14 | Инспекция интерфейса и печатных форм | Этап 2 (макеты) | 100 % текстов на русском языке | Макеты | Нет измерений |
-| NFR-15 | Тест прав доступа к RPT-02; проверка состава запроса к ИИ (AI-02) | Этап 3 | Доступ только ACT-03, ACT-11; в запросе к ИИ нет данных о сборщике | Матрица прав; журнал запросов ИИ | Применимость 152-ФЗ не установлена (OQ-27) |
-| NFR-16 | Автоматический тест: повторный расчёт отчётов на эталонном наборе даёт тот же результат | **Этап 1** (правила); этап 3 (система) | 100 % совпадение | `validation/scripts/reference_model.py` (эталонные сценарии ACS-14, ACS-15, ACS-20, ACS-26, ACS-28) | **Частично проверено на этапе 1:** правила подсчёта исполняются и детерминированы (Q3, Q7, Q11 — PASS; мутационный тест — 18 из 18 испорченных правил обнаружены, в том числе дедупликация импорта BR-22 и границы периода). Система ещё не построена |
-| NFR-17 | Негативный тест изменения и удаления попытки теста, находки, дефекта; инспекция журнала | Этап 3 | 100 % попыток отклонены; исправление — только записью об аннулировании | Журнал ENT-18 | Нет измерений |
+| NFR-01 | Timing of the registration of a test attempt by a trained user on an interface prototype; at least 10 registrations | Stage 2 (prototype) | Median ≤ 60 s (engineering target) | Screen-form prototype; test products | No measurements |
+| NFR-02 | Load test of the recording operations of BP-01 … BP-08 with 20 concurrent sessions | Stage 3 | p95 ≤ 2 s (engineering target) | Synthetic data; the load-testing tool is chosen at Stage 2 | No measurements |
+| NFR-03 | Performance test of RPT-01 … RPT-03 for 12 months on a synthetic set | Stage 3 | ≤ 10 s per report (engineering target) | Synthetic set; volume — after the answer to OQ-11 | No measurements |
+| NFR-04 | Availability monitoring in pilot operation | Pilot operation | ≥ 99.5 % during the workshop's working hours (engineering target) | Monitoring log | No measurements; the working hours of the workshop are not known (C-19) |
+| NFR-05 | Training restore from a backup | Stage 3 | Data loss ≤ 24 h, restore ≤ 4 h (engineering target) | Backup of the test database | No measurements |
+| NFR-06 | Negative tests on the "role — operation" matrix: every status-change operation from every role without the right | Stage 3 | 100 % rejected and recorded in the log | Rights matrix (FR-39); ACS-11 | The role matrix — after the answer to OQ-23 |
+| NFR-07 | Test: every change of a status and of a record creates an audit entry; inspection: the log is append-only | Stage 3 | 100 % of the changes have an entry with the author, time, old and new value | Log ENT-18 | No measurements |
+| NFR-08 | Concurrent test of assigning the same number; inspection of the uniqueness constraint in the data schema | Stage 2 (schema), Stage 3 (test) | 0 duplicates; the uniqueness constraint is in the schema | Data schema; ACS-09 | Scenario ACS-09 is reproduced sequentially by the executable model (Q9 — PASS); the model does not reproduce concurrent access |
+| NFR-09 | Import test with a set of correct and incorrect XLSX/CSV files | Stage 3 | A correct file is loaded; an incorrect one is rejected as a whole with a protocol in 100 % of cases | Set of test files; template — after the answer to OQ-08 | No measurements |
+| NFR-10 | Inspection of the printed forms DOC-03, DOC-04 and of the electronic records for the warehouse and the rejects department | Stage 2 (mock-ups), Stage 3 | All mandatory fields are present; the exchange format — after the answer to OQ-10 | Form mock-ups | Fields of the warranty card — OQ-07 |
+| NFR-11 | Test with an AI stub that answers with a delay above the threshold | Stage 3 | When 15 s is exceeded, the fallback ranking is shown (engineering target) | AI stub; ACS-18 | The degradation logic is checked by the executable model (Q5, ACS-18) without measuring time |
+| NFR-12 | Scenarios ACS-18, ACS-35; structural check of model DGM-04 | **Stage 1** (model and rules); Stage 3 (system) | 100 % of the steps of BP-05 can be performed without AI | DGM-04; `reference_model.py` | **Partly verified at Stage 1:** DGM-04 has a path without AI (M4g — PASS); the executable model takes BP-05 to a positive repeat test with the AI switched off and unavailable (Q5 — PASS). There is no working system |
+| NFR-13 | A source of every model and a reproducible render exist; stored in Git | **Stage 1** | 100 % of the models: source + render with one command + source in Git | `diagrams/stage-01/render.sh`; validator M0a, M0b | **Partly fulfilled:** the sources and renders exist, the render is reproducible (M0a, M0b — PASS). The sources **are not yet committed** — a second commit with the student's permission is needed |
+| NFR-14 | Inspection of the interface and the printed forms | Stage 2 (mock-ups) | 100 % of the texts are in Russian | Mock-ups | No measurements |
+| NFR-15 | Test of the access rights to RPT-02; check of the content of the request to the AI (AI-02) | Stage 3 | Access only for ACT-03, ACT-11; the request to the AI contains no data about the assembler | Rights matrix; log of AI requests | The applicability of Federal Law 152-FZ is not established (OQ-27) |
+| NFR-16 | Automatic test: recalculating the reports on the reference set gives the same result | **Stage 1** (rules); Stage 3 (system) | 100 % match | `validation/scripts/reference_model.py` (reference scenarios ACS-14, ACS-15, ACS-20, ACS-26, ACS-28) | **Partly verified at Stage 1:** the counting rules are executed and deterministic (Q3, Q7, Q11 — PASS; mutation test — 18 of 18 broken rules detected, including import deduplication BR-22 and the period boundaries). The system is not built yet |
+| NFR-17 | Negative test of changing and deleting a test attempt, a finding, a defect; inspection of the log | Stage 3 | 100 % of the attempts are rejected; a correction is made only by a cancellation record | Log ENT-18 | No measurements |
 <!-- NFRVALID:END -->
 
-## 4. Трассировка НФТ
+## 4. NFR tracing
 
-| НФТ | Тип | Процессы | ФТ | Элементы моделей | Цель / принцип |
+| NFR | Type | Processes | FR | Model elements | Goal / principle |
 |---|---|---|---|---|---|
-| NFR-01 | Применение | BP-04 | FR-09 | DGM-03 3.15; DGM-04 4.20; DGM-05 UC-05 | BG-02 |
-| NFR-02 | Производительность | BP-01 … BP-08 | учётные ФТ | DGM-06 P1 … P5 | BG-01 |
-| NFR-03 | Производительность | BP-09 | FR-23 … FR-25 | DGM-06 P6, F44 … F46; DGM-05 UC-14 … UC-16 | BG-04 |
-| NFR-04 | Надёжность | все | — | — | BG-01 |
-| NFR-05 | Надёжность | все | — | DGM-06 D1 … D5 | CP-06 |
-| NFR-06 | Реализация | BP-10 | FR-39 | DGM-05 UC-19 | CP-06; BR-12 |
-| NFR-07 | Надёжность | BP-10 | FR-29 | DGM-05 UC-19 | CP-07 |
-| NFR-08 | Надёжность | BP-06 | FR-14 | DGM-03 3.17; DGM-06 P5, D1 | BR-07; SC-03 |
-| NFR-09 | Интерфейс | BP-09 | FR-26 | DGM-06 E7, F38; DGM-05 UC-17 | BG-04 |
-| NFR-10 | Интерфейс | BP-01, BP-05 … BP-08 | FR-30, FR-38 | DGM-06 F06, F13, F14, F28, F30, F36, F37 | BG-03 |
-| NFR-11 | Производительность | BP-05 | FR-19, FR-22 | DGM-04 4.1, 4.3 | BG-05; AI-07 |
-| NFR-12 | Надёжность | BP-05 | FR-22 | DGM-04 4.4; DGM-05 UC-06 (без UC-07) | CP-04; SC-05 |
-| NFR-13 | Реализация (проектное ограничение) | — | — | DGM-01 … DGM-06 | CP-07 |
-| NFR-14 | Применение | все | FR-30 | — | BG-03 |
-| NFR-15 | Реализация | BP-09 | FR-24 | DGM-06 F45; DGM-04 4.1 (состав входа ИИ) | CP-06; AI-02 |
-| NFR-16 | Надёжность | BP-09 | FR-23 … FR-25, FR-37 | DGM-06 P6 | CP-04; SC-01 |
-| NFR-17 | Надёжность | BP-04, BP-05 | FR-09, FR-11, FR-32 | DGM-04 4.7, 4.8 | CP-06, CP-07; SC-06 |
+| NFR-01 | Usability | BP-04 | FR-09 | DGM-03 3.15; DGM-04 4.20; DGM-05 UC-05 | BG-02 |
+| NFR-02 | Performance | BP-01 … BP-08 | recording FRs | DGM-06 P1 … P5 | BG-01 |
+| NFR-03 | Performance | BP-09 | FR-23 … FR-25 | DGM-06 P6, F44 … F46; DGM-05 UC-14 … UC-16 | BG-04 |
+| NFR-04 | Reliability | all | — | — | BG-01 |
+| NFR-05 | Reliability | all | — | DGM-06 D1 … D5 | CP-06 |
+| NFR-06 | Implementation | BP-10 | FR-39 | DGM-05 UC-19 | CP-06; BR-12 |
+| NFR-07 | Reliability | BP-10 | FR-29 | DGM-05 UC-19 | CP-07 |
+| NFR-08 | Reliability | BP-06 | FR-14 | DGM-03 3.17; DGM-06 P5, D1 | BR-07; SC-03 |
+| NFR-09 | Interface | BP-09 | FR-26 | DGM-06 E7, F38; DGM-05 UC-17 | BG-04 |
+| NFR-10 | Interface | BP-01, BP-05 … BP-08 | FR-30, FR-38 | DGM-06 F06, F13, F14, F28, F30, F36, F37 | BG-03 |
+| NFR-11 | Performance | BP-05 | FR-19, FR-22 | DGM-04 4.1, 4.3 | BG-05; AI-07 |
+| NFR-12 | Reliability | BP-05 | FR-22 | DGM-04 4.4; DGM-05 UC-06 (without UC-07) | CP-04; SC-05 |
+| NFR-13 | Implementation (design constraint) | — | — | DGM-01 … DGM-06 | CP-07 |
+| NFR-14 | Usability | all | FR-30 | — | BG-03 |
+| NFR-15 | Implementation | BP-09 | FR-24 | DGM-06 F45; DGM-04 4.1 (content of the AI input) | CP-06; AI-02 |
+| NFR-16 | Reliability | BP-09 | FR-23 … FR-25, FR-37 | DGM-06 P6 | CP-04; SC-01 |
+| NFR-17 | Reliability | BP-04, BP-05 | FR-09, FR-11, FR-32 | DGM-04 4.7, 4.8 | CP-06, CP-07; SC-06 |
 
-## 5. Результаты пересмотра НФТ в TASK 03
+## 5. Results of the NFR review in TASK 03
 
-| Проверка | Результат |
+| Check | Result |
 |---|---|
-| Тип каждого НФТ — один из пяти типов SRC-04 | Да, 17 из 17 (уточнения в скобках не меняют тип) |
-| Числовые меры без источника помечены «инженерная цель, требует валидации» | Да (проверка N1 валидатора) |
-| У каждого НФТ есть метод проверки и строка плана §3 | Да (проверка Y5 валидатора) |
-| У каждого НФТ есть трассировка к процессу, ФТ или принципу | Да (§4) |
-| Замечание | NFR-13 — требование к проекту (воспроизводимость моделей), а не к качеству ИУС. Оставлено в перечне, потому что его требует CP-07; помечено классом «проектное ограничение» |
-| Замечание | NFR-15: применимость 152-ФЗ к данным о сборщиках не установлена — зарегистрирован OQ-27; решения агент не принимает |
-| Изменения текста НФТ | **В версии 0.2.0** (исправления TASK 03 §2, D-21, D-22): добавлены NFR-16 (воспроизводимость отчётов) и NFR-17 (неизменяемость доказательств); уточнены NFR-01 («попытка выходного теста» вместо «результат теста»), NFR-07 («учётная запись» вместо «документ»), NFR-10 (только документы кейса DOC-03, DOC-04; уведомления и сведения о передаче — электронные записи), NFR-12 («недоступен или отключён»), NFR-13 (название «Воспроизводимость моделей»); в таблицу добавлены столбцы «Метод проверки» и «Трассировка». **При пересмотре после построения моделей** текст spec §17 не менялся; добавлены план проверки (§3) и трассировка (§4). Сравнение — с базовым коммитом `d6f63df` |
+| The type of every NFR is one of the five types of SRC-04 | Yes, 17 of 17 (refinements in brackets do not change the type) |
+| Numeric measures without a source are marked "engineering target, requires validation" | Yes (validator check N1) |
+| Every NFR has a verification method and a row in the plan of §3 | Yes (validator check Y5) |
+| Every NFR is traced to a process, an FR or a principle | Yes (§4) |
+| Remark | NFR-13 is a requirement for the project (reproducibility of the models), not for the quality of the ICS. It is kept in the list because CP-07 requires it; it is marked with the class "design constraint" |
+| Remark | NFR-15: the applicability of Federal Law 152-FZ to data about assemblers is not established — OQ-27 is registered; the agent makes no decision |
+| Changes of the NFR text | **In version 0.2.0** (corrections of TASK 03 §2, D-21, D-22): NFR-16 (reproducibility of reports) and NFR-17 (immutability of evidence) were added; NFR-01 ("final-test attempt" instead of "test result"), NFR-07 ("record" instead of "document"), NFR-10 (only the documents of the case DOC-03, DOC-04; notifications and transfer data are electronic records), NFR-12 ("unavailable or switched off"), NFR-13 (title "Reproducibility of models") were refined; the columns "Verification method" and "Tracing" were added to the table. **In the review after the models were built** the text of spec §17 did not change; the verification plan (§3) and the tracing (§4) were added. Comparison — with the base commit `d6f63df` |
 
-## 6. Изменения в TASK 04
+## 6. Changes in TASK 04
 
-| Пункт | Содержание |
+| Item | Content |
 |---|---|
-| Текст НФТ | **Не менялся** в spec 0.3.0-draft (NFR-01 … NFR-17 те же, что в 0.2.0). Новые правила TASK 04 (BR-21 … BR-23, FR-42 … FR-45) — функциональные; нового НФТ они не потребовали |
-| Связь НФТ с KPI | Сформирована в [`11-traceability-matrix.md`](11-traceability-matrix.md) §3 (генерируемое представление): NFR-03 и NFR-16 поддерживают KPI отчётности (KPI-01 … KPI-03). NFR-11 и NFR-12 связаны не с KPI, а с требованиями к ИИ-компоненту (AI-01, AI-07 — документ 11 §6; документ [`10`](10-ai-requirements.md)). НФТ — требование к качеству системы, KPI — мера результата процесса; одно не заменяет другое (документ [`07`](07-business-kpis.md) §1) |
-| Связь НФТ с архитектурой | Колонка «ARCH (предв.)» в документе 11 §3. Области ARCH-01 … ARCH-10 — **предварительные** (spec §22.1), без технологий; уточняются на этапе 2 |
-| Связь НФТ с EARS | НФТ не переводились в EARS: 15 EARS выбраны из ФТ (документ [`08`](08-ears-specification.md) §2). Шаблоны EARS SRC-06 стр. 11 применимы и к НФТ, но это не требуется заданием |
-| Измерения | По-прежнему **нет** ни для одного НФТ. Повторная проверка NFR-16 на этапе 1 — проверка правил эталонной моделью, а не измерение системы |
+| NFR text | **Did not change** in spec 0.3.0-draft (NFR-01 … NFR-17 are the same as in 0.2.0). The new rules of TASK 04 (BR-21 … BR-23, FR-42 … FR-45) are functional; they did not require a new NFR |
+| Link between NFRs and KPIs | Built in [`11-traceability-matrix.md`](11-traceability-matrix.md) §3 (a generated view): NFR-03 and NFR-16 support the reporting KPIs (KPI-01 … KPI-03). NFR-11 and NFR-12 are linked not to KPIs but to the requirements for the AI component (AI-01, AI-07 — document 11 §6; document [`10`](10-ai-requirements.md)). An NFR is a requirement for the quality of the system, a KPI is a measure of the result of a process; one does not replace the other (document [`07`](07-business-kpis.md) §1) |
+| Link between NFRs and the architecture | Column "ARCH (prelim.)" in document 11 §3. Areas ARCH-01 … ARCH-10 are **preliminary** (spec §22.1), without technologies; they are refined at Stage 2 |
+| Link between NFRs and EARS | NFRs were not converted to EARS: the 15 EARS requirements were selected from the FRs (document [`08`](08-ears-specification.md) §2). The EARS patterns of SRC-06 p. 11 also apply to NFRs, but the assignment does not require it |
+| Measurements | Still **none** for any NFR. The repeated check of NFR-16 at Stage 1 is a check of the rules by the reference model, not a measurement of the system |

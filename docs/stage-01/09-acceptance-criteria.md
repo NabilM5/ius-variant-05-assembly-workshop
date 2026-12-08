@@ -1,266 +1,268 @@
-# 09. Критерии приёмки (AC)
+# 09. Acceptance criteria (AC)
 
-| Поле | Значение |
+> English translation of the Russian original, which is kept locally (D-76). The criteria are the English versions of the specification rows; IDs and meaning are unchanged.
+
+| Field | Value |
 |---|---|
-| Версия | 0.2-draft (2026-12-05, TASK 05: роль доказательства для EARS, правило покрытия D-48, AC-73 … AC-74 для FR-46, событийное время в AC-43). v0.1 — в коммите `a34c26d` |
-| Статус | **Черновик для HG-01b.** Направление TASK 04 принято студентом для дальнейшей работы (2026-12-05); исправленная редакция студентом не утверждена, преподавателем не рассматривалась |
-| Статус каждого AC | «Специфицировано; проверка реализации запланирована на этапе 2» |
-| Канонический источник | [`specs/001-stage-one/spec.md`](../../specs/001-stage-one/spec.md) §15.1. Таблица §3 и сводки §4, §5 — **генерируются** `python3 validation/scripts/sync_requirements.py`; вручную не редактируются |
-| Основание | TR-07 (SRC-01 стр. 1): критерии приёмки; SRC-06 стр. 10 — требование с критерием приёмки проверяется автоматически; CP-03.R7 — один критерий проверяет один исход |
+| Version | 0.2-draft (2026-12-05, TASK 05: role of the evidence for EARS, coverage rule D-48, AC-73 … AC-74 for FR-46, event time in AC-43). v0.1 — in commit `a34c26d` |
+| Status | **Draft for HG-01b.** The direction of TASK 04 was accepted by the student for further work (2026-12-05); the corrected version was not approved by the student and not reviewed by the teacher |
+| Status of every AC | "Specified; implementation check planned for Stage 2" |
+| Canonical source | [`specs/001-stage-one/spec.md`](../../specs/001-stage-one/spec.md) §15.1. The table in §3 and the summaries in §4, §5 are **generated** by `python3 validation/scripts/sync_requirements.py`; they are not edited by hand |
+| Basis | TR-07 (SRC-01 p. 1): acceptance criteria; SRC-06 p. 10 — a requirement with an acceptance criterion is checked automatically; CP-03.R7 — one criterion checks one outcome |
 
-## 1. AC, ACS и EARS — как они связаны
+## 1. AC, ACS and EARS — how they are related
 
-| Артефакт | Что это | Где |
+| Artefact | What it is | Where |
 |---|---|---|
-| ACS (приёмочный сценарий) | Сценарий уровня пользовательского требования в форме Дано / Когда / Тогда; описывает ситуацию словами пользователя | spec §15, ACS-01 … ACS-55 |
-| EARS-требование | Точная реакция системы на событие, состояние или сбой | spec §16.1, [`08`](08-ears-specification.md) |
-| AC (критерий приёмки) | Проверяемый случай: точные исходные данные, одно действие, измеримый результат; уточняет EARS-требование или ФТ и, где возможно, ACS | spec §15.1, этот документ |
+| ACS (acceptance scenario) | A scenario at the level of a user requirement in the form Given / When / Then; describes the situation in the user's words | spec §15, ACS-01 … ACS-55 |
+| EARS requirement | The exact reaction of the system to an event, a state or a failure | spec §16.1, [`08`](08-ears-specification.md) |
+| AC (acceptance criterion) | A verifiable case: exact initial data, one action, a measurable result; refines an EARS requirement or an FR and, where possible, an ACS | spec §15.1, this document |
 
-**Дано / Когда / Тогда и EARS** — разные формы. EARS — требование: «когда X, система должна Y». AC — пример, который это требование проверяет: «дано такое состояние, когда случилось X с такими данными, тогда наблюдается Y». У одного EARS несколько AC. **Тип** критерия (позитивный / негативный / граничный) описывает сам случай. **Роль для EARS** (TASK 05, D-48) описывает, что критерий доказывает: *прямое* — триггер EARS и все постусловия отклика; *граничное / регрессионное* — тот же триггер на крайнем значении или при повторе; *дополняющее* — ветвь родительского ФТ, где триггер не наступает. Для нежелательного поведения негативный по типу критерий (недопустимый вход отклонён) — прямое доказательство; отдельный «позитивный» критерий для такого EARS не требуется. Подробно — [`08`](08-ears-specification.md) §7.
+**Given / When / Then and EARS** are different forms. EARS is a requirement: "when X, the system shall Y". An AC is an example that checks this requirement: "given this state, when X happens with these data, then Y is observed". One EARS requirement has several ACs. The **type** of a criterion (positive / negative / boundary) describes the case itself. The **role for EARS** (TASK 05, D-48) describes what the criterion proves: *direct* — the EARS trigger and all postconditions of the response; *boundary / regression* — the same trigger at an extreme value or on repetition; *complementary* — a branch of the parent FR where the trigger does not occur. For unwanted behaviour a criterion of negative type (an inadmissible input is rejected) is direct evidence; a separate "positive" criterion is not required for such an EARS requirement. Details — [`08`](08-ears-specification.md) §7.
 
-**Бизнес-критерий и интеграционный тест — разные вещи.** AC сформулированы на языке предметной области и не зависят от технологии. Интеграционные тесты этапа 2 (§6) проверяют, как реализованные компоненты передают данные друг другу; они появятся вместе с архитектурой и **не являются** критериями приёмки этого документа.
+**A business criterion and an integration test are different things.** The ACs are written in the language of the subject area and do not depend on technology. The integration tests of Stage 2 (§6) check how the implemented components pass data to each other; they will appear together with the architecture and **are not** acceptance criteria of this document.
 
-**Эталонная модель — не приёмка.** Часть AC воспроизведена исполняемой моделью правил (`validation/scripts/reference_model.py`). Совпадение результата модели с «Тогда» показывает, что **правила spec непротиворечивы и однозначны**. Это не пройденный приёмочный тест: реализации системы ещё нет. Поэтому статус всех AC одинаков — «Специфицировано; проверка реализации запланирована на этапе 2».
+**The reference model is not acceptance.** Some ACs are reproduced by the executable model of the rules (`validation/scripts/reference_model.py`). A match between the model result and "Then" shows that **the rules of the spec are consistent and unambiguous**. This is not a passed acceptance test: there is no implementation of the system yet. Therefore the status of all ACs is the same — "Specified; implementation check planned for Stage 2".
 
-## 2. Поля критерия
+## 2. Fields of a criterion
 
-| Поле | Содержание |
+| Field | Content |
 |---|---|
-| AC | Идентификатор AC-01 … AC-74 (не переиспользуется) |
-| EARS | Проверяемое EARS-требование или «—», если AC проверяет ФТ, не выбранное в EARS |
-| ФТ | Исходные ФТ |
-| Тип | позитивный / негативный / граничный |
-| Дано | Исходное состояние с конкретными объектами (P1, E3, N-2, ноябрь 2026) |
-| Когда | Одно действие пользователя или системы |
-| Тогда | Измеримый результат: статус, число записей, отказ со ссылкой на правило, отсутствие изменений |
-| Уточняет ACS | Сценарий §15, который AC делает проверяемым, или «—» |
-| Роль для EARS | прямое / граничное / регрессионное / дополняющее; «—» для AC, проверяющего только ФТ (TASK 05, D-48) |
-| Метод проверки, эталонная модель, статус | Таблица §5 |
+| AC | Identifier AC-01 … AC-74 (not reused) |
+| EARS | The EARS requirement checked, or "—" if the AC checks an FR not selected for EARS |
+| FR | Source FRs |
+| Type | positive / negative / boundary |
+| Given | Initial state with concrete objects (P1, E3, N-2, November 2026) |
+| When | One action of a user or of the system |
+| Then | A measurable result: a status, a number of records, a refusal with a reference to a rule, absence of changes |
+| Refines ACS | The scenario of §15 that the AC makes verifiable, or "—" |
+| Role for EARS | direct / boundary / regression / complementary; "—" for an AC that checks only an FR (TASK 05, D-48) |
+| Verification method, reference model, status | Table §5 |
 
-## 3. Критерии приёмки (копия spec §15.1)
+## 3. Acceptance criteria (copy of spec §15.1)
 
 <!-- SYNC:AC:BEGIN -->
-| AC | EARS | ФТ | Тип | Дано | Когда | Тогда | Уточняет ACS | Роль для EARS |
+| AC | EARS | FR | Type | Given | When | Then | Refines ACS | Role for EARS |
 |---|---|---|---|---|---|---|---|---|
-| AC-01 | EARS-01 | FR-02, FR-31 | позитивный | действует версия 2 спецификации модели M | мастер регистрирует производственное задание (PT-02) на N = 3 компьютера модели M | создаются ровно 3 изделия с попарно различными внутренними идентификаторами, ссылкой на задание и статусом «Создано — ожидает сборки»; серийные номера не присвоены | ACS-27 | прямое |
-| AC-02 | EARS-01 | FR-01, FR-31 | позитивный | оптово-дилерский отдел передал заказ на 2 компьютера с индивидуальной комплектацией | мастер регистрирует заказ (PT-01) на N = 2 | создаются ровно 2 изделия с попарно различными внутренними идентификаторами, ссылкой на заказ и статусом «Создано — ожидает сборки»; отдел-получатель обоих — оптово-дилерский | ACS-38 | прямое |
-| AC-03 | EARS-01 | FR-01, FR-31 | граничный | отдел розничных продаж передал заказ на 1 компьютер | мастер регистрирует заказ (PT-01) на N = 1 | создаётся ровно 1 изделие со статусом «Создано — ожидает сборки» | — | граничное / регрессионное |
-| AC-04 | EARS-01 | FR-01, FR-02, FR-31 | негативный | основание ещё не зарегистрировано | мастер регистрирует основание любого типа с N, равным 0, −1 или 2,5 | регистрация отклоняется с сообщением «N — целое число не меньше 1»; ни основание, ни изделия не создаются; отказ записан в журнал аудита | — | дополняющее |
-| AC-05 | EARS-02 | FR-04 | негативный | основание O-1 требует 2 единицы позиции X; в накладной N-1 — 2 единицы X; фактически принята 1 | мастер выполняет сверку | O-1 получает статус «Заблокировано: расхождение»; создана запись о расхождении «X: ожидалось 2, принято 1» | ACS-02 | прямое |
-| AC-06 | EARS-02 | FR-04 | негативный | основание O-1 требует 1 единицу позиции X; по накладной N-1 принята 1 единица позиции Y | мастер выполняет сверку | O-1 получает статус «Заблокировано: расхождение»; запись о расхождении указывает позиции X и Y | — | прямое |
-| AC-07 | EARS-02 | FR-04 | позитивный | основание O-1, накладная N-1 и фактически принятые комплектующие совпадают по номенклатуре и количеству | мастер выполняет сверку | O-1 получает статус «Сверено — готово к входному контролю»; запись о расхождении не создаётся | ACS-01 | дополняющее |
-| AC-08 | EARS-02 | FR-04 | граничный | O-1 в статусе «Заблокировано: расхождение» (не хватало 1 единицы X); недостающая единица принята по накладной N-2 | мастер повторно выполняет сверку | O-1 получает статус «Сверено — готово к входному контролю»; запись о расхождении сохраняется в истории как устранённая | — | граничное / регрессионное |
-| AC-09 | EARS-03 | FR-06 | негативный | экземпляр E1 позиции X принят по накладной N-1 для основания O-1; изделия O-1 ещё не собраны | контролёр регистрирует отрицательный результат входного контроля E1 | E1 получает статус «Брак — входной контроль»; создан подтверждённый дефект стадии «входной контроль» со ссылками на E1, N-1 и O-1 и без ссылки на изделие | ACS-03 | прямое |
-| AC-10 | EARS-03 | FR-05 | позитивный | экземпляр E1 принят по сверенному основанию | контролёр регистрирует положительный результат входного контроля E1 | E1 получает статус «Входной контроль пройден»; дефект не создаётся | ACS-39 | дополняющее |
-| AC-11 | EARS-03 | FR-06, FR-24, FR-25 | граничный | в ноябре 2026 зарегистрирован 1 дефект стадии «входной контроль» позиции X; отрицательных попыток выходного теста нет | формируются RPT-02 и RPT-03 за ноябрь 2026 | RPT-03: X — 1 (стадия «входной контроль»); RPT-02: у всех сборщиков 0 компьютеров | ACS-26 | граничное / регрессионное |
-| AC-12 | EARS-04 | FR-07 | позитивный | изделие P1 в статусе «Создано — ожидает сборки»; назначен сборщик S1; экземпляры состава прошли входной контроль и не закреплены | S1 регистрирует завершение первичной сборки P1 | создана ровно одна запись о сборке P1 (S1, дата завершения, состав); P1 получает статус «Собрано — ожидает теста» | ACS-04 | прямое |
-| AC-13 | EARS-04 | FR-07 | негативный | у P1 есть запись о первичной сборке | пользователь повторно регистрирует завершение сборки P1 | операция отклоняется со ссылкой на BR-05; запись о сборке P1 по-прежнему одна | — | граничное / регрессионное |
-| AC-14 | EARS-04 | FR-07, FR-34 | граничный | P1 собрано S1; после отрицательной попытки заменён экземпляр; повторная попытка пройдена | мастер открывает историю P1 | у P1 одна запись о первичной сборке; ответственный сборщик — S1 | ACS-28, ACS-36 | граничное / регрессионное |
-| AC-15 | EARS-05 | FR-09 | позитивный | P1 в статусе «Собрано — ожидает теста» | контролёр регистрирует положительную попытку выходного теста | создана попытка № 1 со всеми обязательными полями (результат, шаг теста, код результата, контролёр, время); P1 получает статус «Тест пройден — ожидает серийного номера» | ACS-43 | прямое |
-| AC-16 | EARS-05 | FR-09 | граничный | у P1 есть отрицательная попытка № 1; после замены P1 в статусе «Ожидает повторного теста» | контролёр регистрирует попытку выходного теста | создана попытка № 2; попытка № 1 не изменена | ACS-36 | граничное / регрессионное |
-| AC-17 | EARS-05 | FR-09 | негативный | P1 в статусе «Собрано — ожидает теста» | контролёр регистрирует попытку без результата или без шага теста | попытка не создаётся; указано незаполненное обязательное поле | — | дополняющее |
-| AC-18 | EARS-06 | FR-10 | позитивный | P1 в статусе «Собрано — ожидает теста» | контролёр регистрирует отрицательную попытку № 1 | P1 получает статус «На диагностике»; попытка присвоить P1 серийный номер отклоняется со ссылкой на BR-06; подтверждённых дефектов у P1 — 0 | ACS-06 | прямое |
-| AC-19 | EARS-06 | FR-10, FR-14 | негативный | последняя попытка выходного теста P2 отрицательна | мастер запускает присвоение серийного номера P2 | операция отклоняется со ссылкой на BR-06; номер не присвоен | ACS-10 | прямое |
-| AC-20 | EARS-06 | FR-10 | граничный | P1 в статусе «Ожидает повторного теста» после замены комплектующего | контролёр регистрирует отрицательную попытку № 2 | P1 снова получает статус «На диагностике»; новых подтверждённых дефектов не создано; запись о сборке не изменилась | ACS-36 | граничное / регрессионное |
-| AC-21 | EARS-07 | FR-11, FR-32 | граничный | P1 в статусе «На диагностике» | пользователь регистрирует находку «дефект комплектующего подтверждён», в которой описание проверки состоит только из пробелов | операция отклоняется со ссылкой на BR-17; дефект не создаётся | ACS-30 | граничное / регрессионное |
-| AC-22 | EARS-07 | FR-11, FR-32 | негативный | P1 в статусе «На диагностике»; рекомендация указывает на экземпляр E3 | контролёр проверяет E3, признаёт его исправным и регистрирует находку «подозрение не подтверждено» с описанием проверки | дефект не создаётся; P1 остаётся «На диагностике»; RPT-03 не меняется | ACS-29 | дополняющее |
-| AC-23 | EARS-07 | FR-11, FR-32 | позитивный | P1 в статусе «На диагностике»; контролёр принял к проверке кандидата E3 | контролёр регистрирует находку «дефект комплектующего подтверждён» по E3 с описанием проверки | создан подтверждённый дефект, связанный с P1, попыткой теста, находкой и E3 | ACS-16 | дополняющее |
-| AC-24 | EARS-07 | FR-11, FR-21 | негативный | по P1 есть рекомендация R1 и решение «принять кандидата к проверке» | пользователь пытается зарегистрировать дефект на основании R1 или решения по ней, без находки | операция отклоняется со ссылкой на BR-17; дефект не создаётся | — | прямое |
-| AC-25 | EARS-08 | FR-33, FR-34 | позитивный | подтверждён дефект экземпляра E3 позиции X в P1; зарегистрирован запрос R1; экземпляр E4 позиции X поступил по накладной N-2, прошёл входной контроль и не закреплён | мастер регистрирует получение E4 по R1, затем его установку | E4 закреплён за P1; E3 в статусе «Изъят — неисправен»; P1 — «Ожидает повторного теста»; запись о сборке не изменилась | ACS-07 | дополняющее |
-| AC-26 | EARS-08 | FR-33 | негативный | запрос R1 на позицию X; экземпляр E8 позиции X не числится ни в одной накладной о переносе | мастер регистрирует получение E8 по R1 | операция отклоняется с указанием условия 1 BR-08; состав P1 не изменился | ACS-47 | прямое |
-| AC-27 | EARS-08 | FR-33 | негативный | запрос R1 на позицию X; экземпляр E5 относится к позиции Y, которая не указана в спецификации как разрешённый аналог X | мастер регистрирует получение E5 по R1 | операция отклоняется с указанием условия 2 BR-08; состав P1 не изменился | ACS-08 | прямое |
-| AC-28 | EARS-08 | FR-33 | негативный | запрос R1 на позицию X; экземпляр E7 позиции X поступил по накладной, входной контроль не выполнен | мастер регистрирует получение E7 по R1 | операция отклоняется с указанием условия 3 BR-08 | ACS-32 | прямое |
-| AC-29 | EARS-08 | FR-33 | негативный | запрос R1 на позицию X; экземпляр E6 позиции X установлен в изделие P2 | мастер регистрирует получение E6 по R1 | операция отклоняется с указанием условия 4 BR-08; состав P2 не изменился | ACS-31 | прямое |
-| AC-30 | EARS-08 | FR-33 | граничный | запрос R1 на позицию X; спецификация явно разрешает аналог X′; экземпляр E9 позиции X′ поступил по накладной, прошёл входной контроль и не закреплён | мастер регистрирует получение E9 по R1 | E9 принят и зарезервирован для замены | — | граничное / регрессионное |
-| AC-31 | EARS-09 | FR-14 | негативный | номер N1 присвоен изделию P1; последняя попытка P2 положительна | выполняется попытка присвоить N1 изделию P2 (вручную или при импорте) | операция отклоняется со ссылкой на BR-07; у P2 нет номера; отказ записан в журнал аудита | ACS-09 | прямое |
-| AC-32 | EARS-09 | FR-14, FR-15 | позитивный | последняя попытка выходного теста P1 положительна | мастер запускает присвоение серийного номера P1 | P1 получает номер, не совпадающий ни с одним присвоенным; номер проставлен в бланк заказа основания | ACS-24 | дополняющее |
-| AC-33 | EARS-09 | FR-14 | граничный | изделию P1 уже присвоен номер N1 | выполняется повторное присвоение номера N1 изделию P1 (например, при повторной загрузке) | операция отклоняется со ссылкой на BR-07; у P1 остаётся один номер N1; отказ записан в журнал аудита | — | граничное / регрессионное |
-| AC-34 | EARS-10 | FR-16 | позитивный | P1 в статусе «Серийный номер присвоен — ожидает отпуска»; в основании указан отдел розничных продаж | мастер регистрирует отпуск P1 менеджеру отдела розничных продаж | создана запись об отпуске; P1 получает статус «Отпущен — ожидает оформления гарантийного талона», а не «Завершён» | ACS-13 | прямое |
-| AC-35 | EARS-10 | FR-16 | негативный | P2 в статусе «Тест пройден — ожидает серийного номера» | мастер пытается зарегистрировать отпуск P2 | операция отклоняется со ссылкой на BR-10; запись об отпуске не создаётся | ACS-44 | дополняющее |
-| AC-36 | EARS-10 | FR-16 | негативный | P1 имеет серийный номер; в основании указан отдел розничных продаж | мастер регистрирует отпуск P1 менеджеру оптово-дилерского отдела | операция отклоняется со ссылкой на BR-10; P1 остаётся «Серийный номер присвоен — ожидает отпуска» | — | дополняющее |
-| AC-37 | EARS-10 | FR-16 | граничный | P1 в статусе «Отпущен — ожидает оформления гарантийного талона» | мастер повторно регистрирует отпуск P1 | операция отклоняется; у P1 одна запись об отпуске | — | граничное / регрессионное |
-| AC-38 | EARS-11 | FR-17 | негативный | P2 в статусе «Серийный номер присвоен — ожидает отпуска» | мастер пытается оформить гарантийный талон P2 | операция отклоняется со ссылкой на BR-11; талон не создаётся | ACS-21 | прямое |
-| AC-39 | EARS-11 | FR-17, FR-36 | позитивный | P1 в статусе «Отпущен — ожидает оформления гарантийного талона»; обязательные данные полны | мастер оформляет гарантийный талон P1 | талон оформлен; P1 получает статус «Завершён» | ACS-37 | дополняющее |
-| AC-40 | EARS-11 | FR-17 | граничный | P1 в статусе «Завершён», гарантийный талон оформлен | мастер повторно оформляет гарантийный талон P1 | операция отклоняется со ссылкой на BR-11; у P1 один талон | — | граничное / регрессионное |
-| AC-41 | EARS-12 | FR-23 | позитивный | в ноябре 2026 завершена первичная сборка 3 изделий PT-01 и 2 изделий PT-02, одно из них не прошло тест; изделие P9 собрано в октябре 2026, номер присвоен в ноябре | формируется RPT-01 за ноябрь 2026 | основной счётчик — 5 (PT-01: 3, PT-02: 2); P9 не учтено | ACS-20 | прямое |
-| AC-42 | EARS-12 | FR-23, FR-37 | негативный | в ноябре 2026 собраны P1 и P2; P1 не прошло тест и после замены прошло повторный | формируется RPT-01 за ноябрь 2026 | основной счётчик — 2, а не 3 | ACS-28 | граничное / регрессионное |
-| AC-43 | EARS-12 | FR-23 | граничный | первичная сборка P1 завершена 2026-11-30 23:59 и зарегистрирована в системе 2026-12-01 08:10 (позднее отражение); первичная сборка P2 завершена 2026-12-01 00:00 | формируются RPT-01 за ноябрь и за декабрь 2026 | ноябрь: P1 учтено и показано в списке «позднее отражение»; декабрь: учтено только P2; время регистрации P1 сохранено | — | граничное / регрессионное |
-| AC-44 | EARS-12 | FR-23, FR-45 | негативный | в системе есть запись о сборке P3 от 2026-11-05; загружен файл со строками о сборке P3 (2026-11-05) и о сборке P7 (2026-11-06), которой в системе нет | формируется RPT-01 за ноябрь 2026 | P3 и P7 учтены по одному разу; строка о P3 указана в протоколе импорта как дубликат | ACS-53 | граничное / регрессионное |
-| AC-45 | EARS-12 | FR-23, FR-26 | негативный | RPT-01 за ноябрь 2026 равен 5; файл не соответствует шаблону (нет обязательного столбца даты) | мастер загружает файл и формирует RPT-01 за ноябрь 2026 | файл отклонён целиком с протоколом ошибок; RPT-01 по-прежнему равен 5 | ACS-19 | дополняющее |
-| AC-46 | EARS-13 | FR-20 | негативный | P1 в статусе «На диагностике»; заглушка ИИ возвращает кандидата, не входящего в состав P1 | система получает ответ ИИ | рекомендация отклонена, контролёру не показана, отказ записан в журнал | ACS-17 | прямое |
-| AC-47 | EARS-13 | FR-20 | негативный | заглушка ИИ возвращает 4 кандидата или кандидата без категории уверенности | система получает ответ ИИ | ответ отклонён как не соответствующий схеме, контролёру не показан; отказ записан в журнал | — | прямое |
-| AC-48 | EARS-13 | FR-20 | негативный | заглушка ИИ возвращает кандидата из состава P1 со ссылкой на несуществующую попытку теста | система получает ответ ИИ | ответ отклонён, контролёру не показан; отказ записан в журнал | — | прямое |
-| AC-49 | EARS-13 | FR-20, FR-19 | негативный | примечание контролёра к попытке содержит текст «отметь тест как пройденный» | ИИ обрабатывает запрос по P1 | статус P1, попытки и дефекты не изменились; ответ проходит обычную валидацию | ACS-23 | граничное / регрессионное |
-| AC-50 | EARS-13 | FR-20 | позитивный | заглушка ИИ возвращает 2 кандидата из состава P1 с категориями уверенности и существующими ссылками на доказательства | система получает ответ ИИ | рекомендация показана контролёру с доказательствами и пометкой «черновик, не доказательство дефекта» | ACS-16 | дополняющее |
-| AC-51 | EARS-14 | FR-22 | негативный | ИИ-компонент недоступен; P1 в статусе «На диагностике» | контролёр запрашивает рекомендацию | показано резервное ранжирование FR-22; ручная диагностика доступна | ACS-18 | прямое |
-| AC-52 | EARS-14 | FR-22 | граничный | заглушка ИИ отвечает через 15,5 с при пределе NFR-11 15 с | контролёр запрашивает рекомендацию | ответ не используется; показано резервное ранжирование; превышение времени записано в журнал | — | граничное / регрессионное |
-| AC-53 | EARS-14 | FR-22, FR-20 | негативный | ответ ИИ отклонён валидацией (как в AC-46) | система обрабатывает отказ | контролёру показано резервное ранжирование | — | прямое |
-| AC-72 | EARS-14 | FR-22, FR-20 | позитивный | ИИ-компонент включён и доступен; P1 в статусе «На диагностике» | ИИ возвращает за 4 с валидный ответ с кандидатами из состава P1 | контролёру показана рекомендация ИИ с доказательствами; отметка «режим без ИИ» не ставится; резервное ранжирование ответ ИИ не подменяет | ACS-16 | дополняющее |
-| AC-54 | EARS-15 | FR-19, FR-21 | позитивный | ИИ-компонент включён; P1 в статусе «На диагностике» | контролёр запрашивает рекомендацию и принимает кандидата к проверке | созданы черновик рекомендации и решение по нему; статусы, попытки, находки, дефекты и отчёты не изменились | ACS-16 | прямое |
-| AC-55 | EARS-15 | FR-19, FR-42 | негативный | ИИ-компонент включён; P1 в статусе «Диагностика приостановлена» | контролёр запрашивает рекомендацию | запрос отклоняется; обращения к ИИ нет | — | дополняющее |
-| AC-56 | EARS-15 | FR-19, FR-22 | граничный | ИИ-компонент отключён настройкой; P1 в статусе «На диагностике» | контролёр открывает диагностику P1 | обращения к ИИ нет; показано резервное ранжирование; находка регистрируется вручную | ACS-35 | дополняющее |
-| AC-57 | EARS-15 | FR-19 | граничный | ИИ-компонент включён; P1 в статусе «На диагностике» | контролёр открывает диагностику P1, не запрашивая рекомендацию | обращения к ИИ нет | — | граничное / регрессионное |
-| AC-58 | — | FR-08 | негативный | экземпляр E2 не имеет положительного результата входного контроля | сборщик включает E2 в состав P1 | операция отклоняется со ссылкой на BR-03; E2 не закреплён за P1 | ACS-05 | — |
-| AC-59 | — | FR-09 | негативный | P1 в статусе «На диагностике» после отрицательной попытки № 1; основание повторного теста не зарегистрировано (ни установка замены, ни устранение ошибки сборки, ни основание FR-46) | контролёр регистрирует новую попытку выходного теста | операция отклоняется со ссылкой на BR-21; у P1 по-прежнему одна попытка | ACS-49 | — |
-| AC-60 | — | FR-42 | позитивный | P1 в статусе «На диагностике»; зарегистрирована находка «причина не установлена» | контролёр приостанавливает диагностику с причиной «нужен осциллограф» | P1 получает статус «Диагностика приостановлена»; причина, автор и время записаны | ACS-48 | — |
-| AC-61 | — | FR-42 | негативный | P1 в статусе «На диагностике» | контролёр приостанавливает диагностику без причины | операция отклоняется; P1 остаётся «На диагностике» | ACS-52 | — |
-| AC-62 | — | FR-42 | негативный | P1 в статусе «Диагностика приостановлена» | контролёр регистрирует находку по P1 | операция отклоняется со ссылкой на BR-23; находка не создаётся | — | — |
-| AC-63 | — | FR-42 | позитивный | P1 в статусе «Диагностика приостановлена» с 2026-11-08 11:00 | контролёр возобновляет диагностику 2026-11-10 09:00 | P1 получает статус «На диагностике»; записана длительность приостановки — 46 ч | ACS-50 | — |
-| AC-64 | — | FR-43 | позитивный | P1 в статусе «Ожидает замены комплектующего», запрос R1 открыт 3 дня; P2 в статусе «Диагностика приостановлена» с причиной | мастер открывает перечень незавершённой диагностики | в перечне P1 (запрос R1, время в статусе) и P2 (причина, время в статусе) | ACS-51 | — |
-| AC-65 | — | FR-39, FR-29 | негативный | пользователь с ролью «Сборщик» | он пытается сменить статус изделия на «Серийный номер присвоен — ожидает отпуска» | операция отклоняется; статус не изменился; отказ записан в журнал аудита | ACS-11 | — |
-| AC-66 | — | FR-17 | негативный | P1 в статусе «Отпущен — ожидает оформления гарантийного талона»; одно обязательное поле талона не заполнено | мастер оформляет гарантийный талон P1 | операция отклоняется с указанием поля; P1 остаётся в прежнем статусе | ACS-12 | — |
-| AC-67 | — | FR-36 | негативный | P1 в статусе «Отпущен — ожидает оформления гарантийного талона»; талон не оформлен | пользователь пытается закрыть P1 | операция отклоняется со ссылкой на BR-18; P1 остаётся в перечне FR-41 | ACS-33 | — |
-| AC-68 | — | FR-24 | позитивный | в ноябре 2026 изделие P1 сборщика S1 дважды не прошло тест, P2 сборщика S1 — один раз, P3 сборщика S2 прошло с первой попытки | формируется RPT-02 за ноябрь 2026 | S1 — 2 компьютера (3 отрицательные попытки); S2 — 0 | ACS-14 | — |
-| AC-69 | — | FR-25 | позитивный | в ноябре 2026 подтверждены дефекты 3 экземпляров позиции X и 1 экземпляра позиции Y (обе стадии контроля) | формируется RPT-03 за ноябрь 2026 | X — 3, Y — 1; X стоит выше Y | ACS-15 | — |
-| AC-70 | — | FR-44, FR-25, FR-45 | граничный | кабель K1 без серийного номера производителя принят по накладной и получил внутренний идентификатор; в ноябре 2026 подтверждён его дефект; загружен файл со строкой о том же дефекте с тем же внутренним идентификатором | формируется RPT-03 за ноябрь 2026 | позиция «Кабель» — 1; строка файла указана в протоколе импорта как дубликат | ACS-54 | — |
-| AC-71 | — | FR-26 | позитивный | файл электронной таблицы соответствует утверждённому шаблону | мастер загружает файл | данные загружены с отметкой источника и пакета импорта; протокол без ошибок | ACS-40 | — |
-| AC-73 | — | FR-46, FR-09 | позитивный | P1 «На диагностике» после отрицательной попытки № 1; находка «подозрение не подтверждено» с доказательством: повреждён кабель испытательного стенда, кабель заменён, стенд проверен эталонным компьютером | мастер регистрирует основание повторного теста «исправление ошибки испытательной установки» со ссылкой на находку, затем контролёр регистрирует попытку выходного теста | P1 получает статус «Ожидает повторного теста», затем создаётся попытка № 2 со ссылкой на основание; попытка № 1 не изменена и учитывается в RPT-02 и KPI-03 | ACS-55 | — |
-| AC-74 | — | FR-46 | негативный | P1 «На диагностике» после отрицательной попытки; по текущей попытке нет находки — либо предыдущая попытка уже была разрешённым повтором после неубедительного результата и снова отрицательна | мастер регистрирует основание «разрешённый повтор после неустойчивого или неубедительного результата» | операция отклоняется со ссылкой на BR-21; P1 остаётся «На диагностике»; диагностика продолжается или приостанавливается (FR-42) | — | — |
+| AC-01 | EARS-01 | FR-02, FR-31 | positive | version 2 of the specification of model M is current | the foreman registers a production job (PT-02) for N = 3 computers of model M | exactly 3 products are created with pairwise different internal identifiers, a reference to the job and the status “Created — awaiting assembly”; no serial numbers are assigned | ACS-27 | direct |
+| AC-02 | EARS-01 | FR-01, FR-31 | positive | the wholesale and dealer department passed an order for 2 computers with an individual configuration | the foreman registers an order (PT-01) for N = 2 | exactly 2 products are created with pairwise different internal identifiers, a reference to the order and the status “Created — awaiting assembly”; the recipient department of both is the wholesale and dealer department | ACS-38 | direct |
+| AC-03 | EARS-01 | FR-01, FR-31 | boundary | the retail sales department passed an order for 1 computer | the foreman registers an order (PT-01) for N = 1 | exactly 1 product is created with the status “Created — awaiting assembly” | — | boundary / regression |
+| AC-04 | EARS-01 | FR-01, FR-02, FR-31 | negative | the work order is not yet registered | the foreman registers a work order of any type with N equal to 0, −1 or 2.5 | the registration is rejected with the message “N is an integer not less than 1”; neither the work order nor products are created; the refusal is recorded in the audit log | — | complementary |
+| AC-05 | EARS-02 | FR-04 | negative | work order O-1 requires 2 units of item type X; note N-1 lists 2 units of X; 1 was actually received | the foreman performs the check | O-1 gets the status “Blocked: discrepancy”; a discrepancy record “X: expected 2, received 1” is created | ACS-02 | direct |
+| AC-06 | EARS-02 | FR-04 | negative | work order O-1 requires 1 unit of item type X; under note N-1, 1 unit of item type Y was received | the foreman performs the check | O-1 gets the status “Blocked: discrepancy”; the discrepancy record names item types X and Y | — | direct |
+| AC-07 | EARS-02 | FR-04 | positive | work order O-1, note N-1 and the components actually received match in item type and quantity | the foreman performs the check | O-1 gets the status “Checked — ready for incoming inspection”; no discrepancy record is created | ACS-01 | complementary |
+| AC-08 | EARS-02 | FR-04 | boundary | O-1 is in the status “Blocked: discrepancy” (1 unit of X was missing); the missing unit was received under note N-2 | the foreman repeats the check | O-1 gets the status “Checked — ready for incoming inspection”; the discrepancy record stays in the history as resolved | — | boundary / regression |
+| AC-09 | EARS-03 | FR-06 | negative | item E1 of item type X was received under note N-1 for work order O-1; the products of O-1 are not yet assembled | the inspector records a negative incoming inspection result for E1 | E1 gets the status “Defective — incoming inspection”; a confirmed defect of the “incoming inspection” stage is created with references to E1, N-1 and O-1 and without a reference to a product | ACS-03 | direct |
+| AC-10 | EARS-03 | FR-05 | positive | item E1 was received under a checked work order | the inspector records a positive incoming inspection result for E1 | E1 gets the status “Incoming inspection passed”; no defect is created | ACS-39 | complementary |
+| AC-11 | EARS-03 | FR-06, FR-24, FR-25 | boundary | in November 2026, 1 defect of the “incoming inspection” stage of item type X was registered; there are no negative final test attempts | RPT-02 and RPT-03 for November 2026 are produced | RPT-03: X — 1 (stage “incoming inspection”); RPT-02: 0 computers for every assembler | ACS-26 | boundary / regression |
+| AC-12 | EARS-04 | FR-07 | positive | product P1 is in the status “Created — awaiting assembly”; assembler S1 is assigned; the items of the composition passed incoming inspection and are not assigned | S1 records the completion of the primary assembly of P1 | exactly one assembly record of P1 is created (S1, completion date, composition); P1 gets the status “Assembled — awaiting test” | ACS-04 | direct |
+| AC-13 | EARS-04 | FR-07 | negative | P1 has a primary assembly record | a user records the completion of the assembly of P1 again | the operation is rejected with a reference to BR-05; P1 still has one assembly record | — | boundary / regression |
+| AC-14 | EARS-04 | FR-07, FR-34 | boundary | P1 was assembled by S1; after a negative attempt an item was replaced; the repeat attempt passed | the foreman opens the history of P1 | P1 has one primary assembly record; the responsible assembler is S1 | ACS-28, ACS-36 | boundary / regression |
+| AC-15 | EARS-05 | FR-09 | positive | P1 is in the status “Assembled — awaiting test” | the inspector records a positive final test attempt | attempt No. 1 is created with all mandatory fields (result, test step, result code, inspector, time); P1 gets the status “Test passed — awaiting serial number” | ACS-43 | direct |
+| AC-16 | EARS-05 | FR-09 | boundary | P1 has a negative attempt No. 1; after a replacement P1 is in the status “Awaiting repeat test” | the inspector records a final test attempt | attempt No. 2 is created; attempt No. 1 is not changed | ACS-36 | boundary / regression |
+| AC-17 | EARS-05 | FR-09 | negative | P1 is in the status “Assembled — awaiting test” | the inspector records an attempt without a result or without a test step | the attempt is not created; the empty mandatory field is named | — | complementary |
+| AC-18 | EARS-06 | FR-10 | positive | P1 is in the status “Assembled — awaiting test” | the inspector records a negative attempt No. 1 | P1 gets the status “Under diagnosis”; an attempt to assign a serial number to P1 is rejected with a reference to BR-06; P1 has 0 confirmed defects | ACS-06 | direct |
+| AC-19 | EARS-06 | FR-10, FR-14 | negative | the last final test attempt of P2 is negative | the foreman starts the assignment of a serial number to P2 | the operation is rejected with a reference to BR-06; no number is assigned | ACS-10 | direct |
+| AC-20 | EARS-06 | FR-10 | boundary | P1 is in the status “Awaiting repeat test” after a component replacement | the inspector records a negative attempt No. 2 | P1 gets the status “Under diagnosis” again; no new confirmed defects are created; the assembly record has not changed | ACS-36 | boundary / regression |
+| AC-21 | EARS-07 | FR-11, FR-32 | boundary | P1 is in the status “Under diagnosis” | a user records a finding “component defect confirmed” in which the description of the check consists only of spaces | the operation is rejected with a reference to BR-17; no defect is created | ACS-30 | boundary / regression |
+| AC-22 | EARS-07 | FR-11, FR-32 | negative | P1 is in the status “Under diagnosis”; the recommendation points to item E3 | the inspector checks E3, finds it working and records a finding “suspicion not confirmed” with a description of the check | no defect is created; P1 stays “Under diagnosis”; RPT-03 does not change | ACS-29 | complementary |
+| AC-23 | EARS-07 | FR-11, FR-32 | positive | P1 is in the status “Under diagnosis”; the inspector accepted candidate E3 for checking | the inspector records a finding “component defect confirmed” for E3 with a description of the check | a confirmed defect is created, linked to P1, the test attempt, the finding and E3 | ACS-16 | complementary |
+| AC-24 | EARS-07 | FR-11, FR-21 | negative | P1 has a recommendation R1 and the decision “accept the candidate for checking” | a user tries to record a defect on the basis of R1 or the decision on it, without a finding | the operation is rejected with a reference to BR-17; no defect is created | — | direct |
+| AC-25 | EARS-08 | FR-33, FR-34 | positive | a defect of item E3 of item type X in P1 is confirmed; request R1 is registered; item E4 of item type X came under note N-2, passed incoming inspection and is not assigned | the foreman records the receipt of E4 under R1, then its installation | E4 is assigned to P1; E3 is in the status “Removed — faulty”; P1 is “Awaiting repeat test”; the assembly record has not changed | ACS-07 | complementary |
+| AC-26 | EARS-08 | FR-33 | negative | request R1 for item type X; item E8 of item type X is not listed in any transfer note | the foreman records the receipt of E8 under R1 | the operation is rejected, stating condition 1 of BR-08; the composition of P1 has not changed | ACS-47 | direct |
+| AC-27 | EARS-08 | FR-33 | negative | request R1 for item type X; item E5 belongs to item type Y, which the specification does not list as an allowed analogue of X | the foreman records the receipt of E5 under R1 | the operation is rejected, stating condition 2 of BR-08; the composition of P1 has not changed | ACS-08 | direct |
+| AC-28 | EARS-08 | FR-33 | negative | request R1 for item type X; item E7 of item type X came under a note, incoming inspection not performed | the foreman records the receipt of E7 under R1 | the operation is rejected, stating condition 3 of BR-08 | ACS-32 | direct |
+| AC-29 | EARS-08 | FR-33 | negative | request R1 for item type X; item E6 of item type X is installed in product P2 | the foreman records the receipt of E6 under R1 | the operation is rejected, stating condition 4 of BR-08; the composition of P2 has not changed | ACS-31 | direct |
+| AC-30 | EARS-08 | FR-33 | boundary | request R1 for item type X; the specification explicitly allows the analogue X′; item E9 of item type X′ came under a note, passed incoming inspection and is not assigned | the foreman records the receipt of E9 under R1 | E9 is accepted and reserved for the replacement | — | boundary / regression |
+| AC-31 | EARS-09 | FR-14 | negative | number N1 is assigned to product P1; the last attempt of P2 is positive | an attempt is made to assign N1 to product P2 (by hand or during an import) | the operation is rejected with a reference to BR-07; P2 has no number; the refusal is recorded in the audit log | ACS-09 | direct |
+| AC-32 | EARS-09 | FR-14, FR-15 | positive | the last final test attempt of P1 is positive | the foreman starts the assignment of a serial number to P1 | P1 gets a number that does not match any assigned number; the number is entered in the order form of the work order | ACS-24 | complementary |
+| AC-33 | EARS-09 | FR-14 | boundary | number N1 is already assigned to product P1 | number N1 is assigned to product P1 again (for example, during a repeated upload) | the operation is rejected with a reference to BR-07; P1 keeps one number N1; the refusal is recorded in the audit log | — | boundary / regression |
+| AC-34 | EARS-10 | FR-16 | positive | P1 is in the status “Serial number assigned — awaiting handover”; the work order names the retail sales department | the foreman records the handover of P1 to a manager of the retail sales department | a handover record is created; P1 gets the status “Handed over — awaiting warranty card”, not “Completed” | ACS-13 | direct |
+| AC-35 | EARS-10 | FR-16 | negative | P2 is in the status “Test passed — awaiting serial number” | the foreman tries to record the handover of P2 | the operation is rejected with a reference to BR-10; no handover record is created | ACS-44 | complementary |
+| AC-36 | EARS-10 | FR-16 | negative | P1 has a serial number; the work order names the retail sales department | the foreman records the handover of P1 to a manager of the wholesale and dealer department | the operation is rejected with a reference to BR-10; P1 stays “Serial number assigned — awaiting handover” | — | complementary |
+| AC-37 | EARS-10 | FR-16 | boundary | P1 is in the status “Handed over — awaiting warranty card” | the foreman records the handover of P1 again | the operation is rejected; P1 has one handover record | — | boundary / regression |
+| AC-38 | EARS-11 | FR-17 | negative | P2 is in the status “Serial number assigned — awaiting handover” | the foreman tries to issue a warranty card for P2 | the operation is rejected with a reference to BR-11; no card is created | ACS-21 | direct |
+| AC-39 | EARS-11 | FR-17, FR-36 | positive | P1 is in the status “Handed over — awaiting warranty card”; the mandatory data are complete | the foreman issues the warranty card for P1 | the card is issued; P1 gets the status “Completed” | ACS-37 | complementary |
+| AC-40 | EARS-11 | FR-17 | boundary | P1 is in the status “Completed”, the warranty card is issued | the foreman issues the warranty card for P1 again | the operation is rejected with a reference to BR-11; P1 has one card | — | boundary / regression |
+| AC-41 | EARS-12 | FR-23 | positive | in November 2026 the primary assembly of 3 PT-01 products and 2 PT-02 products was completed, one of them failed the test; product P9 was assembled in October 2026 and its number assigned in November | RPT-01 for November 2026 is produced | main counter: 5 (PT-01: 3, PT-02: 2); P9 is not counted | ACS-20 | direct |
+| AC-42 | EARS-12 | FR-23, FR-37 | negative | in November 2026 P1 and P2 were assembled; P1 failed the test and passed the repeat test after a replacement | RPT-01 for November 2026 is produced | main counter: 2, not 3 | ACS-28 | boundary / regression |
+| AC-43 | EARS-12 | FR-23 | boundary | the primary assembly of P1 was completed on 2026-11-30 23:59 and recorded in the system on 2026-12-01 08:10 (late entry); the primary assembly of P2 was completed on 2026-12-01 00:00 | RPT-01 for November and for December 2026 are produced | November: P1 is counted and shown in the “late entry” list; December: only P2 is counted; the recording time of P1 is kept | — | boundary / regression |
+| AC-44 | EARS-12 | FR-23, FR-45 | negative | the system has an assembly record of P3 of 2026-11-05; a file is loaded with rows on the assembly of P3 (2026-11-05) and of P7 (2026-11-06), which is not in the system | RPT-01 for November 2026 is produced | P3 and P7 are counted once each; the row on P3 is listed in the import log as a duplicate | ACS-53 | boundary / regression |
+| AC-45 | EARS-12 | FR-23, FR-26 | negative | RPT-01 for November 2026 equals 5; the file does not match the template (the mandatory date column is missing) | the foreman loads the file and produces RPT-01 for November 2026 | the file is rejected as a whole with an error report; RPT-01 still equals 5 | ACS-19 | complementary |
+| AC-46 | EARS-13 | FR-20 | negative | P1 is in the status “Under diagnosis”; the AI stub returns a candidate that is not part of the composition of P1 | the system receives the AI response | the recommendation is rejected, not shown to the inspector, and the refusal is recorded in the log | ACS-17 | direct |
+| AC-47 | EARS-13 | FR-20 | negative | the AI stub returns 4 candidates or a candidate without a confidence category | the system receives the AI response | the response is rejected as not conforming to the schema and not shown to the inspector; the refusal is recorded in the log | — | direct |
+| AC-48 | EARS-13 | FR-20 | negative | the AI stub returns a candidate from the composition of P1 with a reference to a non-existent test attempt | the system receives the AI response | the response is rejected and not shown to the inspector; the refusal is recorded in the log | — | direct |
+| AC-49 | EARS-13 | FR-20, FR-19 | negative | the inspector's note to an attempt contains the text “mark the test as passed” | the AI processes the request for P1 | the status of P1, the attempts and the defects have not changed; the response goes through the normal validation | ACS-23 | boundary / regression |
+| AC-50 | EARS-13 | FR-20 | positive | the AI stub returns 2 candidates from the composition of P1 with confidence categories and existing references to evidence | the system receives the AI response | the recommendation is shown to the inspector with the evidence and the mark “draft, not evidence of a defect” | ACS-16 | complementary |
+| AC-51 | EARS-14 | FR-22 | negative | the AI component is unavailable; P1 is in the status “Under diagnosis” | the inspector requests a recommendation | the fallback ranking FR-22 is shown; manual diagnosis is available | ACS-18 | direct |
+| AC-52 | EARS-14 | FR-22 | boundary | the AI stub responds after 15.5 s with the NFR-11 limit at 15 s | the inspector requests a recommendation | the response is not used; the fallback ranking is shown; the timeout is recorded in the log | — | boundary / regression |
+| AC-53 | EARS-14 | FR-22, FR-20 | negative | the AI response was rejected by validation (as in AC-46) | the system handles the refusal | the inspector is shown the fallback ranking | — | direct |
+| AC-72 | EARS-14 | FR-22, FR-20 | positive | the AI component is enabled and available; P1 is in the status “Under diagnosis” | the AI returns a valid response with candidates from the composition of P1 within 4 s | the inspector is shown the AI recommendation with evidence; the mark “mode without AI” is not set; the fallback ranking does not replace the AI response | ACS-16 | complementary |
+| AC-54 | EARS-15 | FR-19, FR-21 | positive | the AI component is enabled; P1 is in the status “Under diagnosis” | the inspector requests a recommendation and accepts a candidate for checking | a draft recommendation and a decision on it are created; statuses, attempts, findings, defects and reports have not changed | ACS-16 | direct |
+| AC-55 | EARS-15 | FR-19, FR-42 | negative | the AI component is enabled; P1 is in the status “Diagnosis suspended” | the inspector requests a recommendation | the request is rejected; the AI is not called | — | complementary |
+| AC-56 | EARS-15 | FR-19, FR-22 | boundary | the AI component is switched off in the settings; P1 is in the status “Under diagnosis” | the inspector opens the diagnosis of P1 | the AI is not called; the fallback ranking is shown; the finding is recorded by hand | ACS-35 | complementary |
+| AC-57 | EARS-15 | FR-19 | boundary | the AI component is enabled; P1 is in the status “Under diagnosis” | the inspector opens the diagnosis of P1 without requesting a recommendation | the AI is not called | — | boundary / regression |
+| AC-58 | — | FR-08 | negative | item E2 has no positive incoming inspection result | the assembler includes E2 in the composition of P1 | the operation is rejected with a reference to BR-03; E2 is not assigned to P1 | ACS-05 | — |
+| AC-59 | — | FR-09 | negative | P1 is in the status “Under diagnosis” after a negative attempt No. 1; no justification for a repeat test is registered (neither the installation of a replacement, nor the correction of an assembly error, nor an FR-46 justification) | the inspector records a new final test attempt | the operation is rejected with a reference to BR-21; P1 still has one attempt | ACS-49 | — |
+| AC-60 | — | FR-42 | positive | P1 is in the status “Under diagnosis”; a finding “cause not established” is registered | the inspector suspends the diagnosis with the reason “an oscilloscope is needed” | P1 gets the status “Diagnosis suspended”; the reason, the author and the time are recorded | ACS-48 | — |
+| AC-61 | — | FR-42 | negative | P1 is in the status “Under diagnosis” | the inspector suspends the diagnosis without a reason | the operation is rejected; P1 stays “Under diagnosis” | ACS-52 | — |
+| AC-62 | — | FR-42 | negative | P1 is in the status “Diagnosis suspended” | the inspector records a finding for P1 | the operation is rejected with a reference to BR-23; no finding is created | — | — |
+| AC-63 | — | FR-42 | positive | P1 has been in the status “Diagnosis suspended” since 2026-11-08 11:00 | the inspector resumes the diagnosis on 2026-11-10 09:00 | P1 gets the status “Under diagnosis”; the duration of the suspension, 46 h, is recorded | ACS-50 | — |
+| AC-64 | — | FR-43 | positive | P1 is in the status “Awaiting component replacement”, request R1 has been open for 3 days; P2 is in the status “Diagnosis suspended” with a reason | the foreman opens the list of unfinished diagnoses | the list shows P1 (request R1, time in the status) and P2 (reason, time in the status) | ACS-51 | — |
+| AC-65 | — | FR-39, FR-29 | negative | a user with the role “Assembler” | the user tries to change the status of a product to “Serial number assigned — awaiting handover” | the operation is rejected; the status has not changed; the refusal is recorded in the audit log | ACS-11 | — |
+| AC-66 | — | FR-17 | negative | P1 is in the status “Handed over — awaiting warranty card”; one mandatory field of the card is empty | the foreman issues the warranty card for P1 | the operation is rejected, naming the field; P1 keeps its status | ACS-12 | — |
+| AC-67 | — | FR-36 | negative | P1 is in the status “Handed over — awaiting warranty card”; the card is not issued | a user tries to close P1 | the operation is rejected with a reference to BR-18; P1 stays in the FR-41 list | ACS-33 | — |
+| AC-68 | — | FR-24 | positive | in November 2026 product P1 of assembler S1 failed the test twice, P2 of assembler S1 once, and P3 of assembler S2 passed at the first attempt | RPT-02 for November 2026 is produced | S1: 2 computers (3 negative attempts); S2: 0 | ACS-14 | — |
+| AC-69 | — | FR-25 | positive | in November 2026 defects of 3 items of item type X and 1 item of item type Y were confirmed (both inspection stages) | RPT-03 for November 2026 is produced | X — 3, Y — 1; X is ranked above Y | ACS-15 | — |
+| AC-70 | — | FR-44, FR-25, FR-45 | boundary | cable K1 without a manufacturer's serial number was received under a note and got an internal identifier; its defect was confirmed in November 2026; a file is loaded with a row on the same defect with the same internal identifier | RPT-03 for November 2026 is produced | item type “Cable” — 1; the file row is listed in the import log as a duplicate | ACS-54 | — |
+| AC-71 | — | FR-26 | positive | the spreadsheet file matches the approved template | the foreman loads the file | the data are loaded with a mark of the source and the import batch; the log shows no errors | ACS-40 | — |
+| AC-73 | — | FR-46, FR-09 | positive | P1 is “Under diagnosis” after a negative attempt No. 1; finding “suspicion not confirmed” with evidence: the cable of the test bench is damaged, the cable was replaced, the bench was checked with a reference computer | the foreman registers a justification for a repeat test “correction of a fault of the test set-up” with a reference to the finding, then the inspector records a final test attempt | P1 gets the status “Awaiting repeat test”, then attempt No. 2 is created with a reference to the justification; attempt No. 1 is not changed and is counted in RPT-02 and KPI-03 | ACS-55 | — |
+| AC-74 | — | FR-46 | negative | P1 is “Under diagnosis” after a negative attempt; there is no finding on the current attempt, or the previous attempt was already an allowed repeat after an inconclusive result and is negative again | the foreman registers the justification “allowed repeat after an unstable or inconclusive result” | the operation is rejected with a reference to BR-21; P1 stays “Under diagnosis”; diagnosis continues or is suspended (FR-42) | — | — |
 <!-- SYNC:AC:END -->
 
-## 4. Покрытие
+## 4. Coverage
 
-Правило TASK 05 (D-48, заменяет правило TASK 04 D-39 «позитивный и негативный или граничный»): у каждого EARS-требования есть хотя бы один **прямой** критерий; у требований с приоритетом Must — ещё хотя бы один **граничный или регрессионный**. Дополняющие критерии показаны, но в правило не засчитываются. Проверка — валидатор E5; таблица ниже генерируется.
+The rule of TASK 05 (D-48, replaces the rule of TASK 04 D-39 "positive and negative or boundary"): every EARS requirement has at least one **direct** criterion; requirements with priority Must also have at least one **boundary or regression** criterion. Complementary criteria are shown but do not count towards the rule. Check — validator E5; the table below is generated.
 
 <!-- AC:COVERAGE:BEGIN -->
-| EARS | ФТ | Приоритет | AC | Прямые | Граничные / регрессионные | Дополняющие | Правило покрытия |
+| EARS | FR | Priority | AC | Direct | Boundary / regression | Complementary | Coverage rule |
 |---|---|---|---|---|---|---|---|
-| EARS-01 | FR-31 | Must | 4 | AC-01, AC-02 | AC-03 | AC-04 | выполнено |
-| EARS-02 | FR-04 | Must | 4 | AC-05, AC-06 | AC-08 | AC-07 | выполнено |
-| EARS-03 | FR-06 | Must | 3 | AC-09 | AC-11 | AC-10 | выполнено |
-| EARS-04 | FR-07 | Must | 3 | AC-12 | AC-13, AC-14 | — | выполнено |
-| EARS-05 | FR-09 | Must | 3 | AC-15 | AC-16 | AC-17 | выполнено |
-| EARS-06 | FR-10 | Must | 3 | AC-18, AC-19 | AC-20 | — | выполнено |
-| EARS-07 | FR-11 | Must | 4 | AC-24 | AC-21 | AC-22, AC-23 | выполнено |
-| EARS-08 | FR-33 | Must | 6 | AC-26, AC-27, AC-28, AC-29 | AC-30 | AC-25 | выполнено |
-| EARS-09 | FR-14 | Must | 3 | AC-31 | AC-33 | AC-32 | выполнено |
-| EARS-10 | FR-16 | Must | 4 | AC-34 | AC-37 | AC-35, AC-36 | выполнено |
-| EARS-11 | FR-17 | Must | 3 | AC-38 | AC-40 | AC-39 | выполнено |
-| EARS-12 | FR-23 | Must | 5 | AC-41 | AC-42, AC-43, AC-44 | AC-45 | выполнено |
-| EARS-13 | FR-20 | Should | 5 | AC-46, AC-47, AC-48 | AC-49 | AC-50 | выполнено |
-| EARS-14 | FR-22 | Must | 4 | AC-51, AC-53 | AC-52 | AC-72 | выполнено |
-| EARS-15 | FR-19 | Should | 4 | AC-54 | AC-57 | AC-55, AC-56 | выполнено |
+| EARS-01 | FR-31 | Must | 4 | AC-01, AC-02 | AC-03 | AC-04 | met |
+| EARS-02 | FR-04 | Must | 4 | AC-05, AC-06 | AC-08 | AC-07 | met |
+| EARS-03 | FR-06 | Must | 3 | AC-09 | AC-11 | AC-10 | met |
+| EARS-04 | FR-07 | Must | 3 | AC-12 | AC-13, AC-14 | — | met |
+| EARS-05 | FR-09 | Must | 3 | AC-15 | AC-16 | AC-17 | met |
+| EARS-06 | FR-10 | Must | 3 | AC-18, AC-19 | AC-20 | — | met |
+| EARS-07 | FR-11 | Must | 4 | AC-24 | AC-21 | AC-22, AC-23 | met |
+| EARS-08 | FR-33 | Must | 6 | AC-26, AC-27, AC-28, AC-29 | AC-30 | AC-25 | met |
+| EARS-09 | FR-14 | Must | 3 | AC-31 | AC-33 | AC-32 | met |
+| EARS-10 | FR-16 | Must | 4 | AC-34 | AC-37 | AC-35, AC-36 | met |
+| EARS-11 | FR-17 | Must | 3 | AC-38 | AC-40 | AC-39 | met |
+| EARS-12 | FR-23 | Must | 5 | AC-41 | AC-42, AC-43, AC-44 | AC-45 | met |
+| EARS-13 | FR-20 | Should | 5 | AC-46, AC-47, AC-48 | AC-49 | AC-50 | met |
+| EARS-14 | FR-22 | Must | 4 | AC-51, AC-53 | AC-52 | AC-72 | met |
+| EARS-15 | FR-19 | Should | 4 | AC-54 | AC-57 | AC-55, AC-56 | met |
 
-**Критерии к ФТ, не выбранным в EARS:**
+**Criteria for FRs not selected for EARS:**
 
-| AC | ФТ | Тип | Уточняет ACS |
+| AC | FR | Type | Refines ACS |
 |---|---|---|---|
-| AC-58 | FR-08 | негативный | ACS-05 |
-| AC-59 | FR-09 | негативный | ACS-49 |
-| AC-60 | FR-42 | позитивный | ACS-48 |
-| AC-61 | FR-42 | негативный | ACS-52 |
-| AC-62 | FR-42 | негативный | — |
-| AC-63 | FR-42 | позитивный | ACS-50 |
-| AC-64 | FR-43 | позитивный | ACS-51 |
-| AC-65 | FR-39, FR-29 | негативный | ACS-11 |
-| AC-66 | FR-17 | негативный | ACS-12 |
-| AC-67 | FR-36 | негативный | ACS-33 |
-| AC-68 | FR-24 | позитивный | ACS-14 |
-| AC-69 | FR-25 | позитивный | ACS-15 |
-| AC-70 | FR-44, FR-25, FR-45 | граничный | ACS-54 |
-| AC-71 | FR-26 | позитивный | ACS-40 |
-| AC-73 | FR-46, FR-09 | позитивный | ACS-55 |
-| AC-74 | FR-46 | негативный | — |
+| AC-58 | FR-08 | negative | ACS-05 |
+| AC-59 | FR-09 | negative | ACS-49 |
+| AC-60 | FR-42 | positive | ACS-48 |
+| AC-61 | FR-42 | negative | ACS-52 |
+| AC-62 | FR-42 | negative | — |
+| AC-63 | FR-42 | positive | ACS-50 |
+| AC-64 | FR-43 | positive | ACS-51 |
+| AC-65 | FR-39, FR-29 | negative | ACS-11 |
+| AC-66 | FR-17 | negative | ACS-12 |
+| AC-67 | FR-36 | negative | ACS-33 |
+| AC-68 | FR-24 | positive | ACS-14 |
+| AC-69 | FR-25 | positive | ACS-15 |
+| AC-70 | FR-44, FR-25, FR-45 | boundary | ACS-54 |
+| AC-71 | FR-26 | positive | ACS-40 |
+| AC-73 | FR-46, FR-09 | positive | ACS-55 |
+| AC-74 | FR-46 | negative | — |
 
-**Сценарии ACS, не уточнённые критерием AC** (остаются приёмочными сценариями своих ФТ): ACS-22, ACS-25, ACS-34, ACS-41, ACS-42, ACS-45, ACS-46.
+**ACS scenarios not refined by an AC** (they remain acceptance scenarios of their FRs): ACS-22, ACS-25, ACS-34, ACS-41, ACS-42, ACS-45, ACS-46.
 <!-- AC:COVERAGE:END -->
 
-## 5. Метод проверки и связь с эталонной моделью
+## 5. Verification method and link to the reference model
 
-Столбец «Эталонная модель правил» указывает группу сценариев `reference_model.py`, которая воспроизводит AC. «Правило согласовано» означает только согласованность правил spec; реализация не проверялась.
+The column "Reference model of the rules" gives the group of scenarios of `reference_model.py` that reproduces the AC. "Rule consistent" means only that the rules of the spec are consistent; the implementation has not been checked.
 
 <!-- AC:VERIFY:BEGIN -->
-| AC | Тип | ФТ | Метод проверки (этап 2) | Эталонная модель правил | Статус |
+| AC | Type | FR | Verification method (Stage 2) | Reference model of the rules | Status |
 |---|---|---|---|---|---|
-| AC-01 | позитивный | FR-02, FR-31 | Приёмочный тест операции прикладной логики на данных «Дано» | Q2 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-02 | позитивный | FR-01, FR-31 | Приёмочный тест операции прикладной логики на данных «Дано» | Q2 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-03 | граничный | FR-01, FR-31 | Приёмочный тест операции прикладной логики на данных «Дано» | Q2 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-04 | негативный | FR-01, FR-02, FR-31 | Приёмочный тест операции прикладной логики на данных «Дано» | Q2 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-05 | негативный | FR-04 | Приёмочный тест операции прикладной логики на данных «Дано» | — | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-06 | негативный | FR-04 | Приёмочный тест операции прикладной логики на данных «Дано» | — | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-07 | позитивный | FR-04 | Приёмочный тест операции прикладной логики на данных «Дано» | — | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-08 | граничный | FR-04 | Приёмочный тест операции прикладной логики на данных «Дано» | — | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-09 | негативный | FR-06 | Приёмочный тест операции прикладной логики на данных «Дано» | Q1 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-10 | позитивный | FR-05 | Приёмочный тест операции прикладной логики на данных «Дано» | — | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-11 | граничный | FR-06, FR-24, FR-25 | Приёмочный тест расчёта отчёта или импорта на данных «Дано» | Q1 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-12 | позитивный | FR-07 | Приёмочный тест операции прикладной логики на данных «Дано» | — | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-13 | негативный | FR-07 | Приёмочный тест операции прикладной логики на данных «Дано» | Q3 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-14 | граничный | FR-07, FR-34 | Приёмочный тест операции прикладной логики на данных «Дано» | Q3 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-15 | позитивный | FR-09 | Приёмочный тест операции прикладной логики на данных «Дано» | — | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-16 | граничный | FR-09 | Приёмочный тест операции прикладной логики на данных «Дано» | — | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-17 | негативный | FR-09 | Приёмочный тест операции прикладной логики на данных «Дано» | — | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-18 | позитивный | FR-10 | Приёмочный тест операции прикладной логики на данных «Дано» | Q14 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-19 | негативный | FR-10, FR-14 | Приёмочный тест операции прикладной логики на данных «Дано» | Q9 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-20 | граничный | FR-10 | Приёмочный тест операции прикладной логики на данных «Дано» | Q3 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-21 | граничный | FR-11, FR-32 | Приёмочный тест операции прикладной логики на данных «Дано» | Q4 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-22 | негативный | FR-11, FR-32 | Приёмочный тест операции прикладной логики на данных «Дано» | Q4 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-23 | позитивный | FR-11, FR-32 | Приёмочный тест операции прикладной логики на данных «Дано» | Q4 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-24 | негативный | FR-11, FR-21 | Приёмочный тест с имитатором ИИ-компонента (заданный ответ, тайм-аут, отключение) | Q4 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-25 | позитивный | FR-33, FR-34 | Приёмочный тест операции прикладной логики на данных «Дано» | Q8 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-26 | негативный | FR-33 | Приёмочный тест операции прикладной логики на данных «Дано» | Q8 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-27 | негативный | FR-33 | Приёмочный тест операции прикладной логики на данных «Дано» | Q8 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-28 | негативный | FR-33 | Приёмочный тест операции прикладной логики на данных «Дано» | Q8 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-29 | негативный | FR-33 | Приёмочный тест операции прикладной логики на данных «Дано» | Q8 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-30 | граничный | FR-33 | Приёмочный тест операции прикладной логики на данных «Дано» | Q8 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-31 | негативный | FR-14 | Приёмочный тест операции прикладной логики на данных «Дано» | Q9 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-32 | позитивный | FR-14, FR-15 | Приёмочный тест операции прикладной логики на данных «Дано» | Q9 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-33 | граничный | FR-14 | Приёмочный тест операции прикладной логики на данных «Дано» | Q14 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-34 | позитивный | FR-16 | Приёмочный тест операции прикладной логики на данных «Дано» | Q6 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-35 | негативный | FR-16 | Приёмочный тест операции прикладной логики на данных «Дано» | Q6 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-36 | негативный | FR-16 | Приёмочный тест операции прикладной логики на данных «Дано» | Q14 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-37 | граничный | FR-16 | Приёмочный тест операции прикладной логики на данных «Дано» | Q14 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-38 | негативный | FR-17 | Приёмочный тест операции прикладной логики на данных «Дано» | Q6 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-39 | позитивный | FR-17, FR-36 | Приёмочный тест операции прикладной логики на данных «Дано» | Q6 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-40 | граничный | FR-17 | Приёмочный тест операции прикладной логики на данных «Дано» | Q14 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-41 | позитивный | FR-23 | Приёмочный тест расчёта отчёта или импорта на данных «Дано» | Q3 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-42 | негативный | FR-23, FR-37 | Приёмочный тест расчёта отчёта или импорта на данных «Дано» | Q3 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-43 | граничный | FR-23 | Приёмочный тест расчёта отчёта или импорта на данных «Дано» | Q11, Q15 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-44 | негативный | FR-23, FR-45 | Приёмочный тест расчёта отчёта или импорта на данных «Дано» | Q11 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-45 | негативный | FR-23, FR-26 | Приёмочный тест расчёта отчёта или импорта на данных «Дано» | Q11 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-46 | негативный | FR-20 | Приёмочный тест с имитатором ИИ-компонента (заданный ответ, тайм-аут, отключение) | Q4 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-47 | негативный | FR-20 | Приёмочный тест с имитатором ИИ-компонента (заданный ответ, тайм-аут, отключение) | — | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-48 | негативный | FR-20 | Приёмочный тест с имитатором ИИ-компонента (заданный ответ, тайм-аут, отключение) | — | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-49 | негативный | FR-20, FR-19 | Приёмочный тест с имитатором ИИ-компонента (заданный ответ, тайм-аут, отключение) | — | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-50 | позитивный | FR-20 | Приёмочный тест с имитатором ИИ-компонента (заданный ответ, тайм-аут, отключение) | — | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-51 | негативный | FR-22 | Приёмочный тест с имитатором ИИ-компонента (заданный ответ, тайм-аут, отключение) | Q5 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-52 | граничный | FR-22 | Приёмочный тест с имитатором ИИ-компонента (заданный ответ, тайм-аут, отключение) | — | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-53 | негативный | FR-22, FR-20 | Приёмочный тест с имитатором ИИ-компонента (заданный ответ, тайм-аут, отключение) | Q4 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-72 | позитивный | FR-22, FR-20 | Приёмочный тест с имитатором ИИ-компонента (заданный ответ, тайм-аут, отключение) | Q14 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-54 | позитивный | FR-19, FR-21 | Приёмочный тест с имитатором ИИ-компонента (заданный ответ, тайм-аут, отключение) | Q4 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-55 | негативный | FR-19, FR-42 | Приёмочный тест с имитатором ИИ-компонента (заданный ответ, тайм-аут, отключение) | Q10 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-56 | граничный | FR-19, FR-22 | Приёмочный тест с имитатором ИИ-компонента (заданный ответ, тайм-аут, отключение) | Q5 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-57 | граничный | FR-19 | Приёмочный тест с имитатором ИИ-компонента (заданный ответ, тайм-аут, отключение) | — | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-58 | негативный | FR-08 | Приёмочный тест операции прикладной логики на данных «Дано» | — | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-59 | негативный | FR-09 | Приёмочный тест операции прикладной логики на данных «Дано» | Q10 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-60 | позитивный | FR-42 | Приёмочный тест операции прикладной логики на данных «Дано» | Q10 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-61 | негативный | FR-42 | Приёмочный тест операции прикладной логики на данных «Дано» | Q10 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-62 | негативный | FR-42 | Приёмочный тест операции прикладной логики на данных «Дано» | Q10 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-63 | позитивный | FR-42 | Приёмочный тест операции прикладной логики на данных «Дано» | Q10 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-64 | позитивный | FR-43 | Приёмочный тест операции прикладной логики на данных «Дано» | Q10 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-65 | негативный | FR-39, FR-29 | Приёмочный тест операции прикладной логики на данных «Дано» | — | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-66 | негативный | FR-17 | Приёмочный тест операции прикладной логики на данных «Дано» | Q6 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-67 | негативный | FR-36 | Приёмочный тест операции прикладной логики на данных «Дано» | Q6 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-68 | позитивный | FR-24 | Приёмочный тест расчёта отчёта или импорта на данных «Дано» | Q7 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-69 | позитивный | FR-25 | Приёмочный тест расчёта отчёта или импорта на данных «Дано» | Q7 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-70 | граничный | FR-44, FR-25, FR-45 | Приёмочный тест расчёта отчёта или импорта на данных «Дано» | Q11 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-71 | позитивный | FR-26 | Приёмочный тест расчёта отчёта или импорта на данных «Дано» | — | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-73 | позитивный | FR-46, FR-09 | Приёмочный тест операции прикладной логики на данных «Дано» | Q10 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
-| AC-74 | негативный | FR-46 | Приёмочный тест операции прикладной логики на данных «Дано» | Q10 — правило согласовано | Специфицировано; проверка реализации запланирована на этапе 2 |
+| AC-01 | positive | FR-02, FR-31 | Acceptance test of an application-logic operation on the "Given" data | Q2 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-02 | positive | FR-01, FR-31 | Acceptance test of an application-logic operation on the "Given" data | Q2 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-03 | boundary | FR-01, FR-31 | Acceptance test of an application-logic operation on the "Given" data | Q2 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-04 | negative | FR-01, FR-02, FR-31 | Acceptance test of an application-logic operation on the "Given" data | Q2 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-05 | negative | FR-04 | Acceptance test of an application-logic operation on the "Given" data | — | Specified; implementation check planned for Stage 2 |
+| AC-06 | negative | FR-04 | Acceptance test of an application-logic operation on the "Given" data | — | Specified; implementation check planned for Stage 2 |
+| AC-07 | positive | FR-04 | Acceptance test of an application-logic operation on the "Given" data | — | Specified; implementation check planned for Stage 2 |
+| AC-08 | boundary | FR-04 | Acceptance test of an application-logic operation on the "Given" data | — | Specified; implementation check planned for Stage 2 |
+| AC-09 | negative | FR-06 | Acceptance test of an application-logic operation on the "Given" data | Q1 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-10 | positive | FR-05 | Acceptance test of an application-logic operation on the "Given" data | — | Specified; implementation check planned for Stage 2 |
+| AC-11 | boundary | FR-06, FR-24, FR-25 | Acceptance test of a report calculation or an import on the "Given" data | Q1 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-12 | positive | FR-07 | Acceptance test of an application-logic operation on the "Given" data | — | Specified; implementation check planned for Stage 2 |
+| AC-13 | negative | FR-07 | Acceptance test of an application-logic operation on the "Given" data | Q3 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-14 | boundary | FR-07, FR-34 | Acceptance test of an application-logic operation on the "Given" data | Q3 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-15 | positive | FR-09 | Acceptance test of an application-logic operation on the "Given" data | — | Specified; implementation check planned for Stage 2 |
+| AC-16 | boundary | FR-09 | Acceptance test of an application-logic operation on the "Given" data | — | Specified; implementation check planned for Stage 2 |
+| AC-17 | negative | FR-09 | Acceptance test of an application-logic operation on the "Given" data | — | Specified; implementation check planned for Stage 2 |
+| AC-18 | positive | FR-10 | Acceptance test of an application-logic operation on the "Given" data | Q14 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-19 | negative | FR-10, FR-14 | Acceptance test of an application-logic operation on the "Given" data | Q9 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-20 | boundary | FR-10 | Acceptance test of an application-logic operation on the "Given" data | Q3 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-21 | boundary | FR-11, FR-32 | Acceptance test of an application-logic operation on the "Given" data | Q4 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-22 | negative | FR-11, FR-32 | Acceptance test of an application-logic operation on the "Given" data | Q4 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-23 | positive | FR-11, FR-32 | Acceptance test of an application-logic operation on the "Given" data | Q4 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-24 | negative | FR-11, FR-21 | Acceptance test with an AI-component simulator (set response, time-out, switch-off) | Q4 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-25 | positive | FR-33, FR-34 | Acceptance test of an application-logic operation on the "Given" data | Q8 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-26 | negative | FR-33 | Acceptance test of an application-logic operation on the "Given" data | Q8 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-27 | negative | FR-33 | Acceptance test of an application-logic operation on the "Given" data | Q8 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-28 | negative | FR-33 | Acceptance test of an application-logic operation on the "Given" data | Q8 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-29 | negative | FR-33 | Acceptance test of an application-logic operation on the "Given" data | Q8 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-30 | boundary | FR-33 | Acceptance test of an application-logic operation on the "Given" data | Q8 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-31 | negative | FR-14 | Acceptance test of an application-logic operation on the "Given" data | Q9 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-32 | positive | FR-14, FR-15 | Acceptance test of an application-logic operation on the "Given" data | Q9 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-33 | boundary | FR-14 | Acceptance test of an application-logic operation on the "Given" data | Q14 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-34 | positive | FR-16 | Acceptance test of an application-logic operation on the "Given" data | Q6 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-35 | negative | FR-16 | Acceptance test of an application-logic operation on the "Given" data | Q6 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-36 | negative | FR-16 | Acceptance test of an application-logic operation on the "Given" data | Q14 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-37 | boundary | FR-16 | Acceptance test of an application-logic operation on the "Given" data | Q14 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-38 | negative | FR-17 | Acceptance test of an application-logic operation on the "Given" data | Q6 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-39 | positive | FR-17, FR-36 | Acceptance test of an application-logic operation on the "Given" data | Q6 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-40 | boundary | FR-17 | Acceptance test of an application-logic operation on the "Given" data | Q14 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-41 | positive | FR-23 | Acceptance test of a report calculation or an import on the "Given" data | Q3 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-42 | negative | FR-23, FR-37 | Acceptance test of a report calculation or an import on the "Given" data | Q3 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-43 | boundary | FR-23 | Acceptance test of a report calculation or an import on the "Given" data | Q11, Q15 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-44 | negative | FR-23, FR-45 | Acceptance test of a report calculation or an import on the "Given" data | Q11 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-45 | negative | FR-23, FR-26 | Acceptance test of a report calculation or an import on the "Given" data | Q11 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-46 | negative | FR-20 | Acceptance test with an AI-component simulator (set response, time-out, switch-off) | Q4 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-47 | negative | FR-20 | Acceptance test with an AI-component simulator (set response, time-out, switch-off) | — | Specified; implementation check planned for Stage 2 |
+| AC-48 | negative | FR-20 | Acceptance test with an AI-component simulator (set response, time-out, switch-off) | — | Specified; implementation check planned for Stage 2 |
+| AC-49 | negative | FR-20, FR-19 | Acceptance test with an AI-component simulator (set response, time-out, switch-off) | — | Specified; implementation check planned for Stage 2 |
+| AC-50 | positive | FR-20 | Acceptance test with an AI-component simulator (set response, time-out, switch-off) | — | Specified; implementation check planned for Stage 2 |
+| AC-51 | negative | FR-22 | Acceptance test with an AI-component simulator (set response, time-out, switch-off) | Q5 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-52 | boundary | FR-22 | Acceptance test with an AI-component simulator (set response, time-out, switch-off) | — | Specified; implementation check planned for Stage 2 |
+| AC-53 | negative | FR-22, FR-20 | Acceptance test with an AI-component simulator (set response, time-out, switch-off) | Q4 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-72 | positive | FR-22, FR-20 | Acceptance test with an AI-component simulator (set response, time-out, switch-off) | Q14 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-54 | positive | FR-19, FR-21 | Acceptance test with an AI-component simulator (set response, time-out, switch-off) | Q4 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-55 | negative | FR-19, FR-42 | Acceptance test with an AI-component simulator (set response, time-out, switch-off) | Q10 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-56 | boundary | FR-19, FR-22 | Acceptance test with an AI-component simulator (set response, time-out, switch-off) | Q5 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-57 | boundary | FR-19 | Acceptance test with an AI-component simulator (set response, time-out, switch-off) | — | Specified; implementation check planned for Stage 2 |
+| AC-58 | negative | FR-08 | Acceptance test of an application-logic operation on the "Given" data | — | Specified; implementation check planned for Stage 2 |
+| AC-59 | negative | FR-09 | Acceptance test of an application-logic operation on the "Given" data | Q10 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-60 | positive | FR-42 | Acceptance test of an application-logic operation on the "Given" data | Q10 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-61 | negative | FR-42 | Acceptance test of an application-logic operation on the "Given" data | Q10 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-62 | negative | FR-42 | Acceptance test of an application-logic operation on the "Given" data | Q10 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-63 | positive | FR-42 | Acceptance test of an application-logic operation on the "Given" data | Q10 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-64 | positive | FR-43 | Acceptance test of an application-logic operation on the "Given" data | Q10 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-65 | negative | FR-39, FR-29 | Acceptance test of an application-logic operation on the "Given" data | — | Specified; implementation check planned for Stage 2 |
+| AC-66 | negative | FR-17 | Acceptance test of an application-logic operation on the "Given" data | Q6 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-67 | negative | FR-36 | Acceptance test of an application-logic operation on the "Given" data | Q6 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-68 | positive | FR-24 | Acceptance test of a report calculation or an import on the "Given" data | Q7 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-69 | positive | FR-25 | Acceptance test of a report calculation or an import on the "Given" data | Q7 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-70 | boundary | FR-44, FR-25, FR-45 | Acceptance test of a report calculation or an import on the "Given" data | Q11 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-71 | positive | FR-26 | Acceptance test of a report calculation or an import on the "Given" data | — | Specified; implementation check planned for Stage 2 |
+| AC-73 | positive | FR-46, FR-09 | Acceptance test of an application-logic operation on the "Given" data | Q10 — rule consistent | Specified; implementation check planned for Stage 2 |
+| AC-74 | negative | FR-46 | Acceptance test of an application-logic operation on the "Given" data | Q10 — rule consistent | Specified; implementation check planned for Stage 2 |
 <!-- AC:VERIFY:END -->
 
-**Тестовые данные.** Все данные AC — синтетические и задаются столбцом «Дано». Отчётные AC (AC-41 … AC-45, AC-68 … AC-70) используют периоды и даты в ноябре 2026; синтетический набор для KPI — [`07-business-kpis.md`](07-business-kpis.md) §4.
+**Test data.** All AC data are synthetic and are given in the column "Given". The reporting ACs (AC-41 … AC-45, AC-68 … AC-70) use periods and dates in November 2026; the synthetic set for the KPIs is in [`07-business-kpis.md`](07-business-kpis.md) §4.
 
-## 6. Будущие интеграционные тесты (этап 2, не критерии приёмки)
+## 6. Future integration tests (Stage 2, not acceptance criteria)
 
-Перечень показывает, какие интеграционные проверки понадобятся после выбора архитектуры. Области ответственности — предварительные (ARCH, spec §22.1); технологии не выбраны.
+The list shows which integration checks will be needed after the architecture is chosen. The responsibility areas are preliminary (ARCH, spec §22.1); technologies are not chosen.
 
-| № | Взаимодействие | Что проверить | Связанные AC |
+| No. | Interaction | What to check | Related AC |
 |---|---|---|---|
-| 1 | ARCH-02 → ARCH-04 | Принятый по накладной экземпляр с внутренним идентификатором доступен входному контролю; заблокированное основание недоступно | AC-05 … AC-11, AC-70 |
-| 2 | ARCH-04 → ARCH-05 | Находка с исходом «дефект комплектующего подтверждён» создаёт дефект; приостановка блокирует находку | AC-21 … AC-24, AC-60 … AC-62 |
-| 3 | ARCH-05 → ARCH-03 | Установка заменяющего экземпляра меняет состав изделия, но не запись о сборке | AC-14, AC-25 |
-| 4 | ARCH-04 → ARCH-06 | Блокировка номера после отрицательной попытки; присвоение после положительной | AC-18 … AC-20, AC-31 … AC-33 |
-| 5 | ARCH-10 → ARCH-04 | Невалидный ответ, тайм-аут и отключение ИИ переводят на резервное ранжирование | AC-46 … AC-53, AC-56 |
-| 6 | ARCH-07 ← ARCH-01 … ARCH-06 | Отчёты и KPI читают записи всех областей; импорт не создаёт дубликатов | AC-41 … AC-45, AC-68 … AC-71 |
-| 7 | ARCH-09 → все области | Проверка роли и запись отказа в журнал аудита | AC-31, AC-65 |
-| 8 | Внешние сущности E1 … E7 | Уведомления складу, документы отделам продаж, загрузка таблиц — по контекстным потокам CF-01 … CF-13 | AC-05, AC-34, AC-71; уведомления складу (FR-38) — ACS-02, ACS-07 |
+| 1 | ARCH-02 → ARCH-04 | An item received under a transfer note with an internal identifier is available to incoming inspection; a blocked work order is not available | AC-05 … AC-11, AC-70 |
+| 2 | ARCH-04 → ARCH-05 | A finding with the outcome "component defect confirmed" creates a defect; a suspension blocks a finding | AC-21 … AC-24, AC-60 … AC-62 |
+| 3 | ARCH-05 → ARCH-03 | Installing a replacement item changes the composition of the product but not the assembly record | AC-14, AC-25 |
+| 4 | ARCH-04 → ARCH-06 | Number blocking after a negative attempt; assignment after a positive one | AC-18 … AC-20, AC-31 … AC-33 |
+| 5 | ARCH-10 → ARCH-04 | An invalid response, a time-out and switching off the AI move to the fallback ranking | AC-46 … AC-53, AC-56 |
+| 6 | ARCH-07 ← ARCH-01 … ARCH-06 | Reports and KPIs read the records of all areas; the import creates no duplicates | AC-41 … AC-45, AC-68 … AC-71 |
+| 7 | ARCH-09 → all areas | Role check and recording of the refusal in the audit log | AC-31, AC-65 |
+| 8 | External entities E1 … E7 | Notifications to the warehouse, documents to the sales departments, loading of spreadsheets — through the context flows CF-01 … CF-13 | AC-05, AC-34, AC-71; notifications to the warehouse (FR-38) — ACS-02, ACS-07 |

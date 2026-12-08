@@ -1,6 +1,7 @@
 @startuml DGM-04
-' DGM-04 — UML Activity, TO-BE, подпроцесс BP-05 + повторный BP-04 (вызывается из DGM-03, действие 3.16).
-' Источник истины: specs/001-stage-one/spec.md v0.3.1-draft. Рендер: diagrams/stage-01/render.sh (локально).
+' DGM-04 - UML Activity, TO-BE, subprocess BP-05 + repeated BP-04 (called from DGM-03, action 3.16).
+' English translation of diagrams/stage-01/source/DGM-04-activity-diagnostics-to-be.puml; the Russian original
+' is the source of truth (D-64). Same structure and action numbers. Render: diagrams/stage-01/render.sh (locally).
 skinparam shadowing false
 skinparam defaultFontName "Arial"
 skinparam ActivityFontSize 12
@@ -11,106 +12,106 @@ skinparam ActivityBackgroundColor #FFFFFF
 skinparam ActivityBorderColor #333333
 skinparam ArrowColor #333333
 skinparam NoteBackgroundColor #FFFFF0
-title DGM-04. Диагностика, замена комплектующего и повторный тест (подпроцесс)\nUML Activity · TO-BE · версия 0.4 (2026-12-05) · источник: spec 0.3.1, BP-05, BP-04; BR-08, BR-16, BR-17, BR-21; FR-46
+title DGM-04. Diagnosis, component replacement and repeat test (subprocess)\nUML Activity · TO-BE · version 0.4 (2026-12-05) · source: spec 0.3.1, BP-05, BP-04; BR-08, BR-16, BR-17, BR-21; FR-46
 
-|Контролёр-тестировщик|
+|Inspector-tester|
 start
 note right
-  Вход из DGM-03 (действие 3.16):
-  отрицательная попытка выходного теста,
-  изделие в статусе «На диагностике».
-  Отрицательная попытка — не дефект (BR-16).
+  Entry from DGM-03 (action 3.16):
+  a negative final test attempt,
+  the product is in the status “Under diagnosis”.
+  A negative attempt is not a defect (BR-16).
 end note
 repeat
   repeat
-    if (ИИ-компонент включён\nи рекомендация запрошена?) then ([да])
-      |ИИ-ассистент (компонент ИУС)|
-      :4.1 Сформировать черновик рекомендации:\n≤ 3 кандидата из состава изделия\nс доказательствами или отказ;
-      |ИУС СЦ — детерминированное ядро|
-      if (Ответ получен вовремя\nи прошёл валидацию?) then ([да])
-        :4.2 Показать рекомендацию с доказательствами\n(рекомендация — не доказательство дефекта);
-      else ([нет])
-        :4.3 Отклонить ответ, записать в журнал;\nпоказать резервное ранжирование;
+    if (AI component enabled\nand recommendation requested?) then ([yes])
+      |AI assistant (ICS component)|
+      :4.1 Produce a draft recommendation:\n≤ 3 candidates from the product's composition\nwith evidence, or a refusal;
+      |AW ICS — deterministic core|
+      if (Response received in time\nand passed validation?) then ([yes])
+        :4.2 Show the recommendation with evidence\n(a recommendation is not evidence of a defect);
+      else ([no])
+        :4.3 Reject the response, record it in the log;\nshow the fallback ranking;
       endif
-    else ([нет: ИИ отключён или не запрошен])
-      |ИУС СЦ — детерминированное ядро|
-      :4.4 Показать резервное ранжирование\n(частота подтверждённых дефектов);
+    else ([no: AI disabled or not requested])
+      |AW ICS — deterministic core|
+      :4.4 Show the fallback ranking\n(frequency of confirmed defects);
     endif
-    |Контролёр-тестировщик|
-    :4.5 Выбрать экземпляр или узел для проверки\n(из списка или иной);
-    :4.6 Физически проверить экземпляр или узел;
-    :4.7 Зарегистрировать находку\nс доказательством (описание проверки);
-    if (Причина не установлена и продолжить\nсейчас нельзя (нужны доп. проверка,\nоборудование или специалист)?) then ([да])
-      :4.22 Приостановить диагностику с указанием причины\n(статус «Диагностика приостановлена»);
+    |Inspector-tester|
+    :4.5 Choose an item or unit to check\n(from the list or another one);
+    :4.6 Physically check the item or unit;
+    :4.7 Record the finding\nwith evidence (description of the check);
+    if (Cause not established and work cannot\ncontinue now (an extra check, equipment\nor a specialist is needed)?) then ([yes])
+      :4.22 Suspend the diagnosis, stating the reason\n(status “Diagnosis suspended”);
       note right
-        В приостановленном состоянии ИУС отклоняет
-        рекомендации, находки и попытки теста (FR-42).
-        Изделие видно в перечне незавершённой
-        диагностики с причиной и временем (FR-43).
+        In the suspended state the ICS rejects
+        recommendations, findings and test attempts (FR-42).
+        The product is visible in the list of unfinished
+        diagnoses with the reason and the time (FR-43).
       end note
-      :4.23 Условие возобновления выполнено; <<acceptEvent>>
-      :4.24 Возобновить диагностику\n(статус «На диагностике»);
-    else ([нет])
+      :4.23 Resumption condition met; <<acceptEvent>>
+      :4.24 Resume the diagnosis\n(status “Under diagnosis”);
+    else ([no])
     endif
-  repeat while (Нужна дальнейшая диагностика?) is ([да: причина не установлена,\nоснования для повторного теста нет]) not ([нет: причина установлена или\nесть основание повторного теста])
-  if (Основание повторного теста?) then ([дефект комплектующего\nподтверждён])
-    |ИУС СЦ — детерминированное ядро|
-    :4.8 Зарегистрировать подтверждённый дефект\n(изделие, попытка, находка, экземпляр);
-    |Мастер цеха|
-    :4.9 Зарегистрировать запрос на замену;
-    |ИУС СЦ — детерминированное ядро|
-    :4.10 Уведомить склад\nо запросе на замену; <<sendSignal>>
-    :4.11 Статус изделия «Ожидает замены\nкомплектующего»;
-    |Мастер цеха|
+  repeat while (Further diagnosis needed?) is ([yes: cause not established,\nno justification for a repeat test]) not ([no: cause established or\nthere is a justification for a repeat test])
+  if (Justification for the repeat test?) then ([component defect\nconfirmed])
+    |AW ICS — deterministic core|
+    :4.8 Register the confirmed defect\n(product, attempt, finding, item);
+    |Workshop foreman|
+    :4.9 Register the replacement request;
+    |AW ICS — deterministic core|
+    :4.10 Notify the warehouse\nof the replacement request; <<sendSignal>>
+    :4.11 Product status “Awaiting component\nreplacement”;
+    |Workshop foreman|
     repeat
-      :4.12 Заменяющий экземпляр\nполучен по накладной; <<acceptEvent>>
+      :4.12 Replacement item\nreceived under a note; <<acceptEvent>>
       note right
-        Пока экземпляра нет на складе, изделие остаётся
-        в статусе «Ожидает замены комплектующего» и видно
-        в перечне FR-43; повторный тест не выполняется (BR-21).
+        While the item is not in stock, the product stays
+        in the status “Awaiting component replacement” and is
+        visible in the FR-43 list; no repeat test is run (BR-21).
       end note
-      |ИУС СЦ — детерминированное ядро|
-      :4.13 Проверить условия BR-08:\n(1) поступил в цех по накладной;\n(2) та же НП или разрешённый аналог;\n(3) входной контроль пройден;\n(4) не закреплён за другим изделием;
-    |Мастер цеха|
-    backward :4.14 Отклонить экземпляр,\nзапросить другой у склада;
-    repeat while (Экземпляр допустим?) is ([нет]) not ([да])
-    |Сборщик|
-    :4.15 Установить заменяющий экземпляр,\nизъять неисправный;
-    |Мастер цеха|
-    :4.16 Зарегистрировать установку\n(статус «Ожидает повторного теста»);
-    :4.17 Передать изъятый экземпляр в отдел брака\nи зарегистрировать передачу;
-  elseif (Ошибка сборки подтверждена?) then ([да])
-    |Сборщик|
-    :4.18 Устранить ошибку сборки;
-    |Мастер цеха|
-    :4.19 Зарегистрировать устранение\n(статус «Ожидает повторного теста»);
-  else ([нет: ошибка испытательной установки\nили неубедительный результат])
-    |Контролёр-тестировщик|
-    :4.25 Описать действие: исправлена ошибка\nиспытательной установки или методики, либо\nрезультат неустойчив (находка с доказательством);
-    |Мастер цеха|
-    :4.26 Зарегистрировать основание повторного теста\n(FR-46; статус «Ожидает повторного теста»);
+      |AW ICS — deterministic core|
+      :4.13 Check the conditions of BR-08:\n(1) came to the workshop under a note;\n(2) the same item type or an allowed analogue;\n(3) incoming inspection passed;\n(4) not assigned to another product;
+    |Workshop foreman|
+    backward :4.14 Reject the item,\nrequest another one from the warehouse;
+    repeat while (Item admissible?) is ([no]) not ([yes])
+    |Assembler|
+    :4.15 Install the replacement item,\nremove the faulty one;
+    |Workshop foreman|
+    :4.16 Register the installation\n(status “Awaiting repeat test”);
+    :4.17 Transfer the removed item to the rejects department\nand register the transfer;
+  elseif (Assembly error confirmed?) then ([yes])
+    |Assembler|
+    :4.18 Correct the assembly error;
+    |Workshop foreman|
+    :4.19 Register the correction\n(status “Awaiting repeat test”);
+  else ([no: test set-up error\nor inconclusive result])
+    |Inspector-tester|
+    :4.25 Describe the action: a test set-up or\nmethod error was corrected, or the result is\nunstable (finding with evidence);
+    |Workshop foreman|
+    :4.26 Register the justification for the repeat test\n(FR-46; status “Awaiting repeat test”);
     note right
-      Предложенное правило (A-26, OQ-28).
-      Повтор после неубедительного результата
-      не допускается два раза подряд: тогда
-      диагностика продолжается или приостанавливается.
+      Proposed rule (A-26, OQ-28).
+      A repeat after an inconclusive result
+      is not allowed twice in a row: then
+      diagnosis continues or is suspended.
     end note
   endif
-  |Контролёр-тестировщик|
-  :4.20 Выполнить повторный выходной тест,\nзарегистрировать новую попытку;
+  |Inspector-tester|
+  :4.20 Perform the repeat final test,\nrecord a new attempt;
   note right
-    Новая попытка — только после 4.16, 4.19 или 4.26 (BR-21);
-    попытка № ≥ 2 ссылается на своё основание (ENT-23).
-    Прогон теста во время проверки (4.6) — доказательство
-    находки, а не попытка выходного теста.
+    A new attempt only after 4.16, 4.19 or 4.26 (BR-21);
+    attempt No. ≥ 2 refers to its justification (ENT-23).
+    A test run during a check (4.6) is evidence
+    for a finding, not a final test attempt.
   end note
-repeat while (Повторный тест пройден?) is ([нет: изделие снова «На диагностике»;\nв RPT-02 за период учитывается один раз]) not ([да])
-|ИУС СЦ — детерминированное ядро|
-:4.21 Статус «Тест пройден —\nожидает серийного номера»;
+repeat while (Repeat test passed?) is ([no: the product is again “Under diagnosis”;\ncounted once per period in RPT-02]) not ([yes])
+|AW ICS — deterministic core|
+:4.21 Status “Test passed —\nawaiting serial number”;
 stop
 note right
-  Возврат в DGM-03 (действие 3.17).
-  ИИ-компонент не регистрирует находки,
-  дефекты и замены (AI-04, BR-17).
+  Return to DGM-03 (action 3.17).
+  The AI component does not register findings,
+  defects or replacements (AI-04, BR-17).
 end note
 @enduml

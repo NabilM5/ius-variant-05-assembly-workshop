@@ -1,6 +1,7 @@
 @startuml DGM-03
-' DGM-03 — UML Activity, TO-BE, основной процесс (BP-00 … BP-08).
-' Источник истины: specs/001-stage-one/spec.md v0.3.3-draft (BR-25: проверка выполнения основания, D-71). Рендер: diagrams/stage-01/render.sh (локально).
+' DGM-03 - UML Activity, TO-BE, main process (BP-00 ... BP-08). English translation of
+' diagrams/stage-01/source/DGM-03-activity-main-to-be.puml; the Russian original is the source of truth (D-64).
+' Same structure and action numbers as the original. Render: diagrams/stage-01/render.sh (locally).
 skinparam shadowing false
 skinparam defaultFontName "Arial"
 skinparam ActivityFontSize 12
@@ -10,94 +11,94 @@ skinparam TitleFontSize 15
 skinparam ActivityBackgroundColor #FFFFFF
 skinparam ActivityBorderColor #333333
 skinparam ArrowColor #333333
-title DGM-03. Основной процесс производства компьютеров\nUML Activity · TO-BE · версия 0.4 (2026-12-08) · источник: spec 0.3.3, BP-00 … BP-08
+title DGM-03. Main process of computer production\nUML Activity · TO-BE · version 0.4 (2026-12-08) · source: spec 0.3.3, BP-00 … BP-08
 
-|Мастер цеха|
+|Workshop foreman|
 start
-:3.1 Получить основание на сборку;
-if (Тип производства?) then ([PT-01: сборка на заказ])
-  :3.2 Зарегистрировать заказ отдела продаж\n(комплектация, N компьютеров, отдел-получатель);
-else ([PT-02: серийное производство])
-  :3.3 Зарегистрировать производственное задание\n(модель, версия спецификации, N компьютеров);
+:3.1 Receive the work order;
+if (Production type?) then ([PT-01: assembly to order])
+  :3.2 Register the sales department's order\n(configuration, N computers, recipient department);
+else ([PT-02: serial production])
+  :3.3 Register the production job\n(model, specification version, N computers);
 endif
-|ИУС СЦ|
-:3.4 Создать N изделий с внутренними\nидентификаторами (статус «Создано — ожидает сборки»);
-|Мастер цеха|
-:3.5 Принять комплектующие и зарегистрировать\nнакладную о переносе;
+|AW ICS|
+:3.4 Create N products with internal\nidentifiers (status “Created — awaiting assembly”);
+|Workshop foreman|
+:3.5 Receive the components and register\nthe transfer note;
 repeat
-  |ИУС СЦ|
-  :3.6 Сверить основание, накладную\nи фактические комплектующие;
-backward :3.7 Заблокировать основание, зарегистрировать\nрасхождение, уведомить склад; после устранения\nпринять недостающие комплектующие;
-repeat while (Расхождение?) is ([да]) not ([нет])
-:3.8 Основание «Сверено — готово\nк входному контролю»;
-|Контролёр-тестировщик|
-while (Есть экземпляры без входного контроля?) is ([да])
-  :3.9 Выполнить входной контроль экземпляра;
-  if (Результат входного контроля?) then ([отрицательный])
-    |ИУС СЦ|
-    :3.10 Зарегистрировать дефект стадии «входной контроль»\n(экземпляр, накладная, основание; без изделия);
-    |Мастер цеха|
-    :3.11 Передать экземпляр в отдел брака\nи запросить замену у склада;
-    :3.12 Принять заменяющий экземпляр по накладной;
-  else ([положительный])
-    |ИУС СЦ|
-    :3.13 Допустить экземпляр к сборке;
+  |AW ICS|
+  :3.6 Check the work order, the note\nand the actual components;
+backward :3.7 Block the work order, register the\ndiscrepancy, notify the warehouse; after it is\nresolved, receive the missing components;
+repeat while (Discrepancy?) is ([yes]) not ([no])
+:3.8 Work order “Checked — ready\nfor incoming inspection”;
+|Inspector-tester|
+while (Items without incoming inspection?) is ([yes])
+  :3.9 Perform the incoming inspection of the item;
+  if (Incoming inspection result?) then ([negative])
+    |AW ICS|
+    :3.10 Register a defect of the “incoming inspection” stage\n(item, note, work order; no product);
+    |Workshop foreman|
+    :3.11 Transfer the item to the rejects department\nand request a replacement from the warehouse;
+    :3.12 Receive the replacement item under a note;
+  else ([positive])
+    |AW ICS|
+    :3.13 Admit the item to assembly;
   endif
-  |Контролёр-тестировщик|
-endwhile ([нет])
-|Сборщик|
-while (Есть изделие «Создано — ожидает сборки»?) is ([да])
+  |Inspector-tester|
+endwhile ([no])
+|Assembler|
+while (Is there a product “Created — awaiting assembly”?) is ([yes])
   note right
-    Тело цикла — путь одного изделия.
-    Изделия основания проходят его
-    независимо друг от друга.
+    The loop body is the path of one product.
+    The products of a work order follow it
+    independently of each other.
   end note
-  :3.14 Собрать компьютер и зарегистрировать\nзавершение первичной сборки;
-  |Контролёр-тестировщик|
-  :3.15 Выполнить выходной тест,\nзарегистрировать попытку;
-  if (Результат попытки?) then ([не пройден])
-    :3.16 Диагностировать и устранить неисправность\n«вызов поведения» → DGM-04;
+  :3.14 Assemble the computer and register\nthe completion of primary assembly;
+  |Inspector-tester|
+  :3.15 Perform the final test,\nrecord the attempt;
+  if (Attempt result?) then ([failed])
+    :3.16 Diagnose and eliminate the fault\n“call behavior” → DGM-04;
     note right
-      DGM-04 завершается только положительной
-      повторной попыткой. Пока диагностика
-      приостановлена или изделие ждёт замены,
-      к 3.17 оно не переходит (FR-42, FR-43).
+      DGM-04 ends only with a positive
+      repeat attempt. While diagnosis is
+      suspended or the product awaits a replacement,
+      it does not move on to 3.17 (FR-42, FR-43).
     end note
-  else ([пройден])
+  else ([passed])
   endif
-  |ИУС СЦ|
+  |AW ICS|
   repeat
-    :3.17 Сгенерировать серийный номер;
-  repeat while (Номер уже существует?) is ([да]) not ([нет])
-  :3.18 Присвоить номер и проставить его\nв бланк заказа основания;
-  |Мастер цеха|
-  if (Отдел-получатель по основанию?) then ([отдел розничных продаж])
-    :3.19 Отпустить изделие менеджеру\nотдела розничных продаж;
-  else ([оптово-дилерский отдел])
-    :3.20 Отпустить изделие менеджеру\nоптово-дилерского отдела;
+    :3.17 Generate a serial number;
+  repeat while (Number already exists?) is ([yes]) not ([no])
+  :3.18 Assign the number and enter it\nin the order form of the work order;
+  |Workshop foreman|
+  if (Recipient department of the work order?) then ([retail sales department])
+    :3.19 Hand over the product to the manager\nof the retail sales department;
+  else ([wholesale and dealer department])
+    :3.20 Hand over the product to the manager\nof the wholesale and dealer department;
   endif
-  |ИУС СЦ|
-  :3.21 Статус «Отпущен — ожидает\nоформления гарантийного талона»;
-  |Мастер цеха|
+  |AW ICS|
+  :3.21 Status “Handed over — awaiting\nwarranty card”;
+  |Workshop foreman|
   repeat
-    :3.22 Оформить гарантийный талон;
-  backward :3.23 Дополнить обязательные данные;
-  repeat while (Обязательные данные неполны?) is ([да]) not ([нет])
-  |ИУС СЦ|
-  :3.24 Статус изделия «Завершён»;
-  |Сборщик|
-endwhile ([нет])
-|ИУС СЦ|
-while (Все N изделий основания в статусе «Завершён»?) is ([нет])
-  :3.26 Изделие основания\nполучило статус «Завершён»; <<acceptEvent>>
+    :3.22 Issue the warranty card;
+  backward :3.23 Add the mandatory data;
+  repeat while (Mandatory data incomplete?) is ([yes]) not ([no])
+  |AW ICS|
+  :3.24 Product status “Completed”;
+  |Assembler|
+endwhile ([no])
+|AW ICS|
+while (Are all N products of the work order in the status “Completed”?) is ([no])
+  :3.26 A product of the work order\nreceived the status “Completed”; <<acceptEvent>>
   note right
-    Основание остаётся открытым (не «Выполнено»).
-    Незавершённые изделия продолжают путь
-    с места остановки: возобновлённая диагностика
-    или полученная замена (DGM-04),
-    затем 3.17 … 3.24 (BR-25).
+    The work order stays open (not “Fulfilled”).
+    Unfinished products continue their path
+    from where they stopped: resumed diagnosis
+    or a received replacement (DGM-04),
+    then 3.17 … 3.24 (BR-25).
   end note
-endwhile ([да])
-:3.25 Основание «Выполнено»\n(проверено: все N изделий в статусе «Завершён»);
+endwhile ([yes])
+:3.25 Work order “Fulfilled”\n(verified: all N products in the status “Completed”);
 stop
 @enduml

@@ -1,7 +1,10 @@
 @startuml DGM-05
-' Метка «extend» дополнена пробелами U+2003 в конце строк: иначе текст условия касается пунктирной линии (проверка рендера агентом, TASK 04).
-' DGM-05 — UML Use Case, TO-BE. Источник истины: specs/001-stage-one/spec.md v0.3.0-draft (§9, §15).
-' ИИ-ассистент — внутренний компонент ИУС, а не актор (D-25). Рендер: diagrams/stage-01/render.sh (локально).
+' The extend label ends each line with U+2003 spaces; otherwise the condition text touches the dashed line
+' (as in the Russian original, TASK 04).
+' Typographic quotes inside "..." strings are written as &#8220; / &#8221; (PlantUML reads a raw curly quote as a string delimiter).
+' DGM-05 - UML Use Case, TO-BE. English translation of diagrams/stage-01/source/DGM-05-use-case-to-be.puml;
+' the Russian original is the source of truth (D-64). The AI assistant is an internal ICS component, not an actor (D-25).
+' Render: diagrams/stage-01/render.sh (locally).
 left to right direction
 skinparam shadowing false
 skinparam defaultFontName "Arial"
@@ -14,44 +17,44 @@ skinparam usecaseBackgroundColor #FFFFFF
 skinparam usecaseBorderColor #333333
 skinparam actorBorderColor #333333
 skinparam rectangleBorderColor #333333
-title DGM-05. Варианты использования ИУС «Сборочный цех»\nUML Use Case · TO-BE · версия 0.3 (2026-12-04) · источник: spec 0.3.0, §9, §15
+title DGM-05. Use cases of the “Assembly Workshop” ICS\nUML Use Case · TO-BE · version 0.3 (2026-12-04) · source: spec 0.3.0, §9, §15
 
-actor "Сборщик" as A1
-actor "Контролёр-\nтестировщик" as A2
-actor "Мастер цеха" as A3
-actor "Руководство цеха /\nкомпании" as A4
-actor "Администратор\nсистемы" as A5
+actor "Assembler" as A1
+actor "Inspector-\ntester" as A2
+actor "Workshop foreman" as A3
+actor "Workshop / company\nmanagement" as A4
+actor "System\nadministrator" as A5
 
-actor "Склад" as D1 <<подразделение>>
-actor "Отдел брака" as D2 <<подразделение>>
-actor "Отдел розничных\nпродаж" as D3 <<подразделение>>
-actor "Оптово-дилерский\nотдел" as D4 <<подразделение>>
-actor "Электронные\nтаблицы" as X1 <<внешний источник данных>>
+actor "Warehouse" as D1 <<department>>
+actor "Rejects\ndepartment" as D2 <<department>>
+actor "Retail sales\ndepartment" as D3 <<department>>
+actor "Wholesale and dealer\ndepartment" as D4 <<department>>
+actor "Spreadsheets" as X1 <<external data source>>
 
-rectangle "ИУС «Сборочный цех» (граница системы)" {
-  usecase "UC-01 Зарегистрировать основание\nна сборку (N компьютеров)" as UC01
-  usecase "UC-02 Сверить основание с накладной\nи фактическими комплектующими" as UC02
-  usecase "UC-03 Зарегистрировать\nвходной контроль экземпляра" as UC03
-  usecase "UC-04 Зарегистрировать\nпервичную сборку изделия" as UC04
-  usecase "UC-05 Зарегистрировать попытку\nвыходного теста" as UC05
-  usecase UC06 as "UC-06 Провести диагностику
-и зарегистрировать находку
+rectangle "&#8220;Assembly Workshop&#8221; ICS (system boundary)" {
+  usecase "UC-01 Register a work order\n(N computers)" as UC01
+  usecase "UC-02 Check the work order against the note\nand the actual components" as UC02
+  usecase "UC-03 Register the incoming\ninspection of an item" as UC03
+  usecase "UC-04 Register the primary\nassembly of a product" as UC04
+  usecase "UC-05 Register a final\ntest attempt" as UC05
+  usecase UC06 as "UC-06 Perform diagnosis
+and record a finding
 --
-точка расширения:
-выбор кандидатов для проверки"
-  usecase "UC-07 Получить рекомендацию\nИИ-ассистента" as UC07
-  usecase "UC-08 Устранить подтверждённую\nнеисправность (замена или\nустранение ошибки сборки)" as UC08
-  usecase "UC-09 Зарегистрировать передачу\nв отдел брака" as UC09
-  usecase "UC-10 Присвоить серийный номер\nи заполнить бланк заказа" as UC10
-  usecase "UC-11 Зарегистрировать отпуск\nизделия" as UC11
-  usecase "UC-12 Оформить гарантийный талон\nи закрыть изделие" as UC12
-  usecase "//UC-13 Сформировать//\n//аналитический отчёт//\n(абстрактный)" as UC13
-  usecase "UC-14 «Количество собранных\nкомпьютеров за период»" as UC14
-  usecase "UC-15 «Количество бракованных\nкомпьютеров за период\nв разрезе сборщиков»" as UC15
-  usecase "UC-16 «Список наиболее часто\nвыходящих из строя\nкомплектующих за период»" as UC16
-  usecase "UC-17 Импортировать данные\nэлектронных таблиц" as UC17
-  usecase "UC-18 Просмотреть историю\nизделия" as UC18
-  usecase "UC-19 Вести пользователей,\nроли и НСИ" as UC19
+extension point:
+choice of candidates to check"
+  usecase "UC-07 Get a recommendation\nof the AI assistant" as UC07
+  usecase "UC-08 Eliminate a confirmed\nfault (replacement or\ncorrection of an assembly error)" as UC08
+  usecase "UC-09 Register the transfer\nto the rejects department" as UC09
+  usecase "UC-10 Assign a serial number\nand fill in the order form" as UC10
+  usecase "UC-11 Register the handover\nof a product" as UC11
+  usecase "UC-12 Issue the warranty card\nand close the product" as UC12
+  usecase "//UC-13 Produce//\n//an analytical report//\n(abstract)" as UC13
+  usecase "UC-14 &#8220;Number of computers\nassembled per period&#8221;" as UC14
+  usecase "UC-15 &#8220;Number of defective\ncomputers per period,\nby assembler&#8221;" as UC15
+  usecase "UC-16 &#8220;List of the components\nthat fail most often,\nper period&#8221;" as UC16
+  usecase "UC-17 Import spreadsheet\ndata" as UC17
+  usecase "UC-18 View the history\nof a product" as UC18
+  usecase "UC-19 Maintain users,\nroles and master data" as UC19
 }
 
 A1 -- UC04
@@ -82,21 +85,21 @@ UC12 ---- D3
 UC12 ---- D4
 UC17 ---- X1
 
-UC07 .> UC06 : <<extend>>   \n[ИИ включён и   \nрекомендация   \nзапрошена]   
+UC07 .> UC06 : <<extend>>   \n[AI enabled and   \nrecommendation   \nrequested]   
 UC14 --|> UC13
 UC15 --|> UC13
 UC16 --|> UC13
 
 legend bottom right
-  Примечания
-  1. ИИ-ассистент — внутренний компонент ИУС (используется в UC-07),
-     а не актор (D-25). Он только формирует черновик рекомендации;
-     находку и дефект регистрирует человек (BR-17).
-  2. «подразделение» — внешнее подразделение компании: получатель
-     уведомлений и документов, не пользователь ИУС (D-25).
-  3. «внешний источник данных» — электронные таблицы, из которых
-     импортируются данные (C-14, FR-26); не пользователь ИУС.
-  4. UC-13 — абстрактный вариант использования (курсив);
-     UC-14 … UC-16 — его специализации (обобщение).
+  Notes
+  1. The AI assistant is an internal component of the ICS (used in UC-07),
+     not an actor (D-25). It only produces a draft recommendation;
+     a human records the finding and the defect (BR-17).
+  2. «department» — an external department of the company: a recipient
+     of notifications and documents, not a user of the ICS (D-25).
+  3. «external data source» — the spreadsheets from which data
+     are imported (C-14, FR-26); not a user of the ICS.
+  4. UC-13 is an abstract use case (italics);
+     UC-14 … UC-16 are its specialisations (generalisation).
 endlegend
 @enduml

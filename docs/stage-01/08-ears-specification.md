@@ -1,152 +1,153 @@
-# 08. EARS-спецификация ключевых требований
+# 08. EARS specification of the key requirements
 
-| Поле | Значение |
+> English translation of the Russian original, which is kept locally (D-76). The teacher's patterns are given in English; IDs and meaning are unchanged.
+
+| Field | Value |
 |---|---|
-| Версия | 0.2-draft (2026-12-05, TASK 05: §7 — составные отклики и роль доказательств, D-48). v0.1 — в коммите `a34c26d` |
-| Статус | **Черновик для HG-01b.** Направление TASK 04 принято студентом для дальнейшей работы (2026-12-05); исправленная редакция студентом не утверждена, преподавателем не рассматривалась |
-| Канонический источник | [`specs/001-stage-one/spec.md`](../../specs/001-stage-one/spec.md) §16.1. Таблица §3 — **копия**; при расхождении верна спецификация (копирование — `sync_requirements.py`, сверка — валидатор W1) |
-| Основание | TR-06 (SRC-01 стр. 1): EARS-формулировки ключевых требований; шаблоны — SRC-06 стр. 11, пример комбинированного шаблона — SRC-06 стр. 27; CP-03.R6 — EARS формулируются после проверки ФТ по моделям |
-| Критерии приёмки | [`09-acceptance-criteria.md`](09-acceptance-criteria.md) — AC-01 … AC-57 и AC-72 относятся к EARS-01 … EARS-15; роль каждого критерия (прямое / граничное или регрессионное / дополняющее) — столбец «Роль для EARS» |
+| Version | 0.2-draft (2026-12-05, TASK 05: §7 — compound responses and the role of evidence, D-48). v0.1 — in commit `a34c26d` |
+| Status | **Draft for HG-01b.** The direction of TASK 04 was accepted by the student for further work (2026-12-05); the corrected version was not approved by the student and not reviewed by the teacher |
+| Canonical source | [`specs/001-stage-one/spec.md`](../../specs/001-stage-one/spec.md) §16.1. The table in §3 is a **copy**; if they differ, the specification is right (copying — `sync_requirements.py`, comparison — validator W1) |
+| Basis | TR-06 (SRC-01 p. 1): EARS wording of the key requirements; patterns — SRC-06 p. 11, example of the complex pattern — SRC-06 p. 27; CP-03.R6 — EARS requirements are written after the FRs have been checked against the models |
+| Acceptance criteria | [`09-acceptance-criteria.md`](09-acceptance-criteria.md) — AC-01 … AC-57 and AC-72 belong to EARS-01 … EARS-15; the role of each criterion (direct / boundary or regression / complementary) is in the column "Role for EARS" |
 
-## 1. Соглашения преподавателя
+## 1. The teacher's conventions
 
-Шаблоны взяты из лекции SRC-06 (стр. 11) и сверены с текстовым слоем PDF:
+The patterns are taken from lecture SRC-06 (p. 11) and checked against the text layer of the PDF:
 
-| Шаблон | Ключевая конструкция (SRC-06 стр. 11) | Когда применять |
+| Pattern | Key construction (SRC-06 p. 11) | When to use |
 |---|---|---|
-| Повсеместный (Ubiquitous) | «Система должна <…>» | Свойство действует всегда, без условия |
-| Событийный (Event-driven) | «Когда <событие>, система должна…» | Отклик на однократное событие |
-| Нежелательное поведение (Unwanted behavior) | «Если <сбой>, то система должна…» | Реакция на ошибку, нарушение правила, недоступность |
-| Состояние (State-driven) | «Пока <состояние>, система должна…» | Поведение действует всё время, пока объект в состоянии |
-| Опциональный (Optional) | «Где <фича>, система должна…» | Поведение есть только при включённой возможности |
-| Комбинированный (Complex) | Сочетание условий, например «Пока поездка активна, когда пользователь отклоняет вариант, система должна…» (SRC-06 стр. 27) | Нужны одновременно состояние и событие |
+| Ubiquitous | "The system shall <…>" | The property always applies, without a condition |
+| Event-driven | "When <event>, the system shall …" | Response to a one-off event |
+| Unwanted behavior | "If <failure>, then the system shall …" | Reaction to an error, a rule violation, unavailability |
+| State-driven | "While <state>, the system shall …" | The behaviour applies all the time the object is in the state |
+| Optional | "Where <feature>, the system shall …" | The behaviour exists only when the feature is enabled |
+| Complex | A combination of conditions, for example "While a trip is active, when the user rejects an option, the system shall …" (SRC-06 p. 27) | A state and an event are needed at the same time |
 
-**Принятые правила записи** (DESIGN_DECISION, D-38):
-- Действующее лицо требования — «система»; модальный глагол — «должна» (как в шаблонах).
-- Одно требование — одно условие и один отклик. Несколько действий отклика допускаются, только если они неразделимы (например, «отклонить и записать отказ» — один отклик на одно нарушение).
-- Для нежелательного поведения используется полная форма «Если …, то система должна…» (стр. 11). На стр. 27 у преподавателя встречается вариант без «то»; в проекте выбран один вариант ради единообразия.
-- Для опционального шаблона используется «Где», как у преподавателя.
-- Названия статусов и отчётов — дословно из spec (§12.3, §14).
+**Writing rules adopted** (DESIGN_DECISION, D-38):
+- The actor of a requirement is "the system"; the modal verb is "shall" (as in the patterns).
+- One requirement — one condition and one response. Several actions in the response are allowed only if they are inseparable (for example, "reject and record the refusal" is one response to one violation).
+- For unwanted behaviour the full form "If …, then the system shall …" (p. 11) is used. On p. 27 the teacher also uses a variant without "then"; the project chose one variant for consistency.
+- For the optional pattern "Where" is used, as in the teacher's material.
+- The names of statuses and reports are taken verbatim from the spec (§12.3, §14).
 
-## 2. Как выбраны 15 требований
+## 2. How the 15 requirements were selected
 
-EARS-форма нужна там, где важна **точная реакция системы на событие, состояние или сбой** и где ошибка искажает учёт. Поэтому из 45 ФТ версии TASK 04 выбраны 15 (FR-46, добавленное в TASK 05, в EARS не выбрано: это ветвь BR-21, её проверяют AC-73 и AC-74) по критериям:
-1. ФТ проверено по моделям (doc 05 §3) и имеет приоритет Must или существенно для ИИ-контура;
-2. ФТ задаёт ключевой шаг кейса (C-02 … C-17) или ключевое правило (BR);
-3. у ФТ есть однозначный триггер или условие, из которых получается проверяемый критерий;
-4. вместе требования покрывают оба типа производства, все шаги потока изделия, отчётность и все три стороны ИИ-контура (валидация, деградация, контроль человека).
+The EARS form is needed where **the exact reaction of the system to an event, a state or a failure** matters and where an error distorts the records. Therefore 15 of the 45 FRs of the TASK 04 version were selected (FR-46, added in TASK 05, was not selected for EARS: it is a branch of BR-21 and is checked by AC-73 and AC-74) by these criteria:
+1. the FR was checked against the models (doc 05 §3) and has priority Must or is essential for the AI loop;
+2. the FR sets a key step of the case (C-02 … C-17) or a key rule (BR);
+3. the FR has an unambiguous trigger or condition from which a verifiable criterion follows;
+4. together the requirements cover both production types, all steps of the product flow, reporting and all three sides of the AI loop (validation, degradation, human control).
 
-| Тема TASK 04 §5 | EARS | ФТ |
+| Topic of TASK 04 §5 | EARS | FR |
 |---|---|---|
-| Оба типа производства, создание отдельных изделий | EARS-01 | FR-31 |
-| Сверка | EARS-02 | FR-04 |
-| Входной контроль | EARS-03 | FR-06 |
-| Регистрация сборки | EARS-04 | FR-07 |
-| Выходное тестирование | EARS-05 | FR-09 |
-| Обработка отрицательного теста | EARS-06 | FR-10 |
-| Подтверждённый дефект | EARS-07 | FR-11 |
-| Проверка замены | EARS-08 | FR-33 |
-| Уникальность серийного номера | EARS-09 | FR-14 |
-| Отпуск | EARS-10 | FR-16 |
-| Завершение гарантии | EARS-11 | FR-17 |
-| Обязательная отчётность | EARS-12 | FR-23 |
-| Валидация ИИ | EARS-13 | FR-20 |
-| Деградация ИИ | EARS-14 | FR-22 |
-| Контроль человека над ИИ | EARS-15 | FR-19 |
+| Both production types, creation of separate products | EARS-01 | FR-31 |
+| Reconciliation | EARS-02 | FR-04 |
+| Incoming inspection | EARS-03 | FR-06 |
+| Registration of the assembly | EARS-04 | FR-07 |
+| Final testing | EARS-05 | FR-09 |
+| Handling a negative test | EARS-06 | FR-10 |
+| Confirmed defect | EARS-07 | FR-11 |
+| Replacement check | EARS-08 | FR-33 |
+| Uniqueness of the serial number | EARS-09 | FR-14 |
+| Handover | EARS-10 | FR-16 |
+| Completion of the warranty | EARS-11 | FR-17 |
+| Mandatory reporting | EARS-12 | FR-23 |
+| AI validation | EARS-13 | FR-20 |
+| AI degradation | EARS-14 | FR-22 |
+| Human control over the AI | EARS-15 | FR-19 |
 
-**Не выбраны** (D-38). RPT-02 — определение «бракованного компьютера» ждёт ответа на OQ-01 (A-11); формулировать EARS по неподтверждённому правилу преждевременно. RPT-03 (FR-25), приостановка диагностики и перечень незавершённых изделий (FR-42, FR-43), идентификатор экземпляра (FR-44), сверка импорта (FR-45), закрытие изделия (FR-36) и остальные ФТ остаются в форме ФТ spec §16 со сценариями ACS и критериями AC-58 … AC-71. Это не снижает их обязательность: EARS — способ записи, а не уровень важности.
+**Not selected** (D-38). RPT-02 — the definition of a "defective computer" awaits the answer to OQ-01 (A-11); writing an EARS requirement on an unconfirmed rule would be premature. RPT-03 (FR-25), suspension of diagnosis and the list of unfinished products (FR-42, FR-43), the item identifier (FR-44), import reconciliation (FR-45), closing of a product (FR-36) and the other FRs stay in the FR form of spec §16 with ACS scenarios and criteria AC-58 … AC-71. This does not make them less mandatory: EARS is a way of writing, not a level of importance.
 
-## 3. EARS-требования (копия spec §16.1)
+## 3. EARS requirements (copy of spec §16.1)
 
 <!-- SYNC:EARS:BEGIN -->
-| EARS | ФТ | Шаблон | Триггер / условие | Нормативный текст | BR | BP | Элемент модели | Приоритет | AC | ARCH |
+| EARS | FR | Pattern | Trigger / condition | Normative text | BR | BP | Model element | Priority | AC | ARCH |
 |---|---|---|---|---|---|---|---|---|---|---|
-| EARS-01 | FR-31 | Событийный (Event-driven) | Регистрация основания PT-01 или PT-02 на N ≥ 1 компьютеров | Когда мастер цеха регистрирует основание на сборку — заказ (PT-01) или производственное задание (PT-02) — на N ≥ 1 компьютеров, система должна создать N записей изделий с уникальными внутренними идентификаторами, ссылкой на основание и статусом «Создано — ожидает сборки». | BR-05 | BP-01 | DGM-03: 3.2, 3.3 → 3.4; DGM-06: P1, F07 | Must | AC-01 … AC-04 | ARCH-01 |
-| EARS-02 | FR-04 | Нежелательное поведение (Unwanted behavior) | Расхождение при сверке | Если при сверке основания, накладной о переносе и фактически принятых комплектующих обнаружено расхождение по номенклатуре или количеству, то система должна заблокировать основание для сборки и зарегистрировать запись о расхождении. | BR-01, BR-02 | BP-01 | DGM-03: 3.6 → 3.7; DGM-06: P1, F05 | Must | AC-05 … AC-08 | ARCH-02 |
-| EARS-03 | FR-06 | Событийный (Event-driven) | Отрицательный результат входного контроля | Когда контролёр-тестировщик регистрирует отрицательный результат входного контроля экземпляра комплектующего, система должна зарегистрировать подтверждённый дефект стадии «входной контроль» со ссылками на экземпляр, накладную о переносе и основание, без ссылки на изделие. | BR-04, BR-20 | BP-02 | DGM-03: 3.9 → 3.10; DGM-06: P2, F10, F12 | Must | AC-09 … AC-11 | ARCH-04 |
-| EARS-04 | FR-07 | Событийный (Event-driven) | Завершение первичной сборки | Когда сборщик регистрирует завершение первичной сборки изделия, система должна создать для изделия ровно одну запись о первичной сборке со сборщиком, датой завершения и использованными экземплярами. | BR-05, BR-19 | BP-03 | DGM-03: 3.14; DGM-06: P3, F17, F19 | Must | AC-12 … AC-14 | ARCH-03 |
-| EARS-05 | FR-09 | Повсеместный (Ubiquitous) | — (действует всегда) | Система должна регистрировать каждую попытку выходного тестирования изделия отдельной записью с порядковым номером попытки, результатом, шагом теста, кодом результата, контролёром, временем выполнения и временем регистрации. | BR-16 | BP-04 | DGM-03: 3.15; DGM-04: 4.20; DGM-06: P4, F20, F27 | Must | AC-15 … AC-17 | ARCH-04 |
-| EARS-06 | FR-10 | Событийный (Event-driven) | Отрицательная попытка выходного теста | Когда контролёр-тестировщик регистрирует отрицательную попытку выходного теста, система должна перевести изделие в статус «На диагностике» и заблокировать присвоение ему серийного номера, не создавая подтверждённого дефекта комплектующего. | BR-06, BR-16 | BP-04 | DGM-03: 3.15 → 3.16; DGM-04: начальный узел; DGM-06: P4, F23 | Must | AC-18 … AC-20 | ARCH-04 |
-| EARS-07 | FR-11 | Нежелательное поведение (Unwanted behavior) | Регистрация дефекта без находки с доказательством | Если пользователь регистрирует подтверждённый дефект комплектующего стадии «выходной контроль» без диагностической находки с исходом «дефект комплектующего подтверждён» и доказательством, то система должна отклонить операцию. | BR-17 | BP-05 | DGM-04: 4.7 → 4.8 | Must | AC-21 … AC-24 | ARCH-05 |
-| EARS-08 | FR-33 | Нежелательное поведение (Unwanted behavior) | Заменяющий экземпляр не выполняет BR-08 | Если заменяющий экземпляр не выполняет хотя бы одно из условий BR-08 (поступил по накладной о переносе; та же номенклатурная позиция или явно разрешённый спецификацией аналог; положительный входной контроль; не закреплён за другим изделием), то система должна отклонить его получение по запросу на замену с указанием невыполненного условия. | BR-08 | BP-05 | DGM-04: 4.13 → 4.14; DGM-06: P4, F24, F29 | Must | AC-25 … AC-30 | ARCH-05 |
-| EARS-09 | FR-14 | Нежелательное поведение (Unwanted behavior) | Номер уже присвоен | Если серийный номер, присваиваемый изделию, уже присвоен этому или другому изделию, то система должна отклонить присвоение и записать отказ в журнал аудита. | BR-07 | BP-06 | DGM-03: 3.17 (цикл «Номер уже существует?»); DGM-06: P5, F33 | Must | AC-31 … AC-33 | ARCH-06 |
-| EARS-10 | FR-16 | Событийный (Event-driven) | Регистрация отпуска | Когда мастер цеха регистрирует отпуск изделия с присвоенным серийным номером менеджеру отдела, указанного в основании, система должна перевести изделие в статус «Отпущен — ожидает оформления гарантийного талона». | BR-10, BR-18 | BP-07 | DGM-03: 3.19, 3.20 → 3.21; DGM-06: P5, F31, F34 | Must | AC-34 … AC-37 | ARCH-06 |
-| EARS-11 | FR-17 | Состояние (State-driven) | Изделие не в статусе «Отпущен — ожидает оформления гарантийного талона» | Пока изделие не находится в статусе «Отпущен — ожидает оформления гарантийного талона», система должна отклонять оформление гарантийного талона на это изделие. | BR-11, BR-18 | BP-08 | DGM-03: 3.21 → 3.22 | Must | AC-38 … AC-40 | ARCH-06 |
-| EARS-12 | FR-23 | Повсеместный (Ubiquitous) | — (действует всегда) | Система должна учитывать в отчёте «Количество собранных компьютеров за период» каждое изделие, первичная сборка которого завершена в выбранном периоде по времени события, ровно один раз. | BR-14, BR-19, BR-22 | BP-09 | DGM-05: UC-14; DGM-06: P6, F41, F44 | Must | AC-41 … AC-45 | ARCH-07 |
-| EARS-13 | FR-20 | Нежелательное поведение (Unwanted behavior) | Невалидный ответ ИИ | Если ответ ИИ-компонента не соответствует схеме ответа, содержит кандидата не из состава изделия или ссылку на несуществующие данные, то система должна отклонить рекомендацию, не показывать её контролёру и записать отказ в журнал. | BR-13 | BP-05 | DGM-04: 4.1 → решение «Ответ получен вовремя и прошёл валидацию?» → 4.3 | Should | AC-46 … AC-50 | ARCH-10 |
-| EARS-14 | FR-22 | Нежелательное поведение (Unwanted behavior) | ИИ недоступен, тайм-аут или ответ отклонён | Если ИИ-компонент недоступен, не ответил за установленное время (NFR-11) или его ответ отклонён валидацией, то система должна показать контролёру детерминированное резервное ранжирование кандидатов. | BR-13 | BP-05 | DGM-04: 4.3, 4.4 | Must | AC-51 … AC-53, AC-72 | ARCH-10, ARCH-04 |
-| EARS-15 | FR-19 | Опциональный (Optional) | ИИ-компонент включён | При включённом ИИ-компоненте система должна по запросу контролёра формировать для изделия в статусе «На диагностике» черновик рекомендации, не изменяющий учётных данных. | BR-13, BR-17 | BP-05 | DGM-04: 4.1, 4.2; DGM-05: UC-07 «extend» UC-06 | Should | AC-54 … AC-57 | ARCH-10 |
+| EARS-01 | FR-31 | Event-driven | Registration of a PT-01 or PT-02 work order for N ≥ 1 computers | When the workshop foreman registers a work order (a sales order, PT-01, or a production job, PT-02) for N ≥ 1 computers, the system shall create N product records with unique internal identifiers, a reference to the work order and the status “Created — awaiting assembly”. | BR-05 | BP-01 | DGM-03: 3.2, 3.3 → 3.4; DGM-06: P1, F07 | Must | AC-01 … AC-04 | ARCH-01 |
+| EARS-02 | FR-04 | Unwanted behaviour | Discrepancy found by the check | If the check of the work order, the transfer note and the components actually received finds a discrepancy in item type or quantity, then the system shall block the work order and record a discrepancy record. | BR-01, BR-02 | BP-01 | DGM-03: 3.6 → 3.7; DGM-06: P1, F05 | Must | AC-05 … AC-08 | ARCH-02 |
+| EARS-03 | FR-06 | Event-driven | Negative incoming inspection result | When the inspector-tester records a negative incoming inspection result for a component item, the system shall record a confirmed defect of the “incoming inspection” stage with references to the item, the transfer note and the work order, without a reference to a product. | BR-04, BR-20 | BP-02 | DGM-03: 3.9 → 3.10; DGM-06: P2, F10, F12 | Must | AC-09 … AC-11 | ARCH-04 |
+| EARS-04 | FR-07 | Event-driven | Completion of the primary assembly | When the assembler records the completion of the primary assembly of a product, the system shall create exactly one primary assembly record for the product with the assembler, the completion date and the items used. | BR-05, BR-19 | BP-03 | DGM-03: 3.14; DGM-06: P3, F17, F19 | Must | AC-12 … AC-14 | ARCH-03 |
+| EARS-05 | FR-09 | Ubiquitous | — (always applies) | The system shall record each final test attempt of a product as a separate record with the sequence number of the attempt, the result, the test step, the result code, the inspector, the time of execution and the time of recording. | BR-16 | BP-04 | DGM-03: 3.15; DGM-04: 4.20; DGM-06: P4, F20, F27 | Must | AC-15 … AC-17 | ARCH-04 |
+| EARS-06 | FR-10 | Event-driven | Negative final test attempt | When the inspector-tester records a negative final test attempt, the system shall put the product into the status “Under diagnosis” and block the assignment of a serial number to it, without creating a confirmed component defect. | BR-06, BR-16 | BP-04 | DGM-03: 3.15 → 3.16; DGM-04: initial node; DGM-06: P4, F23 | Must | AC-18 … AC-20 | ARCH-04 |
+| EARS-07 | FR-11 | Unwanted behaviour | Registering a defect without a finding with evidence | If a user records a confirmed component defect of the “final inspection” stage without a diagnostic finding with the outcome “component defect confirmed” and evidence, then the system shall reject the operation. | BR-17 | BP-05 | DGM-04: 4.7 → 4.8 | Must | AC-21 … AC-24 | ARCH-05 |
+| EARS-08 | FR-33 | Unwanted behaviour | The replacement item does not meet BR-08 | If a replacement item fails at least one of the conditions of BR-08 (received under a transfer note; the same item type or an analogue explicitly allowed by the specification; a positive incoming inspection; not assigned to another product), then the system shall reject its receipt under the replacement request and state the unmet condition. | BR-08 | BP-05 | DGM-04: 4.13 → 4.14; DGM-06: P4, F24, F29 | Must | AC-25 … AC-30 | ARCH-05 |
+| EARS-09 | FR-14 | Unwanted behaviour | The number is already assigned | If the serial number being assigned to a product is already assigned to this or another product, then the system shall reject the assignment and record the refusal in the audit log. | BR-07 | BP-06 | DGM-03: 3.17 (loop “Number already exists?”); DGM-06: P5, F33 | Must | AC-31 … AC-33 | ARCH-06 |
+| EARS-10 | FR-16 | Event-driven | Registration of a handover | When the workshop foreman records the handover of a product with an assigned serial number to a manager of the department named in the work order, the system shall put the product into the status “Handed over — awaiting warranty card”. | BR-10, BR-18 | BP-07 | DGM-03: 3.19, 3.20 → 3.21; DGM-06: P5, F31, F34 | Must | AC-34 … AC-37 | ARCH-06 |
+| EARS-11 | FR-17 | State-driven | The product is not in the status “Handed over — awaiting warranty card” | While a product is not in the status “Handed over — awaiting warranty card”, the system shall reject issuing a warranty card for this product. | BR-11, BR-18 | BP-08 | DGM-03: 3.21 → 3.22 | Must | AC-38 … AC-40 | ARCH-06 |
+| EARS-12 | FR-23 | Ubiquitous | — (always applies) | The system shall count in the report “Number of computers assembled per period” each product whose primary assembly was completed in the selected period by event time exactly once. | BR-14, BR-19, BR-22 | BP-09 | DGM-05: UC-14; DGM-06: P6, F41, F44 | Must | AC-41 … AC-45 | ARCH-07 |
+| EARS-13 | FR-20 | Unwanted behaviour | Invalid AI response | If the response of the AI component does not conform to the response schema, contains a candidate that is not part of the product's composition or a reference to non-existent data, then the system shall reject the recommendation, not show it to the inspector and record the refusal in the log. | BR-13 | BP-05 | DGM-04: 4.1 → decision “Response received in time and passed validation?” → 4.3 | Should | AC-46 … AC-50 | ARCH-10 |
+| EARS-14 | FR-22 | Unwanted behaviour | AI unavailable, timeout or response rejected | If the AI component is unavailable, has not responded within the set time (NFR-11) or its response was rejected by validation, then the system shall show the inspector a deterministic fallback ranking of candidates. | BR-13 | BP-05 | DGM-04: 4.3, 4.4 | Must | AC-51 … AC-53, AC-72 | ARCH-10, ARCH-04 |
+| EARS-15 | FR-19 | Optional | The AI component is enabled | Where the AI component is enabled, the system shall, at the inspector's request, produce for a product in the status “Under diagnosis” a draft recommendation that does not change the recorded data. | BR-13, BR-17 | BP-05 | DGM-04: 4.1, 4.2; DGM-05: UC-07 «extend» UC-06 | Should | AC-54 … AC-57 | ARCH-10 |
 <!-- SYNC:EARS:END -->
 
-## 4. Почему выбран именно этот шаблон
+## 4. Why this pattern was chosen
 
-| EARS | Шаблон | Обоснование |
+| EARS | Pattern | Justification |
 |---|---|---|
-| EARS-01 | Событийный | Изделия создаются один раз в момент регистрации основания — это событие |
-| EARS-02 | Нежелательное поведение | Расхождение — нарушение ожидаемого хода; отклик — защитная блокировка |
-| EARS-03 | Событийный | Отрицательный результат входного контроля — штатное событие процесса (C-05), а не сбой системы |
-| EARS-04 | Событийный | Завершение сборки — однократное событие; «ровно одна запись» задаёт отклик |
-| EARS-05 | Повсеместный | Каждая попытка регистрируется всегда, без условий; это свойство журнала испытаний |
-| EARS-06 | Событийный | Отрицательная попытка — событие; отклик — смена статуса без создания дефекта (BR-16) |
-| EARS-07 | Нежелательное поведение | Попытка зарегистрировать дефект без доказательства — нарушение правила BR-17 |
-| EARS-08 | Нежелательное поведение | Недопустимый заменяющий экземпляр — нарушение BR-08; отклик называет невыполненное условие |
-| EARS-09 | Нежелательное поведение | Совпадение номера — нарушение уникальности; штатное присвоение описано ФТ FR-14 |
-| EARS-10 | Событийный | Отпуск — событие; отклик — статус «Отпущен — ожидает оформления гарантийного талона», а не «Завершён» |
-| EARS-11 | Состояние | Запрет действует всё время, пока изделие не отпущено: это свойство состояния, а не одного события |
-| EARS-12 | Повсеместный | Правило подсчёта действует при каждом формировании отчёта; период задаётся пользователем, но правило от него не зависит |
-| EARS-13 | Нежелательное поведение | Невалидный ответ ИИ — сбой внешнего для ядра компонента |
-| EARS-14 | Нежелательное поведение | Недоступность и тайм-аут ИИ — сбой; отклик — детерминированный резерв |
-| EARS-15 | Опциональный | Рекомендация существует только при включённом ИИ-компоненте (AI-01); без него процесс полный |
+| EARS-01 | Event-driven | Products are created once, at the moment the work order is registered — this is an event |
+| EARS-02 | Unwanted behaviour | A discrepancy is a violation of the expected course; the response is a protective blocking |
+| EARS-03 | Event-driven | A negative result of incoming inspection is a normal event of the process (C-05), not a system failure |
+| EARS-04 | Event-driven | Completion of the assembly is a one-off event; "exactly one record" defines the response |
+| EARS-05 | Ubiquitous | Every attempt is always registered, without conditions; this is a property of the test log |
+| EARS-06 | Event-driven | A negative attempt is an event; the response is a status change without creating a defect (BR-16) |
+| EARS-07 | Unwanted behaviour | An attempt to register a defect without evidence violates rule BR-17 |
+| EARS-08 | Unwanted behaviour | An inadmissible replacement item violates BR-08; the response names the unmet condition |
+| EARS-09 | Unwanted behaviour | A number collision violates uniqueness; the normal assignment is described by FR-14 |
+| EARS-10 | Event-driven | The handover is an event; the response is the status "Handed over — awaiting warranty card", not "Completed" |
+| EARS-11 | State-driven | The prohibition applies all the time the product has not been handed over: it is a property of a state, not of one event |
+| EARS-12 | Ubiquitous | The counting rule applies every time a report is produced; the period is set by the user, but the rule does not depend on it |
+| EARS-13 | Unwanted behaviour | An invalid AI response is a failure of a component external to the core |
+| EARS-14 | Unwanted behaviour | Unavailability and time-out of the AI are failures; the response is a deterministic fallback |
+| EARS-15 | Optional | A recommendation exists only when the AI component is enabled (AI-01); without it the process is complete |
 
-**Комбинированный шаблон не использован.** Ни одно из выбранных требований не требует сочетания состояния и события. Кандидат — «пока диагностика приостановлена, когда контролёр регистрирует находку, система должна отклонить операцию» (BR-23) — правило FR-42, которое не выбрано в EARS (§2); придумывать требование ради шаблона нельзя (CP-01).
+**The complex pattern was not used.** None of the selected requirements needs a combination of a state and an event. A candidate — "while diagnosis is suspended, when the inspector registers a finding, the system shall reject the operation" (BR-23) — is a rule of FR-42, which was not selected for EARS (§2); inventing a requirement for the sake of a pattern is not allowed (CP-01).
 
-**Распределение.** Повсеместный — 2; событийный — 5; нежелательное поведение — 6; состояние — 1; опциональный — 1; комбинированный — 0. Количество по шаблонам считает валидатор (E3) по ключевому слову начала текста.
+**Distribution.** Ubiquitous — 2; event-driven — 5; unwanted behaviour — 6; state-driven — 1; optional — 1; complex — 0. The validator (E3) counts the patterns by the keyword at the start of the text.
 
-## 5. ФТ и EARS-требование — в чём разница
+## 5. FR and EARS requirement — what is the difference
 
-| | ФТ (spec §16) | EARS-требование (spec §16.1) |
+| | FR (spec §16) | EARS requirement (spec §16.1) |
 |---|---|---|
-| Вопрос | Что система должна делать (функция, операция над объектом учёта) | При каком событии, состоянии или сбое и как именно система должна реагировать |
-| Модель | CR / OR: тип операции, объект e, исполнитель u, BP (SRC-04 стр. 27–29) | Шаблон: условие → «система должна» → один отклик (SRC-06 стр. 11) |
-| Пример | FR-14 «Система должна присваивать изделию уникальный серийный номер только при положительной последней попытке выходного теста» | EARS-09 «Если серийный номер … уже присвоен…, то система должна отклонить присвоение…» |
-| Проверка | Сценарии ACS (Дано / Когда / Тогда) | Критерии AC с точными данными (doc 09) |
+| Question | What the system must do (a function, an operation on an object of record) | On which event, state or failure, and how exactly, the system must react |
+| Model | CR / OR: operation type, object e, performer u, BP (SRC-04 pp. 27–29) | Pattern: condition → "the system shall" → one response (SRC-06 p. 11) |
+| Example | FR-14 "The system shall assign a unique serial number to a product only when the last final test attempt is positive" | EARS-09 "If the serial number being assigned … is already assigned …, then the system shall reject the assignment …" |
+| Verification | ACS scenarios (Given / When / Then) | AC criteria with exact data (doc 09) |
 
-EARS-требование не заменяет ФТ: оно уточняет **одну** сторону ФТ — ту, где важна реакция. Поэтому у каждого EARS ровно одно исходное ФТ, а у одного ФТ может быть несколько EARS (в этой версии — не больше одного).
+An EARS requirement does not replace an FR: it refines **one** side of the FR — the one where the reaction matters. Therefore every EARS requirement has exactly one source FR, and one FR may have several EARS requirements (in this version — at most one).
 
-## 6. Проверка атомарности и полноты
+## 6. Check of atomicity and completeness
 
-| Проверка | Как выполнена | Результат |
+| Check | How it was done | Result |
 |---|---|---|
-| Ровно 15 EARS, номера без пропусков | Валидатор E1 | см. `validation/TASK-04-review-package.md` §7 |
-| Текст начинается ключевым словом своего шаблона | Валидатор E3 | там же |
-| Одно «система должна» в тексте | Валидатор E3 | там же |
-| Исходное ФТ существует, ровно одно | Валидатор E2 | там же |
-| Указаны BR, BP, элемент модели, приоритет, AC, ARCH | Валидатор E4 | там же |
-| Каждое EARS имеет ≥ 1 прямой AC; Must — ещё ≥ 1 граничный или регрессионный (правило TASK 05, D-48; до TASK 05 — «позитивный и негативный или граничный») | Валидатор E5 | `validation/TASK-05-review-package.md` §10 |
-| Смысл: отклик не противоречит модели DGM-03 / DGM-04 и правилам BR | Ручная сверка агентом с моделями; исполняемая модель правил (Q1 … Q14) воспроизводит AC | Ручная часть — **не проверена студентом** |
+| Exactly 15 EARS requirements, numbers without gaps | Validator E1 | see `validation/TASK-04-review-package.md` §7 |
+| The text starts with the keyword of its pattern | Validator E3 | same place |
+| One "the system shall" in the text | Validator E3 | same place |
+| The source FR exists, exactly one | Validator E2 | same place |
+| BR, BP, model element, priority, AC, ARCH are given | Validator E4 | same place |
+| Every EARS requirement has ≥ 1 direct AC; a Must requirement also has ≥ 1 boundary or regression AC (rule of TASK 05, D-48; before TASK 05 — "positive and negative or boundary") | Validator E5 | `validation/TASK-05-review-package.md` §10 |
+| Meaning: the response does not contradict model DGM-03 / DGM-04 and the BR rules | Manual comparison by the agent with the models; the executable model of the rules (Q1 … Q14) reproduces the AC | The manual part is **not checked by the student** |
 
-## 7. Составные отклики и роль доказательств (TASK 05, REV-03)
+## 7. Compound responses and the role of evidence (TASK 05, REV-03)
 
-**Что исправлено.** В TASK 04 правило покрытия требовало у каждого Must-требования «позитивный» критерий. Для шаблона «Нежелательное поведение» это неверно: требование описывает реакцию на недопустимый вход, и **правильное отклонение недопустимого входа — и есть прямое доказательство** того, что требование выполняется. Критерий нормального пути (вход допустим, триггер не наступает) проверяет родительское ФТ, но не EARS-требование. Поэтому тип критерия (позитивный / негативный / граничный) и его роль для EARS — разные поля (D-48).
+**What was corrected.** In TASK 04 the coverage rule required a "positive" criterion for every Must requirement. For the "Unwanted behaviour" pattern this is wrong: the requirement describes the reaction to an inadmissible input, and **the correct rejection of an inadmissible input is itself direct evidence** that the requirement is met. A normal-path criterion (the input is admissible, the trigger does not occur) checks the parent FR, not the EARS requirement. Therefore the type of a criterion (positive / negative / boundary) and its role for EARS are different fields (D-48).
 
-| Роль для EARS | Что проверяет | Пример |
+| Role for EARS | What it checks | Example |
 |---|---|---|
-| Прямое | Триггер или условие EARS и **все** постусловия отклика | AC-31: номер N1 уже у P1, попытка присвоить N1 изделию P2 → отказ со ссылкой на BR-07, у P2 номера нет, отказ в журнале аудита |
-| Граничное / регрессионное | Тот же триггер на крайнем значении или при повторе; инвариант не нарушен | AC-33: повторное присвоение N1 тому же P1 → отказ, у P1 один номер, отказ в журнале |
-| Дополняющее | Другая ветвь родительского ФТ, где триггер EARS не наступает | AC-32: номер свободен, последняя попытка положительна → номер присвоен (ветвь FR-14, а не EARS-09) |
+| Direct | The trigger or condition of the EARS requirement and **all** postconditions of the response | AC-31: number N1 already belongs to P1, an attempt to assign N1 to product P2 → refusal with a reference to BR-07, P2 has no number, the refusal is in the audit log |
+| Boundary / regression | The same trigger at an extreme value or on repetition; the invariant is not broken | AC-33: repeated assignment of N1 to the same P1 → refusal, P1 has one number, the refusal is in the log |
+| Complementary | Another branch of the parent FR where the EARS trigger does not occur | AC-32: the number is free, the last attempt is positive → the number is assigned (a branch of FR-14, not EARS-09) |
 
-**Правило покрытия (проверка E5).** У каждого EARS-требования ≥ 1 прямой критерий; у каждого Must — ещё ≥ 1 граничный или регрессионный. Таблица покрытия — [`09`](09-acceptance-criteria.md) §4 (генерируется).
+**Coverage rule (check E5).** Every EARS requirement has ≥ 1 direct criterion; every Must requirement also has ≥ 1 boundary or regression criterion. The coverage table is in [`09`](09-acceptance-criteria.md) §4 (generated).
 
-**Составные отклики.** Атомарность (одно «система должна») не запрещает отклик из нескольких действий, если они — части **одного** результата и по отдельности теряют смысл. Тогда прямой критерий проверяет все постусловия сразу:
+**Compound responses.** Atomicity (one "the system shall") does not forbid a response of several actions if they are parts of **one** result and lose their meaning separately. Then the direct criterion checks all the postconditions at once:
 
-| EARS | Действия отклика | Почему неразделимы | Прямой AC, проверяющий все постусловия |
+| EARS | Actions of the response | Why they are inseparable | Direct AC that checks all postconditions |
 |---|---|---|---|
-| EARS-02 | Заблокировать основание и зарегистрировать запись о расхождении | Блокировка без записи не объясняет мастеру причину; запись без блокировки не останавливает сборку по неполному комплекту | AC-05, AC-06 |
-| EARS-06 | Перевести изделие в «На диагностике», заблокировать присвоение номера, не создавать дефект комплектующего | Это одно состояние «не прошло тест, причина не установлена» (BR-06, BR-16); без любого из трёх постусловий изделие либо получает номер, либо получает ложный дефект | AC-18 |
-| EARS-09 | Отклонить присвоение и записать отказ в журнал аудита | Отказ без записи не позволяет расследовать попытку дублирования номера (NFR-05) | AC-31, AC-33 |
-| EARS-13 | Отклонить рекомендацию, не показывать её контролёру, записать отказ | Отклонённый, но показанный ответ вводит контролёра в заблуждение; без записи нельзя посчитать AIM-03 | AC-47, AC-48 |
+| EARS-02 | Block the work order and register a discrepancy record | Blocking without a record does not explain the reason to the foreman; a record without blocking does not stop assembly from an incomplete set | AC-05, AC-06 |
+| EARS-06 | Move the product to "Under diagnosis", block the number assignment, do not create a component defect | This is one state "failed the test, cause not established" (BR-06, BR-16); without any of the three postconditions the product either gets a number or gets a false defect | AC-18 |
+| EARS-09 | Reject the assignment and record the refusal in the audit log | A refusal without a record does not allow an attempt to duplicate a number to be investigated (NFR-05) | AC-31, AC-33 |
+| EARS-13 | Reject the recommendation, do not show it to the inspector, record the refusal | A rejected but shown response misleads the inspector; without a record AIM-03 cannot be calculated | AC-47, AC-48 |
 
-**EARS-14 и AC-72.** EARS-14 описывает переход на детерминированное резервное ранжирование при недоступности, тайм-ауте или отклонении ответа ИИ. Прямые критерии — AC-51 (ИИ недоступен) и AC-53 (ответ отклонён валидацией), граничный — AC-52 (ответ через 15,5 с при пределе 15 с — тайм-аут на границе NFR-11). AC-72 (ИИ доступен и ответил валидно — резерв не подменяет ответ ИИ) проверяет ветвь FR-22 / FR-20, где триггер EARS-14 не наступает, поэтому он **дополняющий**. Его сохраняют: он показывает, что резервный путь не срабатывает ложно.
+**EARS-14 and AC-72.** EARS-14 describes the switch to the deterministic fallback ranking when the AI is unavailable, times out or its response is rejected. The direct criteria are AC-51 (the AI is unavailable) and AC-53 (the response is rejected by validation), the boundary one is AC-52 (a response after 15.5 s with a limit of 15 s — a time-out at the boundary of NFR-11). AC-72 (the AI is available and answered validly — the fallback does not replace the AI response) checks the branch of FR-22 / FR-20 where the trigger of EARS-14 does not occur, so it is **complementary**. It is kept: it shows that the fallback path does not trigger falsely.
 
-**Почему EARS осталось ровно 15.** Исправление касается доказательств, а не требований: ни одно EARS не разделено и не добавлено (TASK 05 §2 REV-03).
-
+**Why there are still exactly 15 EARS requirements.** The correction concerns the evidence, not the requirements: no EARS requirement was split or added (TASK 05 §2 REV-03).
