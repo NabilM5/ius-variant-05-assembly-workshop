@@ -1,0 +1,25 @@
+$ /usr/local/bin/python3 validation/scripts/governance_transitions.py
+started 2026-12-12T01:50:13+03:00
+
+OK   accept · current real register (SUBMITTED, no teacher response)
+OK   accept · NOT_SUBMITTED, nothing submitted
+OK   accept · NOT_SUBMITTED -> SUBMITTED with a submission note and history row
+OK   accept · SUBMITTED -> RETURNED_FOR_CORRECTION (teacher asks for changes)
+OK   accept · SUBMITTED -> PASSED with a quoted teacher approval
+OK   accept · SUBMITTED -> APPROVED with a quoted teacher approval
+OK   reject · PASSED with no approval entry
+OK   reject · PASSED on a student quote
+OK   reject · PASSED with the unfilled brief placeholder as the teacher quote
+OK   reject · PASSED with an angle-bracket template quote
+OK   reject · PASSED with an empty Teacher approval cell
+OK   reject · PASSED directly from NOT_SUBMITTED (no submission recorded)
+OK   reject · SUBMITTED with an empty Submitted cell
+OK   reject · SUBMITTED without a submission-history row
+OK   reject · not passed, but the Teacher approval cell claims an approval
+OK   reject · unknown status invented by the agent
+OK   reject · TG-S1 row duplicated
+
+17/17 cases as expected (6 legitimate transitions accepted, 11 illegitimate rejected)
+
+
+exit code 0

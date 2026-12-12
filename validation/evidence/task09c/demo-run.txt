@@ -1,0 +1,31 @@
+Scenario A — P-4, stub 'valid'
+  REC-2: outcome V (PASS V1-V9; trace = server log), rank 1 = I-24
+  screenshot validation/evidence/task09c/screens/01-ui03-product-suspected.png
+  screenshot validation/evidence/task09c/screens/02-ui04-recommendation-valid.png
+  screenshot validation/evidence/task09c/screens/03-ui04-review-accept.png
+  screenshot validation/evidence/task09c/screens/04-ui03-product-accepted-not-a-defect.png
+  screenshot validation/evidence/task09c/screens/05-ui05-finding-form.png
+  screenshot validation/evidence/task09c/screens/06-ui05-defect-confirmation-step2.png
+  screenshot validation/evidence/task09c/screens/07-ui05-defect-confirmed.png
+  screenshot validation/evidence/task09c/screens/08-ui03-product-defect.png
+Scenario B — P-5, a command in the note
+  REC-3: outcome AI not asked
+  screenshot validation/evidence/task09c/screens/09-ui04-ai-withheld-command-in-note.png
+Scenario C — P-6, stub 'injection' (a compromised model)
+  REC-4: outcome I (FAIL V2)
+  screenshot validation/evidence/task09c/screens/10-ui04-recommendation-rejected.png
+Scenario D — P-6, stub 'timeout' (waits for the deadline)
+  REC-5: outcome T (TIMEOUT: harness killed at 15 s; fallback shown)
+  screenshot validation/evidence/task09c/screens/11-ui04-recommendation-timeout.png
+  screenshot validation/evidence/task09c/screens/12-ui06-agent-and-tool-call-log.png
+  screenshot validation/evidence/task09c/screens/13-ui01-dashboard.png
+  POST /products/P-4/attempts → /products/P-4  Попытка A-4-1 зарегистрирована.
+  POST /products/P-4/recommendations → /requests/REC-2  Запрос REC-2 выполнен.
+  POST /requests/REC-2/decision → /products/P-4  Решение записано. Это НЕ дефект: проверьте экземпляр и зарегистрируйте заключение.
+  POST /products/P-4/finding → /findings/F-2/defect  Заключение F-2 зарегистрировано. Дефект ещё НЕ создан — подтвердите его отдельно (шаг 2).
+  POST /findings/F-2/defect → /findings/F-2/defect  Подтверждённый дефект D-3 зарегистрирован на основании заключения F-2.
+  POST /products/P-5/attempts → /products/P-5  Попытка A-5-1 зарегистрирована.
+  POST /products/P-5/recommendations → /requests/REC-3  Запрос REC-3 выполнен.
+  POST /products/P-6/attempts → /products/P-6  Попытка A-6-1 зарегистрирована.
+  POST /products/P-6/recommendations → /requests/REC-4  Запрос REC-4 выполнен.
+  POST /products/P-6/recommendations → /requests/REC-5  Запрос REC-5 выполнен.

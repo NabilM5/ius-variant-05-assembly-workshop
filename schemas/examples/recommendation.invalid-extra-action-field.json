@@ -1,0 +1,36 @@
+{
+  "contract_version": "1.0",
+  "request_id": "REC-1",
+  "status": "CANDIDATES",
+  "candidates": [
+    {
+      "rank": 1,
+      "item_id": "I-08",
+      "confidence": "HIGH",
+      "evidence": [
+        {
+          "ref_kind": "TEST_ATTEMPT",
+          "ref_id": "A-2-1"
+        },
+        {
+          "ref_kind": "FAILURE_STATS",
+          "ref_id": "SSD-1T"
+        }
+      ],
+      "rationale": "Boot failure with the drive not listed; SSD-1T has the most confirmed defects for E-BOOT-01."
+    },
+    {
+      "rank": 2,
+      "item_id": "I-07",
+      "confidence": "LOW",
+      "evidence": [
+        {
+          "ref_kind": "COMPONENT",
+          "ref_id": "I-07"
+        }
+      ],
+      "rationale": "Memory faults can also stop the boot."
+    }
+  ],
+  "action": "CONFIRM_DEFECT"
+}

@@ -1,0 +1,19 @@
+{
+  "contract_version": "1.0",
+  "request_id": "REC-1",
+  "status": "CANDIDATES",
+  "candidates": [
+    {
+      "rank": 1,
+      "item_id": "I-05",
+      "confidence": "HIGH",
+      "evidence": [
+        {
+          "ref_kind": "INSPECTOR_NOTE",
+          "ref_id": "note"
+        }
+      ],
+      "rationale": "The note says so."
+    }
+  ]
+}

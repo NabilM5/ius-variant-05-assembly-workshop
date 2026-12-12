@@ -1,0 +1,25 @@
+@startsalt UI-02-work-orders
+' UI-02 — Work orders and computer status. Stage 2, TASK 07, corrected in TASK 08 (REV-S2-10: state at a stated moment of
+' validation/stage2/synthetic-dataset.sql). PRELIMINARY PROPOSAL. English presentation copy.
+skinparam defaultFontSize 14
+skinparam dpi 110
+title UI-02 — Work orders and computer status (English presentation copy · SYNTHETIC data)
+{+
+{* <b>AW ICS</b> | Dashboard | <b>Work orders</b> | Tests | Diagnosis | Reports | Decision log | Administration }
+==
+{ State at 2026-12-01 11:00 (synthetic scenario) | Type | ^All types^ | Status | ^All^ | Search "WO-2       " | [Find] | [New work order] }
+{#
+<b>Work order</b> | <b>Type</b> | <b>Recipient</b> | <b>N</b> | <b>Completed</b> | <b>Status</b>
+WO-1 · ORD-0001 | PT-01 to order | Retail sales | 1 | 1 / 1 | Fulfilled
+<b>WO-2 · JOB-0002</b> | <b>PT-02 serial (MDL-OFFICE, BOM v1)</b> | <b>Wholesale and dealer</b> | <b>2</b> | <b>1 / 2</b> | <b>Checked — open</b>
+}
+--
+<b>Products of WO-2</b> (each computer has its own internal identifier; the serial number comes only after a passed test)
+{#
+<b>Internal ID</b> | <b>Serial number</b> | <b>Status</b> | <b>Assembler</b> | <b>Last test</b> | .
+P-2 | SN-0002 | Completed (2026-11-14) | Assembler B | attempt 2 passed 2026-11-12 | [History]
+P-3 | — | Test passed — awaiting serial number | Assembler B | attempt 1 passed 2026-12-01 | [Assign serial number]
+}
+{ <i>"Fulfilled" is set only after the check that all N products are Completed (BR-25).</i> | [Check completion] }
+}
+@endsalt

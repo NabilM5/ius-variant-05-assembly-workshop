@@ -1,0 +1,161 @@
+$ /usr/local/bin/python3 validation/scripts/validate_hg01.py
+started 2026-12-11T18:55:17+03:00
+
+PASS C1 constitution YAML front matter parses  [version=0.3.0-draft, principles=7]
+PASS C2 front matter lists exactly 7 principles  [['CP-01', 'CP-02', 'CP-03', 'CP-04', 'CP-05', 'CP-06', 'CP-07']]
+PASS C3 exactly 7 CP sections CP-01..CP-07  [['CP-01', 'CP-02', 'CP-03', 'CP-04', 'CP-05', 'CP-06', 'CP-07']]
+PASS C4 every principle has all 6 fields  [[]]
+PASS C5 every principle has >=2 rules  [[6, 5, 7, 5, 8, 7, 7]]
+PASS C5 every principle has >=2 checks  [[4, 3, 4, 3, 4, 4, 3]]
+PASS C5 every principle has >=2 violations  [[4, 3, 5, 3, 4, 4, 4]]
+PASS S1 spec has sections 1..22 in order  [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]]
+PASS I1 no duplicate ID definitions in spec  [{}]
+PASS I2 ID sequences have no gaps  [{}]
+PASS I3 every referenced ID is defined  [{}]
+PASS T1 every FR is in the traceability matrix  [[]]
+PASS T2 every BP-01..BP-09 has >=1 FR  [['BP-01', 'BP-02', 'BP-03', 'BP-04', 'BP-05', 'BP-06', 'BP-07', 'BP-08', 'BP-09', 'BP-10']]
+PASS T3 no orphan FR (each has BP and ACS)  [[]]
+PASS T4 every spec FR row cites an acceptance scenario  [[]]
+PASS T5 every ACS is referenced by an FR  [[]]
+PASS T6 every ACS has Дано/Когда/Тогда  [55 scenarios; bad=[]]
+PASS T7 every UR maps to >=1 FR  [15 UR]
+PASS T8 three report names verbatim in spec
+PASS T9 required negative scenarios present  [{'component mismatch': 'ACS-02', 'failed testing': 'ACS-06', 'duplicate serial number': 'ACS-09', 'unauthorized status change': 'ACS-11', 'incomplete warranty data': 'ACS-12', 'defective component replacement': 'ACS-07/ACS-08'}]
+PASS T10 both production types in FR
+PASS V1 case extract identical to PDF pp.5-6  [1472 chars]
+PASS V2 no Variant 1 content  [[]]
+PASS N1 numeric NFR targets labelled or sourced  [[]]
+PASS M0a every DGM-01 … DGM-06 has an editable source and non-empty SVG + PNG  [[]]
+PASS M0b no render is older than its source (re-run render.sh after edits)  [[]]
+PASS M0c every diagram title has its ID, notation and AS-IS/TO-BE  [[]]
+PASS M1a DGM-01 has one function box A0 with ≥1 control and ≥1 output  [{'input': ['I1', 'I2'], 'control': ['C1', 'C2', 'C3', 'C4', 'C5'], 'output': ['O1', 'O2', 'O3', 'O4', 'O5'], 'mechanism': ['M1', 'M2', 'M3', 'M4']}]
+PASS M1b ICOM codes match arrow roles (I/C/O/M)
+PASS M1c controls are information [Д], mechanisms are resources [М]  [[]]
+PASS M1d every labelled I/C/O arrow ends with [Ф] or [Д] matching its class  [[]]
+PASS M1e DGM-01 states the model purpose and viewpoint
+PASS M2a DGM-02 has 3 … 6 boxes numbered A1 … An  [['A1', 'A2', 'A3', 'A4', 'A5', 'A6']]
+PASS M2b boxes form the dominance staircase (top-left → bottom-right)  [[('A1', 300.0, 250.0), ('A2', 660.0, 420.0), ('A3', 1020.0, 590.0), ('A4', 1380.0, 760.0), ('A5', 1740.0, 930.0), ('A6', 2100.0, 1100.0)]]
+PASS M2c every box has ≥1 control and ≥1 output  [no control: []; no output: []]
+PASS M2d ICOM boundary arrows of DGM-02 balance with DGM-01 (code, role, class)  [only in DGM-01: []; only in DGM-02: []]
+PASS M2e every boundary ICOM code reaches a box  [[]]
+PASS M2f internal arrows of DGM-02 carry [Ф]/[Д] matching their class  [[]]
+PASS M2g AS-IS boxes and arrows of DGM-01/02 contain no AI or designed system  [[]]
+PASS M3a flows have unique codes F01 … Fnn and non-empty names  [46 flows]
+PASS M3b every flow connects defined elements  [[]]
+PASS M3c every flow touches a process (no entity–entity, entity–store, store–store)  [[]]
+PASS M3d every data store is both written and read  [{'D1': (True, True), 'D2': (True, True), 'D3': (True, True), 'D4': (True, True), 'D5': (True, True)}]
+PASS M3e every process has ≥1 input and ≥1 output flow  [{'P1': (5, 3), 'P2': (2, 4), 'P3': (3, 2), 'P4': (5, 6), 'P5': (3, 4), 'P6': (5, 4)}]
+PASS M3f no physical flows on the DFD  [[]]
+PASS M3g every duplicate symbol has a main symbol with the same code  [[]]
+PASS M3h context balancing: context flows CF-xx decompose exactly into level-1 external flows  [13 context flows, 23 level-1 external flows; diff={}; in two CF: []]
+PASS M3i cross-model correspondence (not balancing): every DGM-01 ICOM arrow has a stated TO-BE treatment  [missing: []; extra: []]
+PASS M4a action numbers are unique in DGM-03 and DGM-04  [26 + 26 actions]
+PASS M4b DGM-03 order: serial → handover → «Отпущен — ожидает …» → warranty → «Завершён»
+PASS M4c DGM-03 incoming defect is registered without a product  [Зарегистрировать дефект стадии «входной контроль»\n(экземпляр, накладная, основа]
+PASS M4d DGM-03 creates N products and loops over each product
+PASS M4e DGM-03 calls the diagnostics subprocess DGM-04 on a failed test
+PASS M4f DGM-04 AI lane holds only 4.1, a draft recommendation without write actions  [['4.1']]
+PASS M4g DGM-04 has a manual path without AI (fallback ranking)
+PASS M4h DGM-04 defect (4.8) only after a human finding with evidence (4.7), not in the AI lane
+PASS M4i DGM-04 has a retest loop back to diagnostics
+PASS M4j DGM-04 checks all four BR-08 conditions (4.13)
+PASS M5a no actor represents the AI assistant  [['Администратор\\nсистемы', 'Контролёр-\\nтестировщик', 'Мастер цеха', 'Оптово-дилерский\\nотдел', 'Отдел брака', 'Отдел розничных\\nпродаж', 'Руководство цеха /\\nкомпании', 'Сборщик', 'Склад', 'Электронные\\nтаблицы']]
+PASS M5b use cases are UC-01 … UC-nn without gaps  [19 use cases]
+PASS M5c the only «extend» is UC-07 → UC-06 with a guard, and UC-06 declares the extension point  [extend=[('UC07', 'UC06')]; include=[]]
+PASS M5d every use case is reached by a primary actor (directly, via «extend» or generalisation)  [[]]
+PASS M5e secondary actors (departments, spreadsheets) carry a stereotype  [[]]
+PASS M5f the UC table in doc 03 lists exactly the use cases of DGM-05  [doc 03: 19, DGM-05: 19]
+PASS Q1 Дефект входного контроля без изделия (ACS-03 · AC-09, ACS-26 · AC-11, ACS-46)
+PASS Q2 N изделий на одно основание (ACS-27 · AC-01, ACS-38 · AC-02, FR-31 (N ≥ 1), AC-04 (N = 0, −1, 2,5), AC-03 (N = 1))
+PASS Q3 Повторные тесты не дублируют сборку (ACS-36 · AC-20, ACS-28 · AC-14 · AC-42, BR-05 · AC-13 (вторая запись о сборке), ACS-20 · AC-41)
+PASS Q4 Рекомендация ИИ ≠ подтверждённый дефект (BR-13 · AC-54 (решение не меняет учёт), BR-17 · AC-24 (рекомендация ≠ доказательство), ACS-29 · AC-22, ACS-30 · AC-21, ACS-16 · AC-23, ACS-17 · AC-46 · AC-53)
+PASS Q5 Ручная диагностика без ИИ (ACS-35 · AC-56, ACS-18 · AC-51)
+PASS Q6 Гарантийный талон после отпуска (ACS-44 · AC-35, ACS-21 · AC-38, ACS-13 · AC-34, ACS-33 · AC-67, ACS-12 · AC-66, ACS-37 · AC-39, Порядок BP-07 → BP-08)
+PASS Q7 Три обязательных отчёта (ACS-14 · AC-68, ACS-15 · AC-69, Покрытие RPT-01 … RPT-03)
+PASS Q8 Проверки заменяющего экземпляра (BR-08) (ACS-08 · AC-27, ACS-31 · AC-29, ACS-32 · AC-28, ACS-47 · AC-26, ACS-07 · AC-25 · AC-30, ACS-42)
+PASS Q9 Серийный номер: только после успешного теста, уникален (ACS-24 · AC-32, ACS-09 · AC-31, ACS-10 · AC-19)
+PASS Q10 Незавершённая диагностика: приостановка, ожидание замены, основание повторного теста (ACS-49 · AC-59, ACS-52 · AC-61, ACS-48 · AC-60, AC-62 (находка при приостановке), AC-55 (рекомендация при приостановке), BR-23 (попытка и основание повтора при приостановке), ACS-50 · AC-63, ACS-51 · AC-64, BR-21 · FR-09 (ожидание замены — повторного теста нет), ACS-55 · AC-73, AC-74 (основание без находки), AC-74 (второй повтор подряд), BR-06 (разрешённый повтор не обходит проверку), BR-25 (основание открыто, пока не все N изделий «Завершён»))
+PASS Q11 Правила отчётов: границы периода, импорт, дедупликация, идентичность экземпляра (AC-43 (границы периода), ACS-53 · AC-44, BR-22 (повторная загрузка того же файла), ACS-19 · AC-45, ACS-54 · AC-70, FR-45 (сопоставление по серийному номеру производителя))
+PASS Q12 KPI на синтетическом наборе (doc 07) и нулевые знаменатели (KPI-01 (синтетика), KPI-02 (синтетика), KPI-03 (синтетика), KPI-04 (синтетика), KPI-05 RAM (синтетика), KPI-05 SSD (синтетика), KPI-05 PSU (синтетика), KPI-06 (синтетика), KPI-07 (синтетика), KPI-08 (синтетика), KPI-09 (синтетика), KPI-07 приостановка и открытые эпизоды, KPI-08 / KPI-09 открытые случаи, KPI-05 порог n_min, Отчёты на синтетике (doc 07 §4.4), FR-43 на конец периода, Нулевой знаменатель → «нет данных»)
+PASS Q13 Метрики ИИ на синтетическом наборе (doc 10) и политика включения AI-16 (AIM-01 (синтетика), AIM-02 (синтетика), AIM-03 (синтетика), AIM-04 (синтетика), AIM-05 (синтетика), AIM-06 (синтетика), AIM-07 (синтетика), AIM-08 (синтетика), AIM-09 (синтетика), AIM-10 (синтетика), AIM-11 (синтетика), Резервное ранжирование (синтетика), Тождества AIM (§18.1), Отказы остаются в знаменателе, AI-16 на синтетике: ИИ не включается (Г0, Г1, Г2, Г3, Г5 не выполнены; Г4 выполнен), Прежнее правило «+10 п. п.» требовало бы AIM-02 ≥ 1,0 при top-3 резерва 0,9, Г5: запас улучшения 0,04 < 0,05 — классический вариант предпочтителен, Г5 выполним при достаточном запасе (синтетические числа))
+PASS Q14 Повторные и ошибочные операции (дополнительные AC) (AC-33 (повторное присвоение тому же изделию), AC-36 (чужой отдел-получатель), AC-37 (повторный отпуск), AC-40 (повторный талон), ACS-06 · AC-18 (три постусловия EARS-06), AC-72 (ИИ доступен — резерв не подменяет ответ))
+PASS Q15 Время события и время регистрации: границы периода, поздние, исправленные и импортированные записи (AC-43 (граница периода и позднее отражение), BR-24 (время события позже регистрации), BR-24 (нет времени события), BR-24 (исправление времени события с причиной и аудитом), BR-24 · FR-45 (историческая строка импорта — по дате события), BR-24 · FR-26 (строка импорта без даты события — файл отклонён), BR-24 · FR-26 (оценочная и неполная дата: в периоде с пометкой, без длительностей))
+PASS Y1 FR table in 05-functional-requirements.md is identical to the spec  [46 rows vs spec 46; differing: []]
+PASS Y2 NFR table in 06-nonfunctional-requirements.md is identical to the spec  [17 rows vs spec 17; differing: []]
+PASS Y3 every FR is mapped to ≥1 model element in doc 05  [[]]
+PASS Y4 every model element cited in doc 05 exists in the diagram source  [[]]
+PASS Y6 every FR follows the CR / OR model of SRC-04 (single CR type, OR has BP, e and u set)  [[]]
+PASS Y5 every NFR has a validation plan row in doc 06  [[]]
+PASS W1 SYNC:KPI copy in doc 07 is identical to the spec  [143 lines vs spec 143]
+PASS W1 SYNC:EARS copy in doc 08 is identical to the spec  [17 lines vs spec 17]
+PASS W1 SYNC:AC copy in doc 09 is identical to the spec  [76 lines vs spec 76]
+PASS W1 SYNC:AI copy in doc 10 is identical to the spec  [20 lines vs spec 20]
+PASS W1 SYNC:AIM copy in doc 10 is identical to the spec  [13 lines vs spec 13]
+PASS W2 generated views in docs 09 and 11 are up to date (run sync_requirements.py)  [[]]
+PASS E1 exactly 15 EARS requirements EARS-01 … EARS-15  [15: ['EARS-01', 'EARS-02', 'EARS-03', 'EARS-04', 'EARS-05', 'EARS-06', 'EARS-07', 'EARS-08', 'EARS-09', 'EARS-10', 'EARS-11', 'EARS-12', 'EARS-13', 'EARS-14', 'EARS-15']]
+PASS E2 every EARS cites exactly one existing FR  [[]]
+PASS E3 EARS text starts with its pattern keyword (SRC-06 p. 11) and has one «система должна»  [ok; Event-driven 5; Unwanted behavior 6; Ubiquitous 2; State-driven 1; Optional 1]
+PASS E4 every EARS has BR, BP, model element, priority, AC and ARCH  [[]]
+PASS E5 the AC column of each EARS equals the AC rows that cite it; every EARS has a direct AC, Must EARS also a boundary / regression AC (REV-03)  [[]; coverage failures []]
+PASS A1 AC-01 … AC-nn without gaps; each has a type and non-empty Дано / Когда / Тогда  [74 AC; bad=[]]
+PASS A2 every AC cites an existing EARS or FR, and only existing ACS  [[]]
+PASS A5 every AC has an evidence role: прямое / граничное / регрессионное / дополняющее for EARS AC, «—» for FR-only AC  [[]]
+PASS A3 AC status is «Специфицировано; проверка реализации запланирована на этапе 2»; no AC claimed as passed  [[]]
+PASS A4 reference-model case labels cite existing AC that refine the named ACS  [[]]
+PASS KP1 8–12 KPI, each with all 12 fields  [9 KPI; missing {}]
+PASS KP2 KPI: «Нет исходных измерений», unsourced numbers labelled, zero-denominator rule stated  [[]]
+PASS KP3 doc 07 worked KPI example equals the hand values used by the model, and the model reproduces them (Q12)  [11 rows; diff={}; Q12 ok]
+PASS KP4 doc 10 worked AIM example equals the hand values used by the model, and the model reproduces them (Q13)  [15 rows; diff={}; Q13 ok]
+PASS KP5 AIM-01 … AIM-11 have formula, denominator and threshold; accuracy denominators are N, AIM-07 … AIM-10 metric-specific (FINAL-02); thresholds are engineering targets  [[]]
+PASS KP6 doc 11 §6 maps every AI requirement AI-01 … AI-nn  [missing []; extra []]
+PASS R1 every quoted report name in the repository is one of the three verbatim case names  [[]]
+PASS R2 spec §14.1 states inclusion event, unit and dedupe, repeats and import rule for RPT-01 … RPT-03  [{'RPT-01': 4, 'RPT-02': 4, 'RPT-03': 4}]
+PASS H1 ARCH-01 … ARCH-10 are marked «ПРЕДВАРИТЕЛЬНО» and name no technology  [10 areas; technology words: []]
+PASS T11 forward and backward traceability checks (doc 11 §8) all pass  [[]]
+PASS G1 HG-01b recorded as passed only with a quoted approval; TG-S1 only with a quoted teacher approval, not before HG-01b  [ok; HG-01b: **APPROVED (student, internal Specify gate, 2026-1; TG-S1: SUBMITTED]
+PASS G2 no unsupported approval claims (HG-01b / TG-S1 passed, teacher approval) without negation; a claim is supported only by a quoted register entry  [unbacked gates: ['TG-S1']; hits: []]
+PASS G3 Stage 2 artifacts (docs/stage-02, diagrams/stage-02, specs/002-*) before TG-S1 only as student-authorised PRELIMINARY proposals that claim no TG-S1 pass  [['diagrams/stage-02', 'docs/stage-02', 'specs/002-stage-two']; ok]
+PASS G4 worked examples are labelled SYNTHETIC; no measurement-like values outside them (docs 07, 10)  [[]]
+PASS X1 every gate recorded as passed has a quoted approval entry  [unquoted: []; gates: ['HG-00', 'HG-01a', 'HG-01b', 'HG-02', 'HG-03', 'HG-04', 'TG-S1']]
+PASS X2 gate order: HG-01b → HG-02 → HG-03; TG-S1 not before HG-01b  [[]]
+PASS X3 plan.md matches the gate state (absent, DRAFT-marked while HG-02 is open, or approved at HG-02)  [approved plan (HG-02 passed)]
+PASS X4 no tasks.md before the Plan gate HG-02 is passed (no unauthorised transition to Tasks)  [tasks.md present, HG-02 passed]
+PASS P1 plan.md has sections 1 … 18 in order  [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]]
+PASS P2 plan.md does not claim that the Spec Kit CLI was executed  [[]]
+PASS P3 plan.md keeps ARCH-01 … ARCH-10 preliminary (no technology named next to ARCH)  [[]]
+PASS P4 Definition of Done: ≥ 20 criteria, each with «технически готово» and «формально принято» columns  [20 criteria]
+PASS P5 work packages WP-01 … WP-07: goal, dependencies, artifact, acceptance, role, effort, official IDs  [['WP-01', 'WP-02', 'WP-03', 'WP-04', 'WP-05', 'WP-06', 'WP-07']; incomplete []]
+PASS P6 plan.md states that it consolidates work done in TASK 01 … TASK 04 (no rewritten history)
+PASS EV1 reports and KPI use the event time; registration time kept for audit and never silently substituted; event-time quality (подтверждённое / неполное / оценочное) recorded (BR-24, §5.1, §14.1; FINAL-01)
+PASS RT1 BR-21 names the four retest bases; FR-46 and ENT-23 defined; DGM-04 shows the FR-46 path  [BR-21 kinds: ok]
+PASS AP1 every AIM is either a gate of AI-16 or diagnostic / monitoring; AI-16 cites every gated AIM  [gates ['AIM-06', 'AIM-07', 'AIM-08', 'AIM-09', 'AIM-11']; bad role []; not in AI-16 []]
+PASS AP2 the fixed «+10 п. п.» margin is gone from AI-16; prototype and production use are separated  [| AI-16 | **Политика включения в эксплуатацию** (все пороги — инженерная цель, требует вал]
+PASS RP1 report catalogues and views (SYNC:*, REPORT:*) are identical to the spec, constitution, plan and tasks  [[]]
+PASS RP2 the report's worked example is inside a block labelled «СИНТЕТИЧЕСКИЕ ДАННЫЕ»; no measurement-like value outside it  [[]]
+PASS AU1 audit status table and counts are copies of the compliance checklist (D-15)  [[]]
+PASS RP3 report: all six diagrams as numbered figures (1 … n in order, images exist), tables numbered in order, verbatim report names and mandatory sections present  [figures [1, 2, 3, 4, 5, 6, 7, 8]; DGM ['DGM-01', 'DGM-02', 'DGM-03', 'DGM-04', 'DGM-05', 'DGM-06']; missing images []; tables [1, 2, 3]…[12, 13, 14]; absent []]
+PASS SR1 concise reports (RU, EN): generated tables (SHORT:*) are identical to the rows of the extended report in the same language (spec → doc 13 → doc 14)  [[]]
+PASS SR2 concise reports: the worked example is one block labelled «СИНТЕТИЧЕСКИЕ ДАННЫЕ» / “SYNTHETIC DATA”; no measurement-like value outside the generated tables and that block  [[]]
+PASS SR3 concise reports (RU, EN): six models as figures 1 … 6 (images exist), tables numbered in order, the three report titles in rows RPT-01 … RPT-03 (verbatim in Russian, translated in the English-only English report), all 15 EARS each with a direct AC, all 7 CP and 9 KPI, SDD artefact paths, reflection, conclusion and references  [[]]
+PASS SR4 concise reports state that the Spec Kit CLI was not run, the AI component is neither implemented nor evaluated, and the teacher's gate is not passed (matches logs/human-gates.md); no teacher approval is claimed  [[]]
+PASS TR1 English report: same sections as the Russian original, each translated from the current Russian text (ru-sha)  [sections RU 24 / EN 24; stale []]
+PASS TR2 English report: per section the same IDs, table rows, figures and table captions as the Russian original  [[]]
+PASS TR3 English report: no Cyrillic outside «…» (original names)  [[]]
+PASS TR4 English diagrams: canonical sources and views without Cyrillic, current PNG and SVG, the English figures are English views  [[]]
+PASS TR5 concise report: English version has the same sections (current ru-sha), IDs, rows, figures and captions as the Russian one; no Cyrillic outside «…»; English figures are English views  [sections RU 14 / EN 14; stale []; diff []; Cyrillic []; non-view figures []]
+PASS DV1 diagram views: together they show every element of each canonical model, and nothing else (RU and EN)  [missing []; extra []]
+PASS DV2 diagram views: every DFD flow and IDEF0 arrow keeps the source and target of the canonical model  [[]]
+PASS DV3 diagram views: sources not older than the canonical models; PNG and SVG not older than the sources  [[]]
+PASS DV4 reports: Table A.1 and the Appendix A figures are current copies from view_map.py; main figures are views (also in the concise reports, whose captions name the view)  [[]]
+PASS K1 every overall status uses the 6-value scheme  [[]]
+ID families defined in spec: {'AC': '74 (01..74)', 'ACS': '55 (01..55)', 'ACT': '11 (01..11)', 'AI': '18 (01..18)', 'AIM': '11 (01..11)', 'ARCH': '10 (01..10)', 'BG': '5 (01..05)', 'BP': '11 (00..10)', 'BR': '25 (01..25)', 'DOC': '11 (01..11)', 'EARS': '15 (01..15)', 'ENT': '23 (01..23)', 'FR': '46 (01..46)', 'KPI': '9 (01..09)', 'NFR': '17 (01..17)', 'PT': '2 (01..02)', 'RPT': '3 (01..03)', 'SC': '6 (01..06)', 'UR': '15 (01..15)'}
+| Group | NOT_STARTED | IN_PROGRESS | PARTIAL | FAIL | PENDING_APPROVAL | PASS | Total |
+|---|---|---|---|---|---|---|---|
+| Official requirements (TR-01 … TR-13, CC-01 … CC-04) | 1 | 1 | 1 | 0 | 5 | 9 | 17 |
+| Brief audit items (B-01 … B-17) | 0 | 0 | 0 | 0 | 4 | 13 | 17 |
+| **All** | 1 | 1 | 1 | 0 | 9 | 22 | 34 |
+
+RESULT: 147 PASS / 0 FAIL — exit 0
+
+
+exit code 0

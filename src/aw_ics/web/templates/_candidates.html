@@ -1,0 +1,19 @@
+{# r = recommendation record; v = request view; kind = 'ai' or 'fallback' #}
+<table>
+  <thead><tr><th>Ранг</th><th>Подозреваемый экземпляр</th><th>Номенклатурная позиция</th>
+    {% if kind == 'ai' %}<th>Уверенность ИИ</th><th>Обоснование (из данных, переданных ИИ)</th><th>Ссылки на данные</th>{% else %}<th>Подтверждённых дефектов за 365 дней при этом коде</th>{% endif %}
+    <th></th></tr></thead>
+  <tbody>
+  {% for c in r.candidates %}
+  <tr><td>{{ c.rank }}</td><td><span class="badge suspected">{{ c.item_id }}</span></td><td>{{ c.item_type_code }} · {{ c.item_type_code | tr(L.ITEM_TYPE) }}</td>
+    {% if kind == 'ai' %}<td>{{ c.confidence | tr(L.CONFIDENCE) }}</td>
+      <td class="note">{{ rationale.get(c.rank, '') }}</td>
+      <td>{% for e in c.evidence %}{{ e.ref_kind | tr(L.REF_KIND) }} {{ e.ref_id }}{% if not loop.last %}; {% endif %}{% endfor %}</td>
+    {% else %}<td>{{ c.fallback_score }}</td>{% endif %}
+    <td>{% if r.shown_to_user and not v.stale and not v.decision and 'DECIDE_RECOMMENDATION' in user.rights %}
+      <a class="button" href="/requests/{{ v.request_id }}/review?rec={{ r.recommendation_id }}&rank={{ c.rank }}">Принять к проверке…</a>{% endif %}</td></tr>
+  {% else %}
+  <tr><td colspan="7">Кандидатов нет{% if kind == 'fallback' %}: для этого кода нет подтверждённых дефектов позиций состава{% endif %}.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>

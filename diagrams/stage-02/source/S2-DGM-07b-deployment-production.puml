@@ -1,0 +1,46 @@
+@startuml S2-DGM-07b-deployment-production
+' S2-DGM-07b — PROPOSED PRODUCTION deployment. Stage 2, TASK 08 (REV-S2-01, REV-S2-10); replaces the upper half of the
+' TASK 07 diagram S2-DGM-07. PRELIMINARY PROPOSAL: not built; the company's infrastructure is unknown (OQ-10); sizing and
+' costs belong to Stage 3. Notation: UML deployment diagram. Dashed frames = trust boundaries TB-1 … TB-5.
+skinparam defaultFontSize 13
+skinparam dpi 110
+skinparam nodesep 40
+skinparam ranksep 45
+skinparam ArrowColor #444444
+left to right direction
+
+title S2-DGM-07b — Proposed production deployment\n<size:12>PRELIMINARY PROPOSAL · UML deployment diagram · one Linux server or VM in the workshop network · not built, not sized</size>
+
+node "Workshop server or VM (Linux)" as SRV #FAFAFA {
+  rectangle "TB-1 workshop LAN ↔ application" as TB1 #FFFFFF;line.dashed {
+    node "Reverse proxy\nTLS · rate limit · CSP header" as RP
+    node "Container: application TC-02\nUI, core, gateway, document output\nnon-root · read-only root" as APP
+  }
+  rectangle "TB-2 data" as TB2 #FFFFFF;line.dashed {
+    database "PostgreSQL TC-03\nroles: app_rw · snapshot_ro (3 views)\naudit_ro · report_ro · migrator\naudit append-only" as DB
+    storage "Encrypted backups\nRPO ≤ 24 h, RTO ≤ 4 h (NFR-05;\nengineering target, requires validation)" as BK
+  }
+  rectangle "TB-3 AI sandbox (internal network, no route out)" as TB3 #FFFFFF;line.dashed {
+    storage "Snapshot volume TC-08\n(tmpfs, per request)" as SNAP
+    node "Container: agent harness TC-04\nper request · non-root · read-only root\nno volumes · no DB credentials\nCPU, memory, process and time limits" as H
+    node "Container: MCP server TC-05\nno DB connection · snapshot read-only" as M
+    node "Container: model relay TC-09\none upstream endpoint · holds the provider key" as R
+  }
+  node "Log collector\n(append-only)" as LOG
+}
+rectangle "TB-4 external" as TB4 #FFFFFF;line.dashed {
+  cloud "Model provider\n(contract, synthetic or minimised data,\nno personal data; OQ-32)" as LLM
+}
+
+RP --> APP : HTTP (internal)
+APP --> DB : SQL (app_rw; snapshot_ro for the builder)
+DB --> BK : nightly backup
+APP --> SNAP : write snapshot
+APP --> H : start per request; kill at 15 s
+H --> M : MCP Streamable HTTP + token
+M --> SNAP : read-only
+H --> R : chat + tool definitions
+R --> LLM : HTTPS (only egress of TB-3)
+APP --> LOG : audit and call logs
+M --> LOG : call log (second source)
+@enduml

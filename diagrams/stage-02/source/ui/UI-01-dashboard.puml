@@ -1,0 +1,40 @@
+@startsalt UI-01-dashboard
+' UI-01 — Workshop dashboard. Stage 2, TASK 07, corrected in TASK 08 (REV-S2-10: identifiers, statuses and times now
+' follow validation/stage2/synthetic-dataset.sql at the stated moment). PRELIMINARY PROPOSAL. English presentation copy;
+' the working interface is in Russian (NFR-14), labels in docs/stage-02/11-ui-design.md §5. SYNTHETIC data.
+skinparam defaultFontSize 14
+skinparam dpi 110
+title UI-01 — Workshop dashboard (English presentation copy · SYNTHETIC data)
+{+
+{* <b>AW ICS</b> | Dashboard | Work orders | Tests | Diagnosis | Reports | Decision log | Administration }
+==
+{ <b>Shift overview</b> · State at 2026-11-07 08:00 (synthetic scenario) | . | "Inspector C (inspector-tester)" | [Log out] }
+{+
+{# <b>Products by status</b> | <b>Count</b>
+Created — awaiting assembly | 1
+Assembled — awaiting test | 0
+<color:#B00000><b>Under diagnosis</b></color> | <b>1</b>
+Diagnosis suspended | 0
+Awaiting component replacement | 0
+Awaiting repeat test | 0
+Test passed — awaiting serial number | 0
+Serial number assigned — awaiting handover | 0
+Handed over — awaiting warranty card | 0
+Completed | 1 }
+|
+{# <b>Unfinished diagnoses (FR-43)</b> | <b>Status</b> | <b>Since</b> | <b>Reason / next step</b>
+P-2 · WO-2 | Under diagnosis | 2026-11-06 15:00 (17 h) | E-BOOT-01: no boot; I-08 accepted for inspection (REC-1) }
+}
+{
+{^"AI diagnostic assistant"
+<color:#2E7D32>● Enabled</color> — proposes only; a human confirms every defect
+Fallback ranking always computed and stored (FR-22)
+}
+|
+{^"Control lists"
+Handed over without a warranty card (FR-41): none
+Incoming defects not yet sent to the rejects department: none (D-1 sent 2026-11-03, RT-1)
+}
+}
+}
+@endsalt

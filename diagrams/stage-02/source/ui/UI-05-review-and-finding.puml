@@ -1,0 +1,29 @@
+@startsalt UI-05-review-and-finding
+' UI-05 — Human review and diagnostic finding, with the separate defect-confirmation step. Stage 2, TASK 07, corrected
+' in TASK 08 (REV-S2-10: state at a stated moment; F-1 saved, D-2 not yet confirmed).
+' PRELIMINARY PROPOSAL. English presentation copy of UI-05-review-and-finding-ru. SYNTHETIC data.
+skinparam defaultFontSize 14
+skinparam dpi 110
+title UI-05 — Human review and diagnostic finding (English presentation copy · SYNTHETIC data)
+{+
+{* <b>AW ICS</b> | Dashboard | Work orders | Tests | <b>Diagnosis</b> | Reports | Decision log | Administration }
+==
+{ <b>Product P-2</b> · attempt 1 (A-2-1) FAILED · E-BOOT-01 · Status: <b>Under diagnosis</b> | <color:#1565C0><b>I-08 SSD-1T: ACCEPTED FOR INSPECTION — NOT A DEFECT</b></color> }
+State at 2026-11-07 10:04 (synthetic scenario) · accepted 2026-11-06 16:05 (DEC-1)
+{^"Step 1 — Record the finding after the physical check (FR-32)"
+Checked item | ^I-08 · SSD 1 TB NVMe M.2 (in this product)^
+Outcome | {(X) Component defect confirmed | () Assembly error confirmed}
+. | {() Suspicion not confirmed | () Cause not established}
+Evidence (mandatory) | "Drive not detected in BIOS; not detected on the reference bench either    "
+Time of the check | "2026-11-07 10:00" | [X] I confirm this time (BR-24)
+. | <color:#2E7D32>Saved as F-1 · registered 2026-11-07 10:02</color>
+}
+{^"Step 2 — Confirm the physical defect (FR-11) — separate confirmation"
+<color:#B00000><b>This creates a CONFIRMED PHYSICAL DEFECT of item I-08 at the final-inspection stage.</b></color>
+Basis: your finding F-1 "component defect confirmed" with evidence. The AI recommendation is NOT the basis.
+The record cannot be changed later; it can only be cancelled with a reason (NFR-17).
+[Confirm defect] | [Cancel]
+}
+<i>Next: replacement request (FR-12) — outside the prototype scope.</i>
+}
+@endsalt

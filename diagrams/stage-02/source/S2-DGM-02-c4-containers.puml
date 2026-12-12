@@ -1,0 +1,52 @@
+@startuml S2-DGM-02-c4-containers
+' S2-DGM-02 — C4 level 2 (Containers). Stage 2, TASK 07, corrected in TASK 08 (REV-S2-01, REV-S2-10). PRELIMINARY PROPOSAL (TG-S1 pending).
+' Option B (modular monolith + isolated AI harness + MCP), D-79. The web UI and the document output run inside the
+' FastAPI process, so they are drawn as components of the application container, not as containers (REV-S2-10).
+' The MCP server has no database connection; it reads only the per-request snapshot (REV-S2-01, D-89).
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+skinparam defaultFontSize 14
+skinparam dpi 110
+AddElementTag("proto", $bgColor="#2E7D32", $fontColor="#FFFFFF", $borderColor="#1B5E20", $legendText="in the educational prototype")
+AddElementTag("full", $bgColor="#1565C0", $fontColor="#FFFFFF", $borderColor="#0D47A1", $legendText="full system only")
+AddElementTag("ai", $bgColor="#6A1B9A", $fontColor="#FFFFFF", $borderColor="#4A148C", $legendText="AI sandbox: proposes only (also in the prototype)")
+AddRelTag("ro", $textColor="#1B5E20", $lineColor="#1B5E20", $lineStyle=DashedLine(), $legendText="read-only")
+
+title S2-DGM-02 — Containers of the AW ICS (C4 level 2)\n<size:12>PRELIMINARY PROPOSAL · option B: modular monolith with an isolated agent harness and an MCP server · components shown only inside the application</size>
+
+Person(ins, "Inspector-tester", "ACT-02")
+Person(users, "Other workshop users", "ACT-01, ACT-03, ACT-10, ACT-11")
+Person_Ext(depts, "Adjacent departments", "Organisational actors: warehouse, rejects, retail, wholesale")
+System_Ext(llm, "Model provider", "Stub (tests) · local Ollama (real mode) · external only after authorisation")
+
+System_Boundary(aw, "AW ICS") {
+  Container_Boundary(app, "Application TC-02 — one FastAPI process (modular monolith)") {
+    Component(ui, "Web UI (TC-01)", "Jinja2 templates, minimal CSS/JS; Russian labels (NFR-14)", "Screens; confirmation screens for every human decision; model text always escaped", $tags="proto")
+    Component(core, "Business core FC-01 … FC-11", "Python, SQLAlchemy, Pydantic", "Status rules, findings, defects, roles, audit; one transaction per operation", $tags="proto")
+    Component(gw, "Recommendation gateway FC-12", "Python", "Fallback ranking; snapshot builder; capability tokens; starts and kills the harness; V1 … V9", $tags="proto")
+    Component(out, "Document output (TC-07)", "Python module", "DOC-03, DOC-04 forms; notification outbox (OQ-10)", $tags="full")
+  }
+  ContainerDb(db, "Business database (TC-03)", "SQLite (prototype) · PostgreSQL (production)", "Single source of business truth: 43 tables, append-only audit, 32 triggers", $tags="proto")
+  ContainerDb(snap, "Snapshot store (TC-08)", "One JSON file per request", "Rows of the three views for one product, without people and without the inspector's text; deleted when the request closes", $tags="ai")
+  Container(harness, "Agent harness (TC-04)", "Python; container started per request", "FC-13: bounded model/tool loop, broker checks; NO database, NO volume, NO write tools", $tags="ai")
+  Container(mcp, "MCP diagnostic data server (TC-05)", "Python, official MCP SDK, Streamable HTTP", "FC-14: three read-only tools; verifies token, scope and budget", $tags="ai")
+  Container(relay, "Model relay (TC-09)", "Python forwarder", "Real-model mode only: one upstream endpoint; holds any provider key", $tags="ai")
+}
+
+Rel(ins, ui, "Requests a recommendation, decides, records findings", "HTTPS")
+Rel(users, ui, "Records the process; reads reports", "HTTPS")
+Rel(ui, core, "Form posts", "in-process, session + role")
+Rel(ui, gw, "Recommendation requests and decisions", "in-process")
+Rel(core, db, "Reads and writes business records", "SQL, role app_rw")
+Rel(gw, db, "Reads the three views for one product", "SQL, role snapshot_ro", $tags="ro")
+Rel(gw, snap, "Writes the snapshot of the request")
+Rel(gw, harness, "Starts per request with a signed token; kills it at 15 s", "docker run, stdin / stdout")
+Rel(harness, mcp, "get_test_result · get_product_components · get_component_failure_statistics", "MCP, internal network", $tags="ro")
+Rel(mcp, snap, "Reads the snapshot named by the token", "read-only mount", $tags="ro")
+Rel(harness, relay, "Chat with tool definitions", "HTTP, internal network")
+Rel(relay, llm, "Forwards one endpoint only", "HTTP(S)")
+Rel(core, out, "Document and notification requests", "in-process")
+Rel(out, depts, "PDF forms, notifications", "print / e-mail / file")
+
+SHOW_LEGEND()
+@enduml

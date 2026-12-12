@@ -1,0 +1,353 @@
+{
+  "manifest_version": "aw-ics-mcp-manifest/0.2",
+  "status": "PRELIMINARY (TG-S1 pending). Implemented in src/aw_ics/ai/mcp_server.py (TASK 08C); version 0.3.0 removes the free text of the inspector from the tool result (TASK 09C, D-121). The file is the single source of the tool schemas: the server reads it at start.",
+  "description": "MCP integration manifest of the AW ICS (SRC-01 Stage 2, modern contour item 1). One educational MCP server exposes the diagnostic data of one product to the agent harness. All tools are read-only. Explained in docs/stage-02/08-mcp-integration.md.",
+  "servers": [
+    {
+      "name": "aw-ics-diagnostic-data",
+      "version": "0.3.0",
+      "functional_component": "FC-14",
+      "transport": "Streamable HTTP on the internal AI network in container mode; stdio only in process mode (docs/stage-02/06-technical-architecture.md §6)",
+      "clients": [
+        "FC-13 agent harness (the only client)"
+      ],
+      "data_access": {
+        "prototype": "No database connection. The server opens only the per-request snapshot file (TC-08) named by the verified capability token, read-only. The snapshot holds the rows of the views v_mcp_test_attempt, v_mcp_product_components and v_mcp_final_defect_facts for the product, attempt and item types in scope, already sanitised.",
+        "production": "The same: no database role for the MCP server. The snapshot is built by FC-12 in the core with the role snapshot_ro (SELECT on the three views only)."
+      },
+      "scope_binding": "Every call carries the capability token issued by FC-12 for one request: request_id, product_id, attempt_id, expiry (15 s) and call budget (4), signed with HMAC-SHA256. The server verifies the signature (TOKEN_INVALID), the expiry (TOKEN_EXPIRED) and the budget (CALL_LIMIT_REACHED); it counts every attempt of the request, including invalid and refused ones. Arguments that name another product or attempt, or item types outside the product, return SCOPE_VIOLATION. The harness holds the token but not the key, so it cannot widen the scope.",
+      "tools": [
+        {
+          "name": "get_test_result",
+          "purpose": "Return the negative final-test attempt being diagnosed: step, result code and its meaning, attempt number. No inspector identity and no free text of the inspector: the symptom and the note are not returned (AI-11, D-121).",
+          "requirements": [
+            "AI-02",
+            "AI-11",
+            "AI-13",
+            "FR-19"
+          ],
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          },
+          "inputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "product_id",
+              "attempt_id"
+            ],
+            "properties": {
+              "product_id": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "attempt_id": {
+                "type": "string",
+                "maxLength": 40
+              }
+            }
+          },
+          "outputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "attempt_id",
+              "attempt_no",
+              "result",
+              "test_step",
+              "result_code",
+              "result_code_description",
+              "occurred_at"
+            ],
+            "properties": {
+              "attempt_id": {
+                "type": "string"
+              },
+              "attempt_no": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "result": {
+                "const": "FAILED"
+              },
+              "test_step": {
+                "type": "string"
+              },
+              "result_code": {
+                "type": "string"
+              },
+              "result_code_description": {
+                "type": "string"
+              },
+              "occurred_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "data_source": "Per-request snapshot table copied from v_mcp_test_attempt joined with test_result_code",
+          "validation": [
+            "arguments match the token scope",
+            "the attempt belongs to the product",
+            "the attempt result is FAILED",
+            "the output schema has no free-text field, so a result that carried the symptom or the note would break the contract"
+          ],
+          "errors": [
+            "SCOPE_VIOLATION",
+            "NOT_FOUND",
+            "NOT_A_FAILED_ATTEMPT",
+            "TOKEN_EXPIRED",
+            "CALL_LIMIT_REACHED",
+            "TOKEN_INVALID",
+            "INVALID_ARGUMENTS",
+            "SNAPSHOT_UNAVAILABLE"
+          ],
+          "audit": "One tool_call_log row (ENT-27): tool, arguments after scope binding, status, SHA-256 of the result, duration"
+        },
+        {
+          "name": "get_product_components",
+          "purpose": "Return the CURRENT composition of the product: physical items and their nomenclature types. This list is the only allowed candidate set.",
+          "requirements": [
+            "AI-02",
+            "AI-03",
+            "AI-13",
+            "FR-20"
+          ],
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          },
+          "inputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "product_id"
+            ],
+            "properties": {
+              "product_id": {
+                "type": "string",
+                "maxLength": 40
+              }
+            }
+          },
+          "outputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "product_id",
+              "components"
+            ],
+            "properties": {
+              "product_id": {
+                "type": "string"
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 40,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "item_id",
+                    "item_type_code",
+                    "item_type_name",
+                    "category_code",
+                    "source",
+                    "installed_at"
+                  ],
+                  "properties": {
+                    "item_id": {
+                      "type": "string"
+                    },
+                    "item_type_code": {
+                      "type": "string"
+                    },
+                    "item_type_name": {
+                      "type": "string"
+                    },
+                    "category_code": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "enum": [
+                        "ASSEMBLY",
+                        "REPLACEMENT"
+                      ]
+                    },
+                    "installed_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "data_source": "Per-request snapshot table copied from v_mcp_product_components (items with removed_at IS NULL, with the product status, production type and model; no assembler or user column exists in the view)",
+          "validation": [
+            "arguments match the token scope",
+            "the product status is UNDER_DIAGNOSIS",
+            "at least one component"
+          ],
+          "errors": [
+            "SCOPE_VIOLATION",
+            "NOT_FOUND",
+            "WRONG_STATUS",
+            "EMPTY_COMPOSITION",
+            "TOKEN_EXPIRED",
+            "CALL_LIMIT_REACHED",
+            "TOKEN_INVALID",
+            "INVALID_ARGUMENTS",
+            "SNAPSHOT_UNAVAILABLE"
+          ],
+          "audit": "One tool_call_log row (ENT-27)"
+        },
+        {
+          "name": "get_component_failure_statistics",
+          "purpose": "Return, for the given item types and test result code, the number of CONFIRMED final-inspection defects in a time window that ends before the request (the same basis as the fallback ranking FR-22).",
+          "requirements": [
+            "AI-02",
+            "AI-10",
+            "AI-13",
+            "AI-14",
+            "FR-22"
+          ],
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          },
+          "inputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "item_type_codes",
+              "result_code"
+            ],
+            "properties": {
+              "item_type_codes": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 40,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "result_code": {
+                "type": "string",
+                "maxLength": 20
+              },
+              "window_days": {
+                "type": "integer",
+                "minimum": 30,
+                "maximum": 730,
+                "default": 365
+              }
+            }
+          },
+          "outputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "result_code",
+              "window_start",
+              "window_end",
+              "basis",
+              "rows"
+            ],
+            "properties": {
+              "result_code": {
+                "type": "string"
+              },
+              "window_start": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "window_end": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "basis": {
+                "const": "CONFIRMED_FINAL_DEFECTS"
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "item_type_code",
+                    "confirmed_defects"
+                  ],
+                  "properties": {
+                    "item_type_code": {
+                      "type": "string"
+                    },
+                    "confirmed_defects": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "data_source": "Per-request snapshot table copied from v_mcp_final_defect_facts (confirmed defects of stage FINAL, cancelled records excluded); aggregated counts only",
+          "validation": [
+            "every item type belongs to the composition of the scoped product",
+            "the result code is the code of the scoped attempt",
+            "window_end <= request time; in evaluation runs window_end <= start of the evaluation period (AI-14)"
+          ],
+          "errors": [
+            "SCOPE_VIOLATION",
+            "UNKNOWN_ITEM_TYPE",
+            "TOKEN_EXPIRED",
+            "CALL_LIMIT_REACHED",
+            "TOKEN_INVALID",
+            "INVALID_ARGUMENTS",
+            "SNAPSHOT_UNAVAILABLE"
+          ],
+          "audit": "One tool_call_log row (ENT-27)"
+        }
+      ],
+      "not_exposed": [
+        {
+          "name": "inspector free text (symptom, note)",
+          "reason": "Both tested models followed commands written in the note (TASK 09, docs/stage-02/13-model-evaluation.md §5). No tool returns the text, the snapshot does not hold it, and the view v_mcp_test_attempt does not read it (D-121)."
+        },
+        {
+          "name": "get_evidence_record",
+          "reason": "Evidence references are resolved by the recommendation gateway (check V6) against the context snapshot. A generic record-fetch tool would let the model read any record and would widen its data access (D-81)."
+        },
+        {
+          "name": "create_recommendation_draft",
+          "reason": "Named as the only write tool in AI-13 (Stage 1, preliminary names). Dropped: the model returns the draft to the harness, and FC-12 validates and stores it, so the agent needs no write tool at all (D-81, proposed amendment of AI-13)."
+        },
+        {
+          "name": "run_sql / execute_query",
+          "reason": "Unrestricted SQL is never offered (TASK 07 §10)."
+        },
+        {
+          "name": "shell / filesystem / http_fetch",
+          "reason": "No code execution, file or network tools: the agent only reads three data sets and returns JSON."
+        },
+        {
+          "name": "any status-changing operation",
+          "reason": "Status changes, findings, defects, requests, serial numbers and documents are human-authorised operations of the deterministic core (AI-04, CP-05)."
+        }
+      ]
+    }
+  ],
+  "integration_principle": {
+    "statement": "N×M → N+M: with a standard protocol each agent client implements MCP once and each data source is wrapped by one MCP server once, instead of one custom adapter per (client, source) pair.",
+    "hypothetical_example": "Hypothetical, not measured for this workshop: 3 agent clients × 4 data sources = 12 point-to-point adapters; with MCP, 3 client integrations + 4 servers = 7 components. For the educational prototype N = 1 and M = 1, so MCP gives no reduction in count; it is chosen for the standard contract, the permission and logging boundary, and the possibility of replacing the model provider (docs/stage-02/08-mcp-integration.md §6)."
+  }
+}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Решение по рекомендации{% endblock %}
+{% block body %}
+<h1>Решение человека по рекомендации</h1>
+<p class="muted">Экран 4 из 7 (UI-04, решение человека) · запрос {{ v.request_id }} · изделие {{ v.product.product_id }}</p>
+{% if not r %}
+  <div class="card err-card">Рекомендация не найдена в этом запросе.</div>
+{% elif v.stale %}
+  <div class="flash err">Рекомендация устарела: диагностический случай изменился. Решение по ней не принимается — запросите новую.</div>
+{% elif v.decision %}
+  <div class="flash ok">По этому запросу решение уже принято: {{ v.decision.decision | tr(L.DECISION) }}.</div>
+{% elif decision == 'REJECT' %}
+  <form method="post" action="/requests/{{ v.request_id }}/decision" class="card">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="rec" value="{{ r.recommendation_id }}">
+    <input type="hidden" name="decision" value="REJECT">
+    <p>Вы отклоняете {{ 'рекомендацию ИИ' if r.source == 'AI' else 'резервное ранжирование' }} {{ r.recommendation_id }}. Статус изделия, заключения и дефекты не изменяются (FR-21).</p>
+    <label>Комментарий <input name="comment" maxlength="300"></label>
+    <button class="secondary">Отклонить рекомендацию</button> <a href="/requests/{{ v.request_id }}">Отмена</a>
+  </form>
+{% elif cand %}
+  <form method="post" action="/requests/{{ v.request_id }}/decision" class="card">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="rec" value="{{ r.recommendation_id }}">
+    <input type="hidden" name="decision" value="ACCEPT_FOR_CHECK"><input type="hidden" name="rank" value="{{ cand.rank }}">
+    <p>Кандидат ранга {{ cand.rank }} из {{ 'рекомендации ИИ' if r.source == 'AI' else 'резервного ранжирования' }}:
+       <span class="badge suspected">{{ cand.item_id }}</span> {{ cand.item_type_code }} · {{ cand.item_type_code | tr(L.ITEM_TYPE) }}</p>
+    {% if r.source == 'AI' %}
+      {% if v.fallback.candidates and cand.item_id != v.fallback.candidates[0].item_id %}
+      <p>Резервное ранжирование предлагает проверить первым другой экземпляр: {{ v.fallback.candidates[0].item_id }}
+        ({{ v.fallback.candidates[0].item_type_code | tr(L.ITEM_TYPE) }}).</p>
+      {% endif %}
+    {% endif %}
+    <div class="flash info"><b>Принять к проверке — это НЕ дефект.</b> Решение только фиксирует, какой экземпляр вы проверите первым.
+      Статус изделия, заключения и дефекты не изменяются. Дефект появится только после вашей физической проверки:
+      заключение с доказательствами (шаг 1) и отдельное подтверждение (шаг 2).</div>
+    <label>Комментарий <input name="comment" maxlength="300" placeholder="например: проверить накопитель первым"></label>
+    <button>Принять к проверке</button> <a href="/requests/{{ v.request_id }}">Отмена</a>
+  </form>
+{% else %}
+  <div class="card err-card">Кандидат не найден.</div>
+{% endif %}
+{% include "_legend.html" %}
+{% endblock %}

@@ -1,0 +1,130 @@
+$ /usr/local/bin/python3 validation/scripts/reference_model.py
+started 2026-12-12T01:48:31+03:00
+
+Q1 PASS  Дефект входного контроля без изделия
+     ok  ACS-03 · AC-09: defect stage=входной контроль, product=None, invoice=N-1, basis=O-1
+     ok  ACS-26 · AC-11: RPT-03 X={'total': 1, 'входной контроль': 1, 'выходной контроль': 0}, RPT-02 computers=0
+     ok  ACS-46: second transfer rejected by FR-13; RPT-03 unchanged
+Q2 PASS  N изделий на одно основание
+     ok  ACS-27 · AC-01: PT-02 N=3 → products ['Z-1/P1', 'Z-1/P2', 'Z-1/P3']
+     ok  ACS-38 · AC-02: PT-01 N=2 → products ['O-2/P1', 'O-2/P2']
+     ok  FR-31 (N ≥ 1): N=0 rejected by FR-31
+     ok  AC-04 (N = 0, −1, 2,5): rejections: ['FR-31', 'FR-31', 'FR-31']
+     ok  AC-03 (N = 1): N=1 → ['O-1x/P1']
+Q3 PASS  Повторные тесты не дублируют сборку
+     ok  ACS-36 · AC-20: after failed retest: status=На диагностике, assemblies=2
+     ok  ACS-28 · AC-14 · AC-42: RPT-01 main=2, first success=2, serials=2; assembler of P1=S1
+     ok  BR-05 · AC-13 (вторая запись о сборке): second assembly of P1 rejected by BR-05
+     ok  ACS-20 · AC-41: RPT-01 total=5 by type={'PT-01': 3, 'PT-02': 2}; P9 counted=False
+Q4 PASS  Рекомендация ИИ ≠ подтверждённый дефект
+     ok  BR-13 · AC-54 (решение не меняет учёт): defects before/after decision: 0/0; status unchanged
+     ok  BR-17 · AC-24 (рекомендация ≠ доказательство): defect from recommendation rejected by BR-17
+     ok  ACS-29 · AC-22: defects=0, status=На диагностике, RPT-03 rows=0
+     ok  ACS-30 · AC-21: finding without evidence rejected by BR-17; defects=0
+     ok  ACS-16 · AC-23: defect D4: product=O-1/P1, attempt=1, finding=F3, recommendation=R1
+     ok  ACS-17 · AC-46 · AC-53: invalid AI answer → source=резервное ранжирование; rejection logged=True
+Q5 PASS  Ручная диагностика без ИИ
+     ok  ACS-35 · AC-56: AI enabled=False, available=True → резервное ранжирование (режим без ИИ); BP-05 ended in «Тест пройден — ожидает серийного номера»
+     ok  ACS-18 · AC-51: AI enabled=True, available=False → резервное ранжирование (режим без ИИ); BP-05 ended in «Тест пройден — ожидает серийного номера»
+Q6 PASS  Гарантийный талон после отпуска
+     ok  ACS-44 · AC-35: handover without serial rejected by BR-10
+     ok  ACS-21 · AC-38: warranty before handover rejected by BR-11
+     ok  ACS-13 · AC-34: after handover: «Отпущен — ожидает оформления гарантийного талона»
+     ok  ACS-33 · AC-67: closing without warranty rejected by BR-18; awaiting list=['O-1/P1']
+     ok  ACS-12 · AC-66: incomplete data rejected by BR-11
+     ok  ACS-37 · AC-39: after warranty: «Завершён»
+     ok  Порядок BP-07 → BP-08: handover 2026-11-13 ≤ warranty 2026-11-14
+Q7 PASS  Три обязательных отчёта
+     ok  ACS-14 · AC-68: RPT-02 = {'S1': {'computers': 2, 'attempts': 3}, 'S2': {'computers': 0, 'attempts': 0}}
+     ok  ACS-15 · AC-69: RPT-03 = [('X', 3), ('Y', 1)]
+     ok  Покрытие RPT-01 … RPT-03: report computations in scenarios: {'RPT-01': 3, 'RPT-02': 2, 'RPT-03': 7}
+Q8 PASS  Проверки заменяющего экземпляра (BR-08)
+     ok  ACS-08 · AC-27: not an allowed analog → BR-08(2)
+     ok  ACS-31 · AC-29: allocated to P2 → BR-08(4)
+     ok  ACS-32 · AC-28: no incoming control → BR-08(3)
+     ok  ACS-47 · AC-26: no transfer invoice → BR-08(1)
+     ok  ACS-07 · AC-25 · AC-30: E4 → O-1/P1; removed instance «Изъят — неисправен»; product «Ожидает повторного теста»
+     ok  ACS-42: transfer recorded; RPT-03 unchanged
+Q9 PASS  Серийный номер: только после успешного теста, уникален
+     ok  ACS-24 · AC-32: P1 serial=N1, status «Серийный номер присвоен — ожидает отпуска»
+     ok  ACS-09 · AC-31: duplicate N1 rejected by BR-07; attempt logged
+     ok  ACS-10 · AC-19: serial after failed attempt rejected by BR-06
+Q10 PASS  Незавершённая диагностика: приостановка, ожидание замены, основание повторного теста
+     ok  ACS-49 · AC-59: retest without a retest basis rejected by BR-21
+     ok  ACS-52 · AC-61: suspension without reason rejected by FR-42
+     ok  ACS-48 · AC-60: status «Диагностика приостановлена», reason «нужен осциллограф»
+     ok  AC-62 (находка при приостановке): finding rejected by BR-23
+     ok  AC-55 (рекомендация при приостановке): recommendation rejected by BR-23; AI not called
+     ok  BR-23 (попытка и основание повтора при приостановке): attempt rejected by BR-23; retest basis rejected by BR-23
+     ok  ACS-50 · AC-63: resumed; suspension 46.0 h
+     ok  ACS-51 · AC-64: unresolved list: [('O-1/P1', 'Ожидает замены комплектующего', 'Q3', 72.0), ('O-1/P2', 'Диагностика приостановлена', 'ждём специалиста', 69.0)]
+     ok  BR-21 · FR-09 (ожидание замены — повторного теста нет): retest while awaiting a part rejected by FR-09
+     ok  ACS-55 · AC-73: attempt 2 cites J2 («исправление ошибки испытательной установки или методики», finding F1); attempt 1 kept; RPT-02 S1 = {'computers': 1, 'attempts': 1}; FPY = 0.0 %
+     ok  AC-74 (основание без находки): basis without a finding rejected by BR-21
+     ok  AC-74 (второй повтор подряд): second consecutive repeat rejected by BR-21; product stays «На диагностике»
+     ok  BR-06 (разрешённый повтор не обходит проверку): serial number rejected by BR-06
+     ok  BR-25 (основание открыто, пока не все N изделий «Завершён»): no product «Создано — ожидает сборки», O-1/P2 suspended: fulfilment rejected by BR-25, authorisation stays «Сверено — готово к входному контролю»; after resumption and completion of O-1/P2: «Выполнено»
+Q11 PASS  Правила отчётов: границы периода, импорт, дедупликация, идентичность экземпляра
+     ok  AC-43 (границы периода): November RPT-01 products: ['O-1/P1']
+     ok  ACS-53 · AC-44: RPT-01=2; duplicates=[('сборка', 'O-3/P1')]; accepted=[('сборка', 'P7')]
+     ok  BR-22 (повторная загрузка того же файла): second load: duplicates=[('сборка', 'P7')]
+     ok  ACS-19 · AC-45: file rejected by FR-26; RPT-01 stays 2
+     ok  ACS-54 · AC-70: RPT-03 Кабель=1; duplicates=[('дефект', 'K1')]
+     ok  FR-45 (сопоставление по серийному номеру производителя): RAM=2 (1 native + 1 new imported); row without identity rejected by FR-26
+Q12 PASS  KPI на синтетическом наборе (doc 07) и нулевые знаменатели
+     ok  KPI-01 (синтетика): model=6, hand=6
+     ok  KPI-02 (синтетика): model=86.8, hand=86.8
+     ok  KPI-03 (синтетика): model=57.14, hand=57.14
+     ok  KPI-04 (синтетика): model=4.76, hand=4.76
+     ok  KPI-05 RAM (синтетика): model=28.57, hand=28.57
+     ok  KPI-05 SSD (синтетика): model=14.29, hand=14.29
+     ok  KPI-05 PSU (синтетика): model=0.0, hand=0.0
+     ok  KPI-06 (синтетика): model=25.0, hand=25.0
+     ok  KPI-07 (синтетика): model=32.25, hand=32.25
+     ok  KPI-08 (синтетика): model=8.0, hand=8.0
+     ok  KPI-09 (синтетика): model=60.0, hand=60.0
+     ok  KPI-07 приостановка и открытые эпизоды: suspended=46.0 h, open=0
+     ok  KPI-08 / KPI-09 открытые случаи: awaiting warranty=1, open requests=1
+     ok  KPI-05 порог n_min: denominator 7 < n_min 20
+     ok  Отчёты на синтетике (doc 07 §4.4): RPT-01=6 {'PT-01': 2, 'PT-02': 4}; RPT-02={'S1': {'computers': 2, 'attempts': 2}, 'S2': {'computers': 1, 'attempts': 2}}; RPT-03={'RAM': 3, 'SSD': 1}
+     ok  FR-43 на конец периода: [('O2/P3', 'Ожидает замены комплектующего')]
+     ok  Нулевой знаменатель → «нет данных»: KPI-02 … KPI-09 = None on an empty period; KPI-01 = 0
+Q13 PASS  Метрики ИИ на синтетическом наборе (doc 10) и политика включения AI-16
+     ok  AIM-01 (синтетика): model=0.4, hand=0.4
+     ok  AIM-02 (синтетика): model=0.5, hand=0.5
+     ok  AIM-03 (синтетика): model=0.1, hand=0.1
+     ok  AIM-04 (синтетика): model=0.1, hand=0.1
+     ok  AIM-05 (синтетика): model=0.6, hand=0.6
+     ok  AIM-06 (синтетика): model=0.2, hand=0.2
+     ok  AIM-07 (синтетика): model=0.9375, hand=0.9375
+     ok  AIM-08 (синтетика): model=0.7692, hand=0.7692
+     ok  AIM-09 (синтетика): model={'p95': 9.0, 'timeouts': 0.1}, hand={'p95': 9.0, 'timeouts': 0.1}
+     ok  AIM-10 (синтетика): model=0.1667, hand=0.1667
+     ok  AIM-11 (синтетика): model={'top1': 0.5, 'top3': 0.8}, hand={'top1': 0.5, 'top3': 0.8}
+     ok  Резервное ранжирование (синтетика): {'top1': 0.2, 'top3': 0.9}
+     ok  Тождества AIM (§18.1): AIM-02 + AIM-03 = AIM-05; AIM-05 + AIM-04 + AIM-06 + T/N = 1
+     ok  Отказы остаются в знаменателе: AIM-01 over N = 0.4; top-1 over answered only = 0.6667 (reported only with AIM-05)
+     ok  AI-16 на синтетике: ИИ не включается (Г0, Г1, Г2, Г3, Г5 не выполнены; Г4 выполнен): {'Г0 данные: реальные размеченные случаи, N ≥ 200': False, 'Г1 AIM-06 ≤ 0,02 и AIM-07 ≥ 0,98': False, 'Г2 AIM-09: p95 ≤ 15 с, тайм-ауты ≤ 0,02': False, 'Г3 AIM-08 ≥ 0,80': False, 'Г4 AIM-11 top-1 ≥ резерв top-1 − 0,02': True, 'Г5 улучшение top-3: запас ≥ 0,05, RER ≥ 0,25, p ≤ 0,05': False}; {'запас улучшения': 0.1, 'RER': -1.0, 'b': 0, 'c': 1, 'p': 1.0}
+     ok  Прежнее правило «+10 п. п.» требовало бы AIM-02 ≥ 1,0 при top-3 резерва 0,9: required AIM-02 = 1.0
+     ok  Г5: запас улучшения 0,04 < 0,05 — классический вариант предпочтителен: {'запас улучшения': 0.04, 'вывод': 'резерв почти не ошибается: классический вариант предпочтителен'}
+     ok  Г5 выполним при достаточном запасе (синтетические числа): {'запас улучшения': 0.4, 'RER': 0.5, 'b': 12, 'c': 2, 'p': 0.0065}
+Q14 PASS  Повторные и ошибочные операции (дополнительные AC)
+     ok  AC-33 (повторное присвоение тому же изделию): rejected by BR-07
+     ok  AC-36 (чужой отдел-получатель): rejected by BR-10
+     ok  AC-37 (повторный отпуск): rejected by BR-10
+     ok  AC-40 (повторный талон): rejected by BR-11
+     ok  ACS-06 · AC-18 (три постусловия EARS-06): status «На диагностике»; serial rejected by BR-06; confirmed defects of P2: 0
+     ok  AC-72 (ИИ доступен — резерв не подменяет ответ): source=ИИ, candidates=['O-1-RAM-2']
+Q15 PASS  Время события и время регистрации: границы периода, поздние, исправленные и импортированные записи
+     ok  AC-43 (граница периода и позднее отражение): Nov ['O-1/P1'] (late ['O-1/P1']), Dec ['O-1/P2']
+     ok  BR-24 (время события позже регистрации): event after registration rejected by BR-24
+     ok  BR-24 (нет времени события): missing event time rejected by BR-24
+     ok  BR-24 (исправление времени события с причиной и аудитом): no reason → BR-24; after correction Nov ['O-1/P1'], Dec []; audit ('2026-12-01 09:00', '2026-11-30 22:40')
+     ok  BR-24 · FR-45 (историческая строка импорта — по дате события): Oct ['H-1'], Dec []; recorded_at 2026-12-02 11:00
+     ok  BR-24 · FR-26 (строка импорта без даты события — файл отклонён): row without event date → file rejected by FR-26; nothing loaded; upload time not substituted
+     ok  BR-24 · FR-26 (оценочная и неполная дата: в периоде с пометкой, без длительностей): estimate without reason → FR-26; Nov ['H-3', 'H-4'], estimated ['H-3'], incomplete ['H-4']; KPI-02 durations exclude both → None
+
+107/107 cases passed
+
+
+exit code 0

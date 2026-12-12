@@ -1,0 +1,63 @@
+@startuml S2-RV-06-sequence
+' Report view of S2-DGM-06 (TASK 09C, D-126): the same order of steps; the core and its database are drawn as one
+' participant, and an action is drawn together with the record that it creates.
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 14
+skinparam dpi 110
+skinparam shadowing false
+skinparam TitleFontSize 15
+skinparam LegendFontSize 13
+skinparam LegendBackgroundColor #DDDDDD
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 250
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #333333
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #333333
+skinparam SequenceLifeLineBorderColor #777777
+skinparam ArrowColor #333333
+' The AI subsystem is shown by its grey band and title only: a border line would cross message labels (final review, 2026-12-12).
+skinparam SequenceBoxBorderColor transparent
+title S2-RV-06. AI-assisted diagnosis of one failed final test\nView of S2-DGM-06 · UML sequence diagram
+autonumber
+hide footbox
+
+actor "Inspector" as INS
+participant "Application: core,\ngateway, database" as APP #E6E6E6
+box "AI subsystem" #F2F2F2
+participant "Agent\nharness" as H
+participant "MCP\nserver" as M
+end box
+participant "Language\nmodel" as L
+
+INS -> APP : failed final test attempt
+APP -> APP : store it; status "Under diagnosis"
+INS -> APP : ask for a recommendation
+APP -> APP : store the fallback ranking (always)
+alt AI switched on, no command-like text in the note
+  APP -> APP : write the data of this case\nwithout free text; sign the token
+  APP -> H : request and token (15 s)
+  loop at most 4 tool calls
+    H -> M : read-only call
+    M --> H : data of this case
+  end
+  H -> L : instruction and data
+  L --> H : JSON answer
+  H --> APP : answer and call trace
+  APP -> APP : checks V1 … V9; compare the two\ncall logs; store the outcome
+else AI not asked
+  APP -> APP : store the reason
+end
+APP --> INS : candidates "suspected, not\nconfirmed" and the ranking,\nor only the ranking
+INS -> APP : accept a part for checking,\nor reject (decision only)
+INS -> INS : physical check
+INS -> APP : finding with evidence
+opt component defect confirmed
+  INS -> APP : confirm the defect\nin a separate step
+  APP -> APP : store the defect; it refers\nonly to this human finding
+end
+legend bottom
+  The AI diagnostic assistant only proposes; a human confirms the defect.
+  Complete model: S2-DGM-06.
+endlegend
+@enduml

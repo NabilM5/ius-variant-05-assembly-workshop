@@ -1,0 +1,15 @@
+$ /usr/local/bin/python3 validation/scripts/validator_exit_regression.py
+started 2026-12-11T18:55:39+03:00
+
+OK   case 1: baseline (no change): exit 0 (expected 0); marker found: 'RESULT:'; RESULT: 147 PASS / 0 FAIL — exit 0
+OK   case 2: spec loses section «## 22.»: exit 1 (expected 1); marker found: 'FAIL S1 '; RESULT: 146 PASS / 1 FAIL — exit 1
+OK   case 3: constitution deleted: exit 2 (expected 2); marker found: 'VALIDATOR ERROR'; RESULT: VALIDATOR ERROR — exit 2
+OK   case 4: HG-02 reopened while tasks.md exists: exit 1 (expected 1); marker found: 'FAIL X4 '; RESULT: 145 PASS / 2 FAIL — exit 1
+OK   case 5: DRAFT marker left in plan.md after the HG-02 approval: exit 1 (expected 1); marker found: 'FAIL X3 '; RESULT: 146 PASS / 1 FAIL — exit 1
+OK   case 6: HG-02 recorded APPROVED but its quoted approval removed: exit 1 (expected 1); marker found: 'FAIL X1 '; RESULT: 146 PASS / 1 FAIL — exit 1
+OK   case 7: open Plan gate (HG-02 reopened, DRAFT marker back, no tasks.md): exit 0 (expected 0); marker found: 'draft plan prepared for review'; RESULT: 147 PASS / 0 FAIL — exit 0
+OK   case 8: open Plan gate + tasks.md: exit 1 (expected 1); marker found: 'FAIL X4 '; RESULT: 145 PASS / 2 FAIL — exit 1
+8 cases; validator exit codes behave as specified
+
+
+exit code 0

@@ -1,0 +1,36 @@
+2026-12-11 04:03:15 MSK
+
+$ python3 validation/scripts/validate_stage2.py
+FAIL lines: 0
+RESULT: 165 PASS / 0 FAIL — exit 0
+exit 0
+
+$ python3 validation/scripts/validate_hg01.py
+FAIL lines: 0
+RESULT: 147 PASS / 0 FAIL — exit 0
+exit 0
+
+$ python3 validation/scripts/governance_transitions.py
+FAIL lines: 0
+17/17 cases as expected (6 legitimate transitions accepted, 11 illegitimate rejected)
+exit 0
+
+$ python3 validation/scripts/reference_model_mutations.py
+FAIL lines: 0
+27 mutants; all killed by their expected assertion
+exit 0
+
+$ python3 validation/scripts/checks_task04_mutations.py
+FAIL lines: 0
+60 mutants; all detected by their expected check
+exit 0
+
+$ python3 validation/scripts/validator_exit_regression.py
+FAIL lines: 0
+8 cases; validator exit codes behave as specified
+exit 0
+
+$ python3 diagrams/stage-02/tools/gen_from_model.py --check
+FAIL lines: 0
+generated outputs up to date
+exit 0

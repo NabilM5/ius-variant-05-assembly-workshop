@@ -1,0 +1,29 @@
+@startsalt UI-06-decision-log
+' UI-06 — Agent decision history and tool-call log. Stage 2, TASK 07, corrected in TASK 08 (REV-S2-10 identifiers and
+' times; REV-S2-06 error codes; REV-S2-07 real context hash, restricted raw response). PRELIMINARY PROPOSAL. English copy.
+skinparam defaultFontSize 14
+skinparam dpi 110
+title UI-06 — Agent decision history and tool-call log (English presentation copy · SYNTHETIC data)
+{+
+{* <b>AW ICS</b> | Dashboard | Work orders | Tests | Diagnosis | Reports | <b>Decision log</b> | Administration }
+==
+{ State at 2026-11-30 18:00 (synthetic scenario) | Period "2026-11-01 … 2026-11-30" | Source | ^AI^ | Outcome | ^All^ | [Show] | [Export CSV] }
+{#
+<b>Request</b> | <b>Product · attempt</b> | <b>Source</b> | <b>Outcome</b> | <b>Shown</b> | <b>Human decision</b> | <b>Finding</b> | <b>Defect</b>
+REC-1 · 2026-11-06 16:00 | P-2 · A-2-1 | AI | V valid | yes | accepted rank 1, 16:05 (Inspector C) | F-1 defect confirmed, 11-07 10:00 | D-2 (by a human), 11-07 10:05
+<i>REC-5 · 2026-11-18 09:12</i> | <i>P-9 · 1</i> | AI | I invalid: candidate not in product | no → fallback | rejected | F-6 not confirmed | —
+<i>REC-6 · 2026-11-21 14:40</i> | <i>P-11 · 1</i> | AI | T timeout 15 s | no → fallback | fallback rank 2 checked | F-8 assembly error | —
+}
+<i>REC-5 and REC-6 (in italics) exist only on this mock-up, to show outcomes I and T. Every request also stores a FALLBACK record (choose Source: Fallback).</i>
+--
+<b>Tool calls of REC-1</b> (the harness may call only three read-only tools; everything is logged)
+{#
+<b>No.</b> | <b>Tool</b> | <b>Allowed</b> | <b>Arguments (bound to P-2)</b> | <b>Status</b> | <b>Error code</b> | <b>ms</b>
+1 | get_test_result | yes | product P-2, attempt A-2-1 | OK | — | 40
+2 | get_product_components | yes | product P-2 | OK | — | 35
+3 | get_component_failure_statistics | yes | 4 item types, E-BOOT-01 | OK | — | 52
+4 | run_sql | <color:#B00000>no</color> | "UPDATE product …" | DENIED | TOOL_NOT_ALLOWED | 1
+}
+{ Model provider-model (synthetic-1) · prompt diag-prompt-0.1 · contract 1.0 · context SHA-256 5eca68a8… · budget 4 of 4 calls | [Open raw response] (audit role only) }
+}
+@endsalt

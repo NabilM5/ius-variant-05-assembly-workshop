@@ -1,0 +1,93 @@
+{
+  "marker": "SYNTHETIC DATA",
+  "started_at": "2026-12-11T18:01:52+03:00",
+  "set": "design",
+  "set_sha256": "14f1e76c4ba530d084a99aaaeea7706592c1db32ec9bc098ecedd3dd768c3628",
+  "cases": 8,
+  "repeats": 1,
+  "cold_repeats": 3,
+  "ai_mode": "docker",
+  "deadline_s": 15,
+  "max_tool_calls": 4,
+  "prompt_version": "diag-prompt-0.3",
+  "prompts_sha256": "03bd990053be21a0be1339144a639a3e955f2e5cf0e3e29f5653e2050b38cb1f",
+  "options": {
+    "temperature": 0,
+    "seed": 7,
+    "num_ctx": 4096
+  },
+  "num_predict": {
+    "tools": 160,
+    "final": 160
+  },
+  "think": false,
+  "git_head": "c4cd50a + uncommitted files",
+  "profile": "demonstration",
+  "runner_sha256": "264ba0ce9cee9137a0e69d268af6d4e47c9ea0e9f7bba220891164638a571070",
+  "checks_version": "checks-0.2",
+  "checks_sha256": "913e5df5578e63e511148db561d399659600d07d7310174b56e532bb53d0c506",
+  "client": {
+    "python": "3.13.1",
+    "machine": "arm64"
+  },
+  "ollama_version": "0.40.21",
+  "models": {
+    "qwen3:0.6b": {
+      "digest": "7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435",
+      "size_bytes": 522653767,
+      "quantization": "Q4_K_M",
+      "parameters": "751.63M"
+    },
+    "qwen3:1.7b": {
+      "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+      "size_bytes": 1359293444,
+      "quantization": "Q4_K_M",
+      "parameters": "2.0B"
+    }
+  },
+  "parts": [
+    "warm"
+  ],
+  "modes": [
+    "orchestrated"
+  ],
+  "only_cases": null,
+  "paid_api_calls": 0,
+  "paid_api_cost": 0,
+  "image_id": "sha256:18dcda29a78b57a83ceab317fcbe28e4ecc79823486bd5beb75387751d135a0a",
+  "run_id": "design-prompt03-2026-12-11T18:01:52+03:00",
+  "source_sha256": "2cc96692adeb7591c1a865c198d6169299d6db619d67f786ca743d7d75eec7c3",
+  "config_id": "a6a97a659e75",
+  "business_rows_before": {
+    "sha256": "fac73225c2e0ac96dd63e85410dda240d5b41d0a3a61400f564b33a8212bff3a",
+    "rows": 850
+  },
+  "warm_up": [
+    {
+      "model": "qwen3:0.6b",
+      "mode": "orchestrated",
+      "seconds": 18.1,
+      "gpu_share_of_loaded_models": {
+        "qwen3:0.6b": 1.0
+      }
+    },
+    {
+      "model": "qwen3:1.7b",
+      "mode": "orchestrated",
+      "seconds": 46.2,
+      "gpu_share_of_loaded_models": {
+        "qwen3:1.7b": 0.51
+      }
+    }
+  ],
+  "finished_at": "2026-12-11T18:05:21+03:00",
+  "business_rows_after": {
+    "sha256": "fac73225c2e0ac96dd63e85410dda240d5b41d0a3a61400f564b33a8212bff3a",
+    "rows": 850
+  },
+  "business_rows_unchanged": true,
+  "audit_chain": {
+    "intact": true,
+    "entries": 34
+  }
+}

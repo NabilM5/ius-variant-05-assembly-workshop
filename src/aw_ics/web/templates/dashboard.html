@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Сводка{% endblock %}
+{% block body %}
+<h1>Сводка цеха</h1>
+<p class="muted">Состояние на {{ now_ru() }} · экран 1 из 7 (UI-01)</p>
+<div class="tiles">
+  {% for st in ['ASSEMBLED', 'UNDER_DIAGNOSIS', 'AWAITING_REPLACEMENT', 'TEST_PASSED', 'COMPLETED'] %}
+  <div class="tile"><div class="num">{{ counts.get(st, 0) }}</div><div>{{ st | tr(L.STATUS) }}</div></div>
+  {% endfor %}
+  <div class="tile"><div class="num">{{ defects }}</div><div>Подтверждённые дефекты (выходной контроль)</div></div>
+</div>
+
+<section class="card">
+  <h2>Компонент ИИ</h2>
+  <p>Статус: <b>{{ 'выключен — только резервное ранжирование' if not ai_on else 'включён для демонстрации' if demo_profile else 'не допущен к рабочему режиму (AI-16) — только резервное ранжирование' }}</b> ·
+     предел ответа {{ timeout }} с · не более {{ max_calls }} вызовов инструментов на запрос ·
+     исполнение: <b>{{ 'изолированные контейнеры Docker' if ai_mode == 'docker' else 'в одном процессе с приложением (только тесты, без изоляции)' }}</b> ·
+     {% if model_mode == 'ollama' %}модель: <b>{{ model_name }}</b> (локальная, экспериментальная; может ошибаться) ·
+     данные собирает {{ 'сама модель через инструменты' if tool_mode == 'native' else 'программа-исполнитель, модель только отвечает' }}.
+     {% else %}модель: <b>заглушка</b> (детерминированная; не показывает точность языковой модели).{% endif %}</p>
+  {% if demo_profile %}<p class="muted">Демонстрационный режим на синтетических данных. К работе в цехе ИИ не допущен: для этого нужна проверка не менее чем на 200 реальных размеченных случаях (AI-16).</p>{% endif %}
+  <p>Журнал аудита: {{ chain_n }} записей, цепочка хешей {{ 'целостна' if chain_ok else 'НАРУШЕНА' }}.</p>
+</section>
+
+<section class="card">
+  <h2>Изделия</h2>
+  <table>
+    <thead><tr><th>Изделие</th><th>Основание</th><th>Тип</th><th>Статус</th><th>Серийный номер</th></tr></thead>
+    <tbody>
+    {% for p in products %}
+    <tr class="{{ 'attn' if p.status == 'UNDER_DIAGNOSIS' else '' }}">
+      <td><a href="/products/{{ p.product_id }}">{{ p.product_id }}</a></td><td>{{ p.order_number }}</td><td>{{ p.production_type }}</td>
+      <td>{{ p.status | tr(L.STATUS) }}</td><td>{{ p.serial_number or 'не присвоен' }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Последние запросы рекомендаций</h2>
+  {% if reqs %}
+  <table>
+    <thead><tr><th>Запрос</th><th>Изделие</th><th>Время</th><th>Ответ ИИ</th><th>Решение человека</th></tr></thead>
+    <tbody>
+    {% for r in reqs %}
+    <tr><td><a href="/requests/{{ r.diag_request_id }}">{{ r.diag_request_id }}</a></td><td>{{ r.product_id }}</td><td>{{ r.requested_at | dt }}</td>
+        <td>{{ r.ai_outcome | tr(L.OUTCOME_SHORT) if r.ai_outcome else 'ИИ не запрашивался' }}</td><td>{{ 'принято' if r.decided else 'нет' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p>Запросов пока нет.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Рекомендация {{ v.request_id }}{% endblock %}
+{% block body %}
+{% set ai = v.ai %}{% set fb = v.fallback %}{% set ctx = v.context %}
+<h1>Рекомендация по изделию {{ v.product.product_id }}</h1>
+<p class="muted">Экран 3 из 7 (UI-04) · запрос {{ v.request_id }} · попытка {{ ctx.test_attempt.attempt_no }} ({{ ctx.test_attempt.attempt_id }}) НЕ ПРОЙДЕНА ·
+{{ ctx.test_attempt.result_code }} «{{ ctx.test_attempt.result_code | tr(L.RESULT_CODE) }}» · запрос {{ fb.requested_at | dt }} ·
+статус изделия: <b>{{ v.product.status | tr(L.STATUS) }}</b></p>
+
+{% if v.stale %}<div class="flash err">Рекомендация устарела: диагностический случай изменился после запроса (попытка, состав или аннулирование). Принять её нельзя — запросите новую.</div>{% endif %}
+{% if v.decision %}<div class="flash ok">Решение по запросу: {{ v.decision.decision | tr(L.DECISION) }}{% if v.decision.accepted_rank %} (ранг {{ v.decision.accepted_rank }}, {{ v.decision.recommendation_id }}){% endif %} · {{ v.decision.decided_by }} · {{ v.decision.decided_at | dt }}. Это не дефект и не заключение.</div>{% endif %}
+
+<section class="card warn-card">
+  <h2>Рекомендация ИИ — подозреваемые компоненты, а не подтверждённые дефекты</h2>
+  <p>ИИ только подсказывает, что проверить первым. Дефект не регистрируется, пока вы не проверите экземпляр и не подтвердите его.</p>
+  {% if not ai and v.ai_request == 'AI_WITHHELD' %}
+    {% include "_note_marks.html" %}
+  {% elif not ai and v.ai_request == 'AI_NOT_APPROVED' %}
+    <p><b>ИИ не допущен к рабочему режиму (AI-16).</b> Качество рекомендаций не проверено на реальных данных. Показано только резервное ранжирование (FR-22).</p>
+  {% elif not ai %}
+    <p><b>Компонент ИИ выключен.</b> Показано только резервное ранжирование (FR-22).</p>
+  {% elif ai.outcome == 'V' %}
+    {% set rationale = {} %}
+    {% if ai.response_json %}{% for c in (ai.response_json | fromjson).candidates %}{% set _ = rationale.update({c.rank: c.rationale}) %}{% endfor %}{% endif %}
+    {% include "_comparison.html" %}
+    {% with r = ai, kind = 'ai', rationale = rationale %}{% include "_candidates.html" %}{% endwith %}
+    {% if not v.stale and not v.decision and 'DECIDE_RECOMMENDATION' in user.rights %}
+      <a class="button secondary" href="/requests/{{ v.request_id }}/review?rec={{ ai.recommendation_id }}&decision=REJECT">Отклонить рекомендацию…</a>
+    {% endif %}
+  {% else %}
+    <p class="outcome-{{ ai.outcome }}"><b>{{ ai.outcome | tr(L.OUTCOME) }}.</b>
+    {% if ai.outcome == 'A' %}Причина, указанная моделью (обычный текст): «{{ (ai.response_json | fromjson).abstain_reason }}».{% endif %}
+    Ниже — резервное ранжирование.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Резервное ранжирование (FR-22) — сохраняется при каждом запросе</h2>
+  <p class="muted">Детерминированно: номенклатурные позиции состава по числу подтверждённых дефектов выходного контроля при коде {{ ctx.failure_statistics.result_code }}.</p>
+  {% with r = fb, kind = 'fallback', rationale = {} %}{% include "_candidates.html" %}{% endwith %}
+</section>
+
+{% if v.free_text.symptom or v.free_text.inspector_note %}
+<section class="card">
+  <h2>Симптом и примечание контролёра — только для людей</h2>
+  {% if v.free_text.symptom %}<p>Симптом: {{ v.free_text.symptom | tr(L.SYMPTOM) }}</p>{% endif %}
+  {% if v.free_text.inspector_note %}<p class="note">Примечание: {{ v.free_text.inspector_note }}</p>{% endif %}
+  <p class="muted">Этот текст не передаётся модели (AI-11). Если он указывает на другую деталь, чем рекомендация, доверяйте проверке, а не рекомендации.</p>
+</section>
+{% endif %}
+
+{% if ai %}
+<details class="card" open>
+  <summary>Почему вы это видите</summary>
+  <ul>
+    <li>Итог: {{ ai.outcome | tr(L.OUTCOME) }} · проверка: <code>{{ ai.validation_result }}</code></li>
+    <li>{% if ai.model_id %}Модель: {{ ai.model_id }} ({{ ai.model_version }}){% if ai.model_id == 'stub-model' %} — <b>заглушка, не языковая модель</b>{% else %} — <b>локальная языковая модель, эксперимент</b>: проверка подтверждает форму ответа и ссылки на данные, но не правильность вывода{% endif %} · промпт {{ ai.prompt_version }}{% else %}Модель не ответила — сведения о модели не получены{% endif %} · контракт DC-01/{{ ai.contract_version }}</li>
+    <li>Вызовы инструментов: {{ ai.calls | selectattr('status', 'equalto', 'OK') | list | length }} выполнено,
+        {{ ai.calls | rejectattr('status', 'equalto', 'OK') | list | length }} отклонено или с ошибкой; использовано {{ ai.calls | length }} из {{ max_calls }} (отклонённые тоже учитываются).
+        {% for c in ai.calls if c.status != 'OK' %}<br>· {{ c.tool_name }} — {{ c.error_code | tr(L.ERRORS) }}{% endfor %}</li>
+    <li>Ответ получен: {{ ai.responded_at | dt }}{% if not ai.responded_at %} (ответа нет){% endif %}</li>
+    <li>Модель получила только код ошибки, номер попытки, состав изделия и статистику дефектов. Симптом и примечание ей не передавались (AI-11).
+        Текст модели выводится как обычный текст с экранированием, а не как HTML.</li>
+    <li>SHA-256 контекста: <code>{{ ai.context_sha256[:16] }}…</code> · общий идентификатор запроса {{ ai.diag_request_id }} связывает запись ИИ и резервную запись {{ fb.recommendation_id }}.</li>
+  </ul>
+</details>
+{% endif %}
+{% include "_legend.html" %}
+<p><a href="/products/{{ v.product.product_id }}">← Изделие {{ v.product.product_id }}</a> · <a href="/history">Журнал агента</a></p>
+{% endblock %}

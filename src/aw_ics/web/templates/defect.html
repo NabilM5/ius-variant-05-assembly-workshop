@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Подтверждение дефекта{% endblock %}
+{% block body %}
+<h1>Шаг 2 — подтверждение физического дефекта (FR-11)</h1>
+<p class="muted">Экран 6 из 7 (UI-05, отдельное подтверждение) · изделие {{ p.product_id }} · статус {{ p.status | tr(L.STATUS) }}</p>
+<section class="card">
+  <h2>Основание: заключение {{ f.finding_id }} <span class="badge finding">Заключение зарегистрировано</span></h2>
+  <table>
+    <tr><th>Проверенный экземпляр</th><td>{{ f.checked_item_id or f.checked_unit }}{% if item %} · {{ item.item_type_code | tr(L.ITEM_TYPE) }}{% endif %}</td></tr>
+    <tr><th>Итог</th><td>{{ f.outcome | tr(L.FINDING) }}</td></tr>
+    <tr><th>Доказательства</th><td class="note">{{ f.evidence }}</td></tr>
+    <tr><th>Автор, время проверки</th><td>{{ f.author_id }} · {{ f.occurred_at | dt }} (зарегистрировано {{ f.recorded_at | dt }})</td></tr>
+    <tr><th>Связанная рекомендация</th><td>{{ f.recommendation_id or '—' }} (только информация; основанием не является)</td></tr>
+  </table>
+</section>
+{% if d %}
+  <div class="card defect-card"><h2><span class="badge defect">Подтверждённый дефект {{ d.defect_id }}</span></h2>
+    <p>Экземпляр {{ d.item_id }} · этап: {{ d.stage | tr(L.STAGE) }} · подтвердил {{ d.confirmed_by }} · {{ d.occurred_at | dt }}.
+    Запись нельзя изменить; её можно только аннулировать с указанием причины (NFR-17).</p>
+    <p class="muted">Далее: заявка на замену (FR-12) — вне объёма прототипа.</p></div>
+{% elif f.cancellation_id %}
+  <div class="card err-card">Заключение аннулировано и не может быть основанием дефекта.</div>
+{% elif f.outcome != 'COMPONENT_DEFECT_CONFIRMED' %}
+  <div class="card err-card">Итог заключения — «{{ f.outcome | tr(L.FINDING) }}». Дефект подтверждается только по итогу «дефект комплектующего подтверждён» (BR-17).</div>
+{% else %}
+  <form method="post" action="/findings/{{ f.finding_id }}/defect" class="card defect-card">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p><b>Будет создан ПОДТВЕРЖДЁННЫЙ ФИЗИЧЕСКИЙ ДЕФЕКТ экземпляра {{ f.checked_item_id }} на этапе выходного контроля.</b></p>
+    <p>Основание: ваше заключение {{ f.finding_id }} «дефект комплектующего подтверждён» с доказательствами. Рекомендация ИИ основанием НЕ является.
+       Запись нельзя изменить; её можно только аннулировать с указанием причины (NFR-17).</p>
+    <button class="danger">Подтвердить дефект</button> <a href="/products/{{ p.product_id }}">Отмена</a>
+  </form>
+{% endif %}
+{% include "_legend.html" %}
+<p><a href="/products/{{ p.product_id }}">← Изделие {{ p.product_id }}</a></p>
+{% endblock %}

@@ -1,0 +1,46 @@
+@startuml S2-DGM-01-c4-system-context
+' S2-DGM-01 — C4 level 1 (System Context). Stage 2, TASK 07, corrected in TASK 08 (REV-S2-10). PRELIMINARY PROPOSAL (TG-S1 pending).
+' Notation: C4 model (Simon Brown), PlantUML standard library C4 (local). Not UML.
+' Departments are organisational actors (external information partners, not users of the ICS; spec §6, D-25). No software
+' system of theirs is confirmed by the case (OQ-10), so they are drawn as external persons, not as systems (REV-S2-10).
+' The test equipment is a mechanism of physical testing, not an external system (spec §6, A-15). The AI assistant is INSIDE the system.
+!include <C4/C4_Context>
+LAYOUT_TOP_DOWN()
+SHOW_PERSON_OUTLINE()
+skinparam defaultFontSize 14
+skinparam dpi 110
+
+title S2-DGM-01 — System context of the AW ICS (C4 level 1)\n<size:12>PRELIMINARY PROPOSAL · the same context applies to the full system and to the educational prototype</size>
+
+Person(asm, "Assembler", "ACT-01: records primary assembly; installs replacement items")
+Person(ins, "Inspector-tester", "ACT-02: incoming inspection, final test, diagnosis; decides on recommendations; records findings")
+Person(fore, "Workshop foreman", "ACT-03: work orders, transfer notes, replacements, serial numbers, handover, warranty cards, reports")
+Person(adm, "System administrator", "ACT-10: users, roles, master data")
+Person(mgmt, "Workshop / company management", "ACT-11: production jobs (PT-02), reports RPT-01 … RPT-03")
+
+System(aw, "AW ICS — assembly workshop information and control system", "Records the workshop process BP-01 … BP-10; computes RPT-01 … RPT-03 and KPI-01 … KPI-09; contains the recommending AI diagnostic assistant (ACT-09), which only proposes")
+
+Person_Ext(wh, "Warehouse (department)", "ACT-04, organisational actor: issues transfer notes (DOC-02); receives discrepancy notifications and replacement requests")
+Person_Ext(rej, "Rejects department (warranty service)", "ACT-05, organisational actor: receives faulty items and the transfer records")
+Person_Ext(retail, "Retail sales department", "ACT-06, organisational actor: issues PT-01 orders (DOC-01); receives computers, the order form (DOC-03) and warranty cards (DOC-04)")
+Person_Ext(whole, "Wholesale and dealer department", "ACT-07, organisational actor: the same as retail sales")
+System_Ext(xls, "Operational spreadsheet files", "DOC-08: files, not an integrated system; historical and operational data for the reports (XLSX / CSV by template)")
+System_Ext(llm, "Model provider", "Deterministic stub (tests), local Ollama model (real-model mode), or an external provider only after authorisation (D-90)")
+
+Rel(asm, aw, "Records assembly and installation", "Web UI")
+Rel(ins, aw, "Records tests, findings; requests and decides on recommendations", "Web UI")
+Rel(fore, aw, "Registers orders, notes, replacements, serials, handovers, cards; builds reports", "Web UI")
+Rel(adm, aw, "Maintains users, roles, master data", "Web UI")
+Rel(mgmt, aw, "Issues production jobs; reads reports", "Web UI")
+Rel(wh, aw, "Transfer notes (entered by the foreman)", "paper DOC-02 → data entry")
+Rel(aw, wh, "Discrepancy notifications, replacement requests", "electronic record; method: OQ-10")
+Rel(aw, rej, "Transfer records of faulty items", "electronic record (ENT-13)")
+Rel(retail, aw, "PT-01 orders (entered by the foreman)", "DOC-01")
+Rel(aw, retail, "Order form with serial numbers, warranty cards", "printable PDF DOC-03, DOC-04")
+Rel(whole, aw, "PT-01 orders (entered by the foreman)", "DOC-01")
+Rel(aw, whole, "Order form with serial numbers, warranty cards", "printable PDF DOC-03, DOC-04")
+Rel(xls, aw, "Spreadsheet import", "file upload")
+Rel(aw, llm, "Tool definitions and sanitised case data without personal data; returns tool requests and a draft JSON recommendation", "chat API via the model relay")
+
+SHOW_LEGEND()
+@enduml

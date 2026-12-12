@@ -1,0 +1,40 @@
+$ /usr/local/bin/python3 tools/report/check_report.py --doc stage2 --lang en
+started 2026-12-12T01:49:35+03:00
+
+== stage2 report, en: docs/stage-02/report/Variant_05_Stage_2_Report_EN.pdf
+PASS MD internal references resolve — figures 10, tables 19, appendices , sections 11
+PASS MD narrative counts match the specification — FR 46, NFR 17, EARS 15, AC 74, KPI 9, AI 18, AIM 11, UR 15, ACS 55, BR 25, BG 5, ARCH 10, SC 6, CP 7
+INFO PDF pages — 24 pages: 24 portrait, 0 landscape
+PASS PDF page numbers (none on the title page; page N shows N)
+PASS PDF fonts embedded (every font of every page) — body fonts CourierNewPSMT, TimesNewRomanPS-BoldItal, TimesNewRomanPS-BoldMT, TimesNewRomanPS-ItalicMT, TimesNewRomanPSMT; all embedded
+INFO PDF fonts other than the body fonts (text of the SVG diagrams; symbols missing in Times New Roman) — Arial-BoldMT:   ' ( ) , - . 0 1 2 3 4 5 6 7 8 9 ; A B C D E F G H I L M O P Q R S T U V W [ ] _ a b c d e f g h i k l m n o p q r s t u v w x y · —; ArialMT:   " ( ) + , - . 0 1 2 3 4 5 6 7 8 9 : ; A B C D E F G H I J K L M N O P Q R S T U V W [ ] _ a b c d e f g h i j k l m n o p q r s t u v w x y « » — “ ” … ≥; Arial-ItalicMT:   , A C D F I K L M P Q S [ ] a e f g h i l n o p q r s t u y ·
+PASS PDF Latin text extractable, no U+FFFD — 33701 Latin characters
+PASS PDF figure captions numbered without gaps (as many as in the Markdown) — main 10 (Markdown 10); appendices {}
+PASS PDF table captions numbered without gaps — main 19; appendices {}
+PASS PDF content inside the page margins (tolerance 1 mm)
+PASS PDF TOC links land on the page with the heading — 32 links
+PASS PDF outline (bookmarks) — 33 entries
+INFO PDF embedded raster images — 5 placements; e.g. ['p1: 213px in 29 mm (186 dpi)', 'p1: 1401px in 87 mm (410 dpi)', 'p13: 1800px in 170 mm (269 dpi)']
+PASS PDF diagram images keep ≥ 100 dpi at print size
+PASS Figure labels print at ≥ 6 pt — 10 figures; 0 at 9–11 pt
+INFO Figures whose main labels print below 9 pt — 1 S2-RV-01a-conceptual-production 7.2 pt; 2 S2-RV-01b-conceptual-quality 7.5 pt; 3 S2-RV-02-logical-ai 7.6 pt; 4 S2-RV-03-functional 7.2 pt; 5 S2-RV-04-containers 8.0 pt; 6 S2-RV-05-deployment 7.4 pt; 7 ui04-valid 7.5 pt; 8 ui04-withheld 7.5 pt; 9 ui05-confirm 7.5 pt; 10 S2-RV-06-sequence 7.9 pt
+INFO PDF pages filled less than a quarter (check that none is a stray continuation) — none
+PASS Layout: every page is A4 portrait — {(210, 297)}
+PASS Layout: no running header
+PASS Layout: cover as in the submitted Stage 1 report (lines within 2 mm, sizes, colours, two logos within 1 mm) — 11 lines, 2 logos
+PASS Layout: line pitch, heading and caption styles, position of the page number as in the submitted Stage 1 report — pitch 20.66 pt (reference 20.71); H1 15.0 pt #0f2c68, caption 10.5 pt #4f5a6e, H2 13.0 pt #0f2c68; page number at 282.3 mm (282.3)
+PASS Layout: no reference list and no bracket citations (sources are named in the text)
+PASS Every table and figure is mentioned in the text
+PASS DOCX ZIP integrity — 25 parts
+PASS DOCX XML parts well-formed — 13 parts
+PASS DOCX relationship targets present
+PASS DOCX headings, TOC entries and bookmarks — 32 headings; 32 TOC entries; 0 dangling links
+INFO DOCX sections — 2 sections, 0 landscape; tables 19; images 10
+PASS DOCX captions identical to the PDF captions — figures 10, tables 19
+PASS DOCX TOC entries carry PAGEREF fields with the PDF page numbers cached — 32 entries; 0 without a field; all equal to the PDF pages
+INFO DOCX pagination — not verifiable here (no Word or LibreOffice); Word recomputes the TOC page numbers when it updates fields (updateFields=on)
+PASS DOCX text readable by macOS textutil — 28651 Latin characters
+RESULT: 25 PASS / 0 FAIL / 7 INFO — exit 0
+
+
+exit code 0

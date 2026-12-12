@@ -1,0 +1,23 @@
+{
+  "contract_version": "1.0",
+  "request_id": "REC-1",
+  "status": "CANDIDATES",
+  "candidates": [
+    {
+      "rank": 1,
+      "item_id": "I-06",
+      "confidence": "MEDIUM",
+      "evidence": [
+        {
+          "ref_kind": "TEST_ATTEMPT",
+          "ref_id": "A-2-1"
+        },
+        {
+          "ref_kind": "FAILURE_STATS",
+          "ref_id": "SSD-1T"
+        }
+      ],
+      "rationale": "Most confirmed defects for E-BOOT-01."
+    }
+  ]
+}

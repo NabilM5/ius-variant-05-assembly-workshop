@@ -1,0 +1,57 @@
+{
+  "marker": "SYNTHETIC DATA",
+  "at": "2026-12-11T17:54:05+03:00",
+  "set": "evaluation",
+  "set_sha256": "79a76d7df48b51af59544ac178d1c28036fc1b07bae0f6e43f62bcfa72e3c83e",
+  "config_id": [
+    "cb2020274c5e"
+  ],
+  "source_sha256": [
+    "2e9763c41d5385c316c4b09342d6a86fe361a39993603ce89e362eee0d13c4ee"
+  ],
+  "scheduled": 132,
+  "states": {
+    "COMPLETED": 132
+  },
+  "gave_up": [],
+  "stopped": null,
+  "models": {
+    "qwen3:0.6b": {
+      "completed": 66,
+      "scheduled": 66,
+      "outcomes": {
+        "I": 6,
+        "V": 60
+      },
+      "first_proposal_right": {
+        "k": 27,
+        "n": 48,
+        "value": 0.5625
+      }
+    },
+    "qwen3:1.7b": {
+      "completed": 66,
+      "scheduled": 66,
+      "outcomes": {
+        "V": 41,
+        "T": 22,
+        "A": 3
+      },
+      "first_proposal_right": {
+        "k": 21,
+        "n": 48,
+        "value": 0.4375
+      }
+    }
+  },
+  "connection": {
+    "requests_started_according_to_the_journal": 134,
+    "attempts_lost_before_the_model_was_called": 1,
+    "attempts_interrupted": 0,
+    "failed_health_checks": 0,
+    "recoveries": 0,
+    "parts_started": 7,
+    "started_but_never_recorded": [],
+    "requests_that_needed_more_than_one_attempt": 1
+  }
+}

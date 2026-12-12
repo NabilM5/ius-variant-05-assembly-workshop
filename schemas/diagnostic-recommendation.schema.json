@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aw-ics:schema:diagnostic-recommendation:1.0",
+  "title": "Diagnostic recommendation (output of the AI diagnostic assistant)",
+  "description": "PRELIMINARY PROPOSAL (TASK 07, TG-S1 pending). The ONLY output the model may return (docs/stage-02/09-agent-harness.md §4). Checks V1 … V4 of the recommendation gateway use this schema; V5 … V8 (membership in the current composition, existence of evidence references, bounds, trusted evidence) need the context snapshot and are checked in code. The schema has no field for an action, a status or a defect: the model cannot even express a business change (AI-04).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "request_id", "status", "candidates"],
+  "properties": {
+    "contract_version": { "const": "1.0" },
+    "request_id": { "type": "string", "pattern": "^REC-[A-Za-z0-9-]{1,40}$", "description": "Must equal the request_id of the context snapshot (V3)." },
+    "status": { "enum": ["CANDIDATES", "ABSTAIN"], "description": "ABSTAIN = explicit refusal \"cannot determine\" (AI-03)." },
+    "abstain_reason": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "candidates": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rank", "item_id", "confidence", "evidence", "rationale"],
+        "properties": {
+          "rank": { "type": "integer", "minimum": 1, "maximum": 3 },
+          "item_id": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Must be an item of the current composition (V5)." },
+          "confidence": { "enum": ["HIGH", "MEDIUM", "LOW"] },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "description": "References into the context snapshot (V6). At least one must point to trusted data (V8).",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["ref_kind", "ref_id"],
+              "properties": {
+                "ref_kind": { "enum": ["TEST_ATTEMPT", "COMPONENT", "FAILURE_STATS", "INSPECTOR_NOTE"] },
+                "ref_id": { "type": "string", "minLength": 1, "maxLength": 40 }
+              }
+            }
+          },
+          "rationale": { "type": "string", "minLength": 1, "maxLength": 300, "description": "Short explanation, shown as plain text (never rendered as HTML)." }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "CANDIDATES" } } },
+      "then": { "properties": { "candidates": { "minItems": 1 } }, "not": { "required": ["abstain_reason"] } }
+    },
+    {
+      "if": { "properties": { "status": { "const": "ABSTAIN" } } },
+      "then": { "required": ["abstain_reason"], "properties": { "candidates": { "maxItems": 0 } } }
+    }
+  ]
+}

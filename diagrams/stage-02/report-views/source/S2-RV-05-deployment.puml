@@ -1,0 +1,51 @@
+@startuml S2-RV-05-deployment
+' Report view of S2-DGM-07a (TASK 09C): the same nodes and trust boundaries, shorter labels, top-down layout.
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 14
+skinparam dpi 110
+skinparam shadowing false
+skinparam TitleFontSize 15
+skinparam LegendFontSize 13
+skinparam LegendBackgroundColor #DDDDDD
+skinparam nodesep 34
+skinparam packageTitleAlignment left
+skinparam ranksep 42
+skinparam ArrowColor #333333
+title S2-RV-05. Deployment of the prototype and execution isolation\nView of S2-DGM-07a · UML deployment diagram
+
+node "Student's computer (macOS)" as MAC #F5F5F5 {
+  rectangle "TB-1  user and application" as TB1 #FFFFFF;line.dashed {
+    artifact "Browser" as B
+    node "Process: application\n(UI, core, gateway)" as APP
+  }
+  rectangle "TB-2  data files" as TB2 #FFFFFF;line.dashed {
+    folder "Snapshots, one\nfile per request" as SNAP
+    database "Business\ndatabase" as DB
+  }
+  node "Docker Desktop" as DD #EBEBEB {
+    rectangle "TB-3  internal network without a route out" as TB3 #FFFFFF;line.dashed {
+      node "Container: model relay\none address, one path\nalso on the egress network" as R
+      node "Container: agent harness\nnew for every request\nUID 10001, read-only root\nno volumes, no socket\nno capabilities\n0.5 CPU, 256 MB, 15 s" as H
+      node "Container: MCP server\nread-only root\nsnapshots read-only\nkey to check tokens" as M
+    }
+  }
+}
+node "Second computer" as PC2 #F5F5F5 {
+  node "Ollama (real model only)\nno public port" as OLL
+}
+
+B -right-> APP : HTTP localhost
+APP -down-> DB : SQL
+APP -down-> SNAP : writes
+APP -down--> H : docker run: request,\ntoken; answer, trace
+H -right-> M : MCP + token
+M -up-> SNAP : reads
+H -left-> R : chat
+R -down-> OLL : SSH tunnel
+SNAP -[hidden]down-> M
+SNAP -[hidden]right-> DB
+legend bottom
+  TB-1 … TB-3 — trust boundaries (dashed). Only the MCP server reads the snapshot;
+  no container can reach the business database.
+endlegend
+@enduml

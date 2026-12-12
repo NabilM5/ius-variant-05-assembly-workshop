@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aw-ics:schema:diagnostic-context:1.1",
+  "title": "Diagnostic context DC-01 (input of the AI diagnostic assistant)",
+  "description": "PRELIMINARY PROPOSAL (TASK 07, TG-S1 pending). Data contract DC-01, docs/stage-02/04-data-contracts.md. The snapshot that the agent harness assembles from the three read-only MCP tools for ONE product under diagnosis. It contains no personal data: no assembler, no user names (AI-02, NFR-15). additionalProperties is false everywhere, so a field that is not in the contract makes the snapshot invalid. Version 1.1 (TASK 09C, D-121): the free text of the inspector (symptom, note) is no longer part of the contract. It stays in the test attempt for authorised people; withheld_free_text only names the fields that were filled in and not passed on.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "request_id", "generated_at", "product", "test_attempt", "withheld_free_text", "components", "failure_statistics", "data_quality"],
+  "properties": {
+    "contract_version": { "const": "1.1", "description": "Version of DC-01. A consumer rejects an unknown version." },
+    "request_id": { "type": "string", "pattern": "^REC-[A-Za-z0-9-]{1,40}$", "description": "Recommendation request this snapshot belongs to." },
+    "generated_at": { "type": "string", "format": "date-time", "description": "Snapshot time (freshness reference)." },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["product_id", "production_type", "status"],
+      "properties": {
+        "product_id": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Internal identifier (not the serial number)." },
+        "production_type": { "enum": ["PT-01", "PT-02"] },
+        "model_code": { "type": ["string", "null"], "maxLength": 40, "description": "Standard model for PT-02; null for PT-01." },
+        "status": { "const": "UNDER_DIAGNOSIS", "description": "AI-01: a recommendation only for a product under diagnosis." }
+      }
+    },
+    "test_attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attempt_id", "attempt_no", "result", "test_step", "result_code", "result_code_description", "occurred_at"],
+      "properties": {
+        "attempt_id": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "attempt_no": { "type": "integer", "minimum": 1 },
+        "result": { "const": "FAILED" },
+        "test_step": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "result_code": { "type": "string", "pattern": "^[A-Z0-9-]{2,20}$" },
+        "result_code_description": { "type": "string", "maxLength": 200 },
+        "occurred_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "withheld_free_text": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["inspector_note", "symptom"] },
+      "description": "Names of the free-text fields that the inspector filled in and that were NOT given to the model (AI-11). Never their content."
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "description": "Current composition of the product (items installed now). The only allowed candidate set (AI-03, FR-20).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item_id", "item_type_code", "item_type_name", "category_code", "source", "installed_at"],
+        "properties": {
+          "item_id": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Internal identifier of the physical item (FR-44)." },
+          "item_type_code": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Nomenclature golden-record code (ENT-03)." },
+          "item_type_name": { "type": "string", "maxLength": 120 },
+          "category_code": { "type": "string", "maxLength": 40 },
+          "source": { "enum": ["ASSEMBLY", "REPLACEMENT"] },
+          "installed_at": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "failure_statistics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result_code", "window_start", "window_end", "basis", "rows"],
+      "properties": {
+        "result_code": { "type": "string", "pattern": "^[A-Z0-9-]{2,20}$" },
+        "window_start": { "type": "string", "format": "date-time" },
+        "window_end": { "type": "string", "format": "date-time", "description": "Must be before the start of the evaluation period when the AI is evaluated (AI-14)." },
+        "basis": { "const": "CONFIRMED_FINAL_DEFECTS", "description": "Only confirmed defects of the final-inspection stage; never recommendations (AI-10)." },
+        "rows": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["item_type_code", "confirmed_defects"],
+            "properties": {
+              "item_type_code": { "type": "string", "minLength": 1, "maxLength": 40 },
+              "confirmed_defects": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "data_quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["complete", "missing", "source_max_age_s"],
+      "properties": {
+        "complete": { "type": "boolean", "description": "False if any optional block could not be filled." },
+        "missing": { "type": "array", "items": { "enum": ["failure_statistics", "model_code"] }, "uniqueItems": true },
+        "source_max_age_s": { "type": "integer", "minimum": 0, "maximum": 60, "description": "Age of the oldest data read; above 60 s the snapshot is stale (DQ-07)." }
+      }
+    }
+  }
+}

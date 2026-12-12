@@ -1,0 +1,25 @@
+@startsalt UI-07-reports
+' UI-07 — Analytical reports. Stage 2, TASK 07, corrected in TASK 08 (REV-S2-10: state at a stated moment). PRELIMINARY
+' PROPOSAL. English copy. Values = the synthetic check set (validate_stage2.py group R).
+skinparam defaultFontSize 14
+skinparam dpi 110
+title UI-07 — Analytical reports (English presentation copy · values from the SYNTHETIC check set)
+{+
+{* <b>AW ICS</b> | Dashboard | Work orders | Tests | Diagnosis | <b>Reports</b> | Decision log | Administration }
+==
+{ State at 2026-12-02 10:00 (synthetic scenario) | Period from "2026-11-01" to "2026-11-30" (event time, MSK) | [Build] | [Export PDF] | [Import spreadsheet] }
+{/ <b>Number of computers assembled per period</b> | Number of defective computers per period, by assembler | List of the components that fail most often, per period | KPI }
+{#
+<b>Production type</b> | <b>Computers assembled</b>
+PT-01 to order | 2
+PT-02 serial | 2
+<b>Total</b> | <b>4</b>
+}
+{^"Data quality of this report"
+1 late entry: P-3 assembled 2026-11-30 23:59, registered 2026-12-01 08:10 — counted in November (BR-24)
+1 imported row (HIST-0007, batch B-1 of 2026-12-02 09:00) with a date only — counted, excluded from durations
+1 imported row excluded as a duplicate of a system record (BR-22)
+Report built 2026-12-02 10:00; a later build may change if late entries arrive
+}
+}
+@endsalt

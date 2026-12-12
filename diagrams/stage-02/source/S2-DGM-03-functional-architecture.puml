@@ -1,0 +1,73 @@
+@startuml S2-DGM-03-functional-architecture
+' S2-DGM-03 — Functional architecture (functional decomposition). Stage 2, TASK 07. PRELIMINARY PROPOSAL.
+' Notation: UML component diagram used as a functional decomposition (packages = subsystems).
+' FC = functional component (specs/002-stage-two/spec.md §5); in brackets: the Stage 1 responsibility area (ARCH).
+skinparam defaultFontSize 14
+skinparam dpi 110
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam ArrowColor #444444
+skinparam rectangle {
+  BorderColor #333333
+}
+left to right direction
+
+title S2-DGM-03 — Functional architecture of the AW ICS\n<size:12>PRELIMINARY PROPOSAL · bold border = in the educational prototype · the AI subsystem has no write path to business data</size>
+
+package "Deterministic business core (system of record, CP-04)" as CORE #F3F7FB {
+  package "Production flow" as PF #FFFFFF {
+    component "FC-01 Work orders and products\n[ARCH-01] FR-01, 02, 18, 31" as FC01
+    component "FC-02 Receiving and reconciliation\n[ARCH-02] FR-03, 04, 38, 44" as FC02
+    component "FC-03 Incoming inspection\n[ARCH-04] FR-05, 06" as FC03
+    component "FC-04 Assembly recording\n[ARCH-03] FR-07, 08" as FC04
+  }
+  package "Quality and diagnosis" as QD #FFFFFF {
+    component "FC-05 Final testing and diagnosis case\n[ARCH-04] FR-09, 10, 32, 42, 43, 46" as FC05 #E8F4E8;line.bold
+    component "FC-06 Fallback ranking\n[ARCH-04] FR-22" as FC06 #E8F4E8;line.bold
+    component "FC-12 Recommendation gateway\n[ARCH-10, deterministic part] FR-20, 21" as FC12 #E8F4E8;line.bold
+    component "FC-07 Defects and replacements\n[ARCH-05] FR-11, 12, 13, 33, 34, 35" as FC07 #E8F4E8;line.bold
+  }
+  package "Output and reporting" as OR #FFFFFF {
+    component "FC-08 Serial number, handover, warranty\n[ARCH-06] FR-14, 15, 16, 17, 30, 36, 41" as FC08
+    component "FC-09 Import, reports and KPIs\n[ARCH-07] FR-23 … 26, 37, 45" as FC09
+  }
+  package "Supporting (BP-10)" as SUP #FFFFFF {
+    component "FC-10 Master data\n[ARCH-08] FR-28" as FC10
+    component "FC-11 Identity, access and audit\n[ARCH-09] FR-27, 29, 39, 40" as FC11 #E8F4E8;line.bold
+  }
+}
+
+package "AI subsystem (proposes only, CP-05)" as AI #F6EEF9 {
+  component "FC-13 Agent harness\n[ARCH-10, AI part] FR-19; AI-01 … AI-18" as FC13 #E8F4E8;line.bold
+  component "FC-14 MCP diagnostic data server\n[ARCH-10, integration] read-only tools" as FC14 #E8F4E8;line.bold
+}
+
+FC01 --> FC02 : work order checked
+FC02 --> FC03 : items received
+FC03 --> FC04 : items admitted
+FC04 --> FC05 : product assembled
+FC05 --> FC12 : request for a product\nUnder diagnosis
+FC12 --> FC13 : scoped request\n(15 s deadline)
+FC13 --> FC14 : allow-listed read calls
+FC13 ..> FC12 : draft JSON only
+FC12 --> FC06 : AI off / timeout /\ninvalid / abstained
+FC05 --> FC07 : human finding\n"component defect confirmed"
+FC07 --> FC05 : justification for\na repeat test
+FC05 --> FC08 : last attempt passed
+FC10 ..> FC05 : result codes, BOM,\nsubstitutes
+FC09 ..> FC04 : reads records
+FC09 ..> FC07 : reads defects
+
+note bottom of FC11
+  Cross-cutting: every status change in FC-01 … FC-12
+  passes the role check (FR-39) and writes the
+  append-only audit log (FR-29). Arrows not drawn.
+end note
+
+legend right
+  Solid arrow = control or data hand-over in the process; dashed = reference or read access.
+  Green, bold = implemented in the educational prototype (diagnostic workflow only).
+  FC-13 and FC-14 never write business data; FC-12 validates and stores the recommendation,
+  and only a human finding (FC-05) can lead to a confirmed defect (FC-07).
+endlegend
+@enduml

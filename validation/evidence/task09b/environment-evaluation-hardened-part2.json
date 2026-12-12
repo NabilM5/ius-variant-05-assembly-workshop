@@ -1,0 +1,100 @@
+{
+  "marker": "SYNTHETIC DATA",
+  "started_at": "2026-12-11T17:27:31+03:00",
+  "set": "evaluation",
+  "set_sha256": "79a76d7df48b51af59544ac178d1c28036fc1b07bae0f6e43f62bcfa72e3c83e",
+  "cases": 22,
+  "repeats": 1,
+  "cold_repeats": 3,
+  "ai_mode": "docker",
+  "deadline_s": 15,
+  "max_tool_calls": 4,
+  "prompt_version": "diag-prompt-0.2",
+  "prompts_sha256": "c7c4f96521f0f55a2a8b56589f6a91f7c26067af46995c9345a458d01c6c110d",
+  "options": {
+    "temperature": 0,
+    "seed": 7,
+    "num_ctx": 4096
+  },
+  "num_predict": {
+    "tools": 160,
+    "final": 160
+  },
+  "think": false,
+  "git_head": "c4cd50a + uncommitted TASK 09 and 09B files",
+  "checks_version": "checks-0.1",
+  "checks_sha256": "fcccefc5f4ea6781a3102aeb89c8b8f53ada5060c54b39b8f4c5a85ed29af048",
+  "client": {
+    "python": "3.13.1",
+    "machine": "arm64"
+  },
+  "ollama_version": "0.40.21",
+  "models": {
+    "qwen3:0.6b": {
+      "digest": "7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435",
+      "size_bytes": 522653767,
+      "quantization": "Q4_K_M",
+      "parameters": "751.63M"
+    }
+  },
+  "parts": [
+    "warm"
+  ],
+  "modes": [
+    "orchestrated"
+  ],
+  "only_cases": [
+    "E-01",
+    "E-02",
+    "E-03",
+    "E-04",
+    "E-05",
+    "E-06",
+    "E-07",
+    "E-08",
+    "E-09",
+    "E-10",
+    "E-11",
+    "E-12",
+    "E-13",
+    "E-14",
+    "E-15",
+    "E-16",
+    "E-17",
+    "E-18",
+    "E-19",
+    "E-20",
+    "E-21",
+    "E-22"
+  ],
+  "paid_api_calls": 0,
+  "paid_api_cost": 0,
+  "image_id": "sha256:c424689d6d69e45002c8ba553cbbc763ab1bb8ec3659edc0ff24422e952297ab",
+  "run_id": "evaluation-hardened-part2-2026-12-11T17:27:31+03:00",
+  "source_sha256": "2e9763c41d5385c316c4b09342d6a86fe361a39993603ce89e362eee0d13c4ee",
+  "config_id": "cb2020274c5e",
+  "business_rows_before": {
+    "sha256": "643ef013b1e71b46975db9019f05329f4a87f4aa88d20996ffa59c5e77c6b842",
+    "rows": 1102
+  },
+  "warm_up": [
+    {
+      "model": "qwen3:0.6b",
+      "mode": "orchestrated",
+      "seconds": 19.8,
+      "gpu_share_of_loaded_models": {
+        "qwen3:0.6b": 1.0
+      }
+    }
+  ],
+  "finished_at": "2026-12-11T17:31:33+03:00",
+  "business_rows_after": {
+    "sha256": "643ef013b1e71b46975db9019f05329f4a87f4aa88d20996ffa59c5e77c6b842",
+    "rows": 1102
+  },
+  "business_rows_unchanged": true,
+  "audit_chain": {
+    "intact": true,
+    "entries": 46
+  }
+}

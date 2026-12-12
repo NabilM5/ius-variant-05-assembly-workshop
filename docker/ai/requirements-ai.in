@@ -1,0 +1,7 @@
+# Dependencies of the AI container image (harness FC-13 + MCP server FC-14), TASK 08C. Same pins as requirements.in.
+mcp==2.3.0
+jsonschema[format-nongpl]==4.26.0
+uvicorn==0.44.0
+# Pinned to the host versions so that the image runs the same library code as the in-process tests.
+pydantic==2.12.5
+starlette==1.0.0

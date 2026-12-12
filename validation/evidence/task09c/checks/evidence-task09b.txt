@@ -1,0 +1,39 @@
+$ sh -c cd validation/evidence/task09b && shasum -a 256 -c SHA256SUMS
+started 2026-12-11T18:56:05+03:00
+
+raw-evaluation-hardened-controls.jsonl: OK
+raw-evaluation-hardened.jsonl: OK
+environment-evaluation-hardened-controls.json: OK
+environment-evaluation-hardened.json: OK
+benchmark-console-controls.txt: OK
+benchmark-console-finish-2.txt: OK
+benchmark-console-finish.txt: OK
+benchmark-console-hardened.txt: OK
+comparison-task09-task09b.json: OK
+comparison-task09-task09b.md: OK
+environment-evaluation-hardened-part0.json: OK
+environment-evaluation-hardened-part1.json: OK
+environment-evaluation-hardened-part2.json: OK
+environment-evaluation-hardened-part3.json: OK
+environment-evaluation-hardened-part4.json: OK
+environment-evaluation-hardened-part5.json: OK
+environment-evaluation-hardened-part6.json: OK
+journal-evaluation.jsonl: OK
+note-filter-first-run.txt: OK
+progress-evaluation.json: OK
+raw-evaluation-hardened-part0.jsonl: OK
+raw-evaluation-hardened-part1.jsonl: OK
+raw-evaluation-hardened-part2.jsonl: OK
+raw-evaluation-hardened-part3.jsonl: OK
+raw-evaluation-hardened-part4.jsonl: OK
+raw-evaluation-hardened-part5.jsonl: OK
+raw-evaluation-hardened-part6.jsonl: OK
+source-frozen.sha256: OK
+summary-evaluation.json: OK
+summary-evaluation.md: OK
+test-runtime.txt: OK
+validators.txt: OK
+source-task09b.tar.gz: OK
+
+
+exit code 0

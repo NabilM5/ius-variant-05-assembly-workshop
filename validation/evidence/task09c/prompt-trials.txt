@@ -1,0 +1,18 @@
+TASK 09C, 2026-12-11, 18:04-18:20. Trials of the prompt without free text. SYNTHETIC DATA.
+Not a benchmark: direct calls to the model (temperature 0, seed 7, same answer form), no prototype, no time limit.
+Nothing from the 22 evaluation cases was used. Inputs: the three test codes of the design cases and four invented inputs
+(x1, x2: other parts and order; tie: two parts with the same count; zero: no defects). "right" = the part with most
+defects, or "abstain" for tie and zero.
+
+1. Draft diag-prompt-0.3, parts in the order of the composition, last example = "no confirmed defects -> abstain".
+   Measured through the prototype on the 8 design cases: raw-design-prompt03.jsonl.
+   Both models copied the text of the last example. 0.6B: 2 right of 7 asked, both with the reason "no confirmed defects"; 1.7B: declined in all 7. REJECTED.
+2. 0.6B, shorter rules, examples a = tie/pick/pick, b = pick/tie/pick/pick, c = pick/pick/pick, same order of parts:
+   right a 2, b 3, c 2 of 7. The model cannot reliably find the largest number in an unsorted list. REJECTED.
+3. 0.6B, parts in the order of the statistics tool (most defects first), count written as "defects: n":
+   right a 4, c 4 of 7; all three real codes right in both. Wrong: x2, tie, zero.
+4. 1.7B, variant a of trial 3: right 5 of 7; all three real codes right. Wrong: x2, tie.
+
+Adopted: variant a of trial 3 = diag-prompt-0.4.
+Consequence: the prompt shows the parts in the order of the statistics. The model is asked to confirm and to explain what the
+deterministic ranking already says. Neither model recognises a tie.

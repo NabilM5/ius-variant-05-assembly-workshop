@@ -42,3 +42,15 @@ node_modules/
 tmp/
 *.tmp
 *.log
+
+# Prototype runtime data (TASK 08B): local SQLite database, per-request diagnostic snapshots,
+# capability signing key and test caches. Synthetic data is rebuilt from versioned SQL, never committed as a .db file.
+var/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+snapshots/
+.pytest_cache/

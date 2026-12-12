@@ -1,0 +1,59 @@
+@startuml S2-RV-04-containers
+' Report view of S2-DGM-02 (TASK 09C): the same containers and the same relations, shorter descriptions, top-down layout.
+!include <C4/C4_Container>
+LAYOUT_TOP_DOWN()
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 14
+skinparam dpi 110
+skinparam shadowing false
+skinparam TitleFontSize 15
+skinparam LegendFontSize 13
+skinparam LegendBackgroundColor #DDDDDD
+skinparam LegendFontColor #000000
+skinparam packageTitleAlignment left
+skinparam rectangleTitleAlignment left
+hide stereotype
+' The title of the system boundary sits in its top-left corner, clear of the HTTP(S) arrow (final review, 2026-12-12).
+<style>
+.system_boundary {
+  HorizontalAlignment left
+}
+</style>
+skinparam nodesep 30
+skinparam ranksep 40
+skinparam wrapWidth 190
+AddElementTag("proto", $bgColor="#FFFFFF", $fontColor="#000000", $borderColor="#333333")
+AddElementTag("ai", $bgColor="#E0E0E0", $fontColor="#000000", $borderColor="#333333")
+UpdateElementStyle("person", $bgColor="#FFFFFF", $fontColor="#000000", $borderColor="#333333")
+UpdateElementStyle("external_system", $bgColor="#FFFFFF", $fontColor="#000000", $borderColor="#333333")
+UpdateRelStyle($textColor="#000000", $lineColor="#333333")
+title S2-RV-04. Containers of the AW ICS\nView of S2-DGM-02 · C4 model, level 2
+
+Person(ins, "Inspector-tester", "asks, decides, records findings")
+System_Boundary(aw, "AW ICS") {
+  Container(app, "Application", "Python, FastAPI", "Web UI, business core, recommendation gateway", $tags="proto")
+  ContainerDb(db, "Business database", "SQLite · PostgreSQL", "43 tables, 32 triggers", $tags="proto")
+  ContainerDb(snap, "Snapshot store", "one file per request", "One case, no people, no free text", $tags="ai")
+  Container(relay, "Model relay", "Python", "One upstream endpoint", $tags="ai")
+  Container(harness, "Agent harness", "Python, per request", "No database, no volume, no write tools", $tags="ai")
+  Container(mcp, "MCP server", "MCP SDK", "Three read-only tools", $tags="ai")
+}
+System_Ext(llm, "Language model", "stub or local Ollama")
+
+Rel_D(ins, app, "HTTP(S)")
+Rel_L(app, db, "reads, writes")
+Rel_R(app, snap, "writes the case")
+Rel_D(app, harness, "starts with a signed token; stops at 15 s")
+Rel_R(harness, mcp, "tool calls (MCP)")
+Rel_U(mcp, snap, "reads only")
+Rel_L(harness, relay, "chat")
+Lay_R(relay, harness)
+Lay_R(harness, mcp)
+Lay_D(db, relay)
+Lay_D(snap, mcp)
+Rel_D(relay, llm, "one endpoint")
+legend bottom
+  White — application and data; grey — AI subsystem in its own containers.
+  None of the grey containers has a connection to the business database.
+endlegend
+@enduml

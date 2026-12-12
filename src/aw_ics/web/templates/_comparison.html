@@ -1,0 +1,22 @@
+{# The AI list and the fallback list side by side (TASK 09B, D-117). #}
+{% set a = v.ai.candidates %}{% set f = v.fallback.candidates %}
+<h3>Два списка рядом</h3>
+{% if v.comparison == 'DIFFERENT' %}
+<div class="flash info"><b>Списки расходятся.</b> ИИ предлагает проверить первым экземпляр {{ a[0].item_id }} ({{ a[0].item_type_code | tr(L.ITEM_TYPE) }}),
+  резервное ранжирование — {{ f[0].item_id }} ({{ f[0].item_type_code | tr(L.ITEM_TYPE) }}). Ни тот ни другой список не доказывает дефект: решайте по симптому и результатам проверки.</div>
+{% elif v.comparison == 'SAME' %}
+<p>Оба списка предлагают проверить первым один и тот же экземпляр: {{ a[0].item_id }} ({{ a[0].item_type_code | tr(L.ITEM_TYPE) }}).</p>
+{% else %}
+<p>Резервное ранжирование пусто: при этом коде нет подтверждённых дефектов. Сравнить предложение ИИ не с чем.</p>
+{% endif %}
+<table class="compare">
+  <thead><tr><th>Ранг</th><th>ИИ</th><th>Резервное ранжирование (подтверждённых дефектов)</th></tr></thead>
+  <tbody>
+  {% for i in range([a | length, f | length] | max) %}
+  <tr><td>{{ i + 1 }}</td>
+    <td>{% if i < a | length %}{{ a[i].item_id }} · {{ a[i].item_type_code | tr(L.ITEM_TYPE) }}{% else %}—{% endif %}</td>
+    <td>{% if i < f | length %}{{ f[i].item_id }} · {{ f[i].item_type_code | tr(L.ITEM_TYPE) }} ({{ f[i].fallback_score }}){% else %}—{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<h3>Предложение ИИ подробно</h3>

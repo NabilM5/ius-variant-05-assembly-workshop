@@ -1,0 +1,14 @@
+$ sh -c cd validation/evidence/task09 && shasum -a 256 -c SHA256SUMS
+started 2026-12-12T01:49:35+03:00
+
+raw-evaluation-cold-17b.jsonl: OK
+raw-evaluation-native-rest.jsonl: OK
+raw-evaluation-offline.jsonl: OK
+raw-evaluation.jsonl: OK
+environment-evaluation-cold-17b.json: OK
+environment-evaluation-native-rest.json: OK
+environment-evaluation-offline.json: OK
+environment-evaluation.json: OK
+
+
+exit code 0

@@ -1,0 +1,12 @@
+# Build context allow-list for docker/ai/Dockerfile (TASK 08C): everything is excluded except the files the image copies.
+# var/ (database, snapshots, secrets), .venv, materials/ (teacher copies) and .git never enter the build context.
+*
+!docker/ai/requirements-ai.lock
+!src/aw_ics/__init__.py
+!src/aw_ics/ai/__init__.py
+!src/aw_ics/ai/capability.py
+!src/aw_ics/ai/harness.py
+!src/aw_ics/ai/mcp_server.py
+!src/aw_ics/ai/prompts.py
+!src/aw_ics/ai/relay.py
+!schemas/mcp/diagnostic-data-server.manifest.json

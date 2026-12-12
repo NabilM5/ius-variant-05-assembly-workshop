@@ -1,0 +1,70 @@
+{
+  "collected_at": "2026-12-09T09:55:11+03:00",
+  "image": "aw-ics-ai:0.1",
+  "network": {
+    "name": "aw_ai_net",
+    "internal": true,
+    "driver": "bridge",
+    "containers": [
+      "aw-ics-mcp"
+    ]
+  },
+  "mcp_server_container": {
+    "name": "aw-ics-mcp",
+    "running": true,
+    "user": "10001:10001",
+    "read_only_rootfs": true,
+    "cap_drop": [
+      "ALL"
+    ],
+    "cap_add": null,
+    "security_opt": [
+      "no-new-privileges"
+    ],
+    "nano_cpus": 500000000,
+    "memory": 268435456,
+    "memory_swap": 268435456,
+    "pids_limit": 64,
+    "published_ports": {},
+    "privileged": false,
+    "mounts": [
+      "<repo>/var/mcp-state -> /state (rw)",
+      "<repo>/var/secrets/cap.key -> /run/secrets/cap.key (ro)",
+      "<repo>/var/snapshots -> /snapshots (ro)"
+    ],
+    "networks": [
+      "aw_ai_net"
+    ]
+  },
+  "harness_flags": "docker run --rm -i --name aw-h-rec-<n> --label aw-ics=harness --network aw_ai_net --user 10001:10001 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop ALL --security-opt no-new-privileges --cpus 0.5 --memory 256m --memory-swap 256m --pids-limit 64 aw-ics-ai:0.1 python -m aw_ics.ai.harness",
+  "harness_probe_from_inside": {
+    "uid": 10001,
+    "gid": 10001,
+    "write_root": "errno 30",
+    "write_usr": "errno 30",
+    "write_app": "errno 30",
+    "write_tmp": "writable",
+    "exec_tmp": "PermissionError",
+    "internet_ip": "OSError",
+    "host_app": "gaierror",
+    "mcp_server": "connected",
+    "dns_external": "gaierror",
+    "CapEff": "0000000000000000",
+    "NoNewPrivs": "1",
+    "memory_max": "268435456",
+    "cpu_max": "50000 100000",
+    "pids_max": "64",
+    "docker_sock": false,
+    "binds": [
+      "/etc/hostname",
+      "/etc/hosts",
+      "/etc/resolv.conf",
+      "/tmp"
+    ],
+    "sensitive_paths": [],
+    "env_secrets": [
+      "GPG_KEY"
+    ],
+    "gpg_key": "7169605F62C751356D054A26A821E680E5FA6305"
+  }
+}

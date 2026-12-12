@@ -1,0 +1,83 @@
+@startuml S2-DGM-06-sequence-ai-diagnosis
+' S2-DGM-06 — UML sequence diagram: AI-assisted diagnosis after a failed final test. Stage 2, TASK 07, corrected in
+' TASK 08 (REV-S2-01, -03, -05, -06, -07) and TASK 09C (D-121 … D-123). PRELIMINARY PROPOSAL. This is the workflow of the educational prototype
+' (specs/002-stage-two/spec.md §4.2). It refines DGM-04 actions 4.1 … 4.8 of Stage 1; numbers in brackets refer to those actions.
+skinparam defaultFontSize 13
+skinparam dpi 110
+skinparam sequenceMessageAlign left
+skinparam BoxPadding 8
+autonumber "<b>0."
+hide footbox
+
+title S2-DGM-06 — AI-assisted diagnosis: the AI proposes, the core validates, a human decides\n<size:12>PRELIMINARY PROPOSAL · UML sequence diagram · educational prototype workflow · the loop shows tool calls chosen by the model; by default the harness makes three fixed calls and asks the model once</size>
+
+actor "Inspector-tester\n(ACT-02)" as INS
+participant "Web UI" as UI
+box "Application TC-02 (deterministic core)" #F3F7FB
+participant "FC-05 Diagnosis\ncase" as DX
+participant "FC-12 Recommendation\ngateway" as GW
+participant "FC-06 Fallback\nranking" as FB
+end box
+database "Business\ndatabase" as DB
+box "AI sandbox (isolated)" #F6EEF9
+participant "FC-13 Agent\nharness" as H
+participant "FC-14 MCP server\n(no DB connection)" as M
+database "Snapshot\nstore TC-08" as S
+end box
+participant "Model\n(stub · Ollama)" as L
+
+INS -> UI : record failed final test attempt
+UI -> DX : FR-09
+DX -> DB : insert attempt; product → UNDER_DIAGNOSIS (FR-10);\ncase version + 1; audit
+INS -> UI : "Request recommendation"
+UI -> GW : request(product, attempt)
+GW -> GW : role check (FR-39); status UNDER_DIAGNOSIS
+GW -> FB : rank item types of the current composition by confirmed\ndefects for this result code (FR-22) [4.3, 4.4]
+FB --> GW : fallback ranking
+GW -> DB : store FALLBACK recommendation (always)
+alt AI switched on, demonstration profile (AI-16), no command-like text in the note or symptom
+  GW -> DB : read the three views for this product only (role snapshot_ro)
+  GW -> S : write the snapshot of the case: no people,\nno symptom, no note of the inspector (D-121)
+  GW -> GW : record case version; sign capability token\n(request, product, attempt, 15 s, 4 calls)
+  GW -> H : start harness: request + token only; 15 s timer [4.1]
+  loop bounded: ≤ 4 attempts incl. refused ones, until a final answer or the deadline
+    H -> L : instruction + tool definitions (+ earlier tool results)
+    L --> H : tool request, or final JSON answer
+    H -> H : broker: allow-list, argument schema, scope = token, budget, time;\nrefused request is logged and counted
+    H -> M : allowed tool call + token (MCP)
+    M -> M : verify signature, expiry, budget, scope
+    M -> S : read the snapshot of this request (read-only)
+    M --> H : structured data; no free text of the inspector
+  end
+  H --> GW : final answer + call trace (the harness writes nothing)
+  GW -> GW : compare trace with the MCP server log;\nV1 … V9 (FR-20): schema and version, ≤ 3 candidates,\nitems in the current composition, evidence actually returned,\ncase version unchanged, trusted evidence,\nevidence and explanation about the proposed part
+  GW -> DB : store AI recommendation with snapshot, hash, versions,\ntool calls, outcome V / A / I / T (REV-S2-07)
+else AI not asked
+  GW -> DB : audit the reason: AI_DISABLED, AI_NOT_APPROVED or AI_WITHHELD
+end
+alt outcome V
+  GW --> UI : AI candidates labelled "SUSPECTED — NOT CONFIRMED" + fallback [4.2]
+else A, I, T or AI not asked
+  GW --> UI : fallback ranking + the reason; the original note is shown to the inspector
+end
+INS -> UI : accept a candidate for checking, or reject [4.5]
+UI -> GW : FR-21 decision
+GW -> DB : store the decision only; refused if the case version changed (stale)
+INS -> INS : physical check of the item [4.6]
+INS -> UI : record a finding with evidence [4.7]
+UI -> DX : FR-32 (outcome, evidence, author, time)
+DX -> DB : insert finding: current failed attempt, installed item,\nallowed author (immutable, NFR-17)
+opt outcome "component defect confirmed"
+  INS -> UI : confirm the defect (separate request, separate screen)
+  UI -> DX : FR-11
+  DX -> DB : insert confirmed defect only from an active finding of the same\nproduct, attempt and item, current case, allowed user (BR-17) [4.8]
+end
+DX -> DB : audit entries for every status change (FR-29)
+
+note over GW, H
+  The AI never writes business data: the harness has no database,
+  no volume, no credentials and no write tools, and is killed at 15 s.
+  Accepting a candidate only selects what to check; a defect needs
+  a human finding with evidence and a separate confirmation.
+end note
+@enduml

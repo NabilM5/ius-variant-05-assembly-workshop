@@ -1,0 +1,14 @@
+# Top-level dependencies of the educational prototype (TASK 08B, authorised as C-2).
+# The resolved, complete set with hashes is requirements.lock; install from the lock, not from this file.
+fastapi==0.135.3
+starlette==1.0.0
+uvicorn==0.44.0
+sqlalchemy==2.0.48
+pydantic==2.12.5
+jinja2==3.1.6
+python-multipart==0.0.34
+itsdangerous==2.2.0
+jsonschema[format-nongpl]==4.26.0
+httpx==0.28.1
+pytest==8.4.2
+mcp==2.3.0

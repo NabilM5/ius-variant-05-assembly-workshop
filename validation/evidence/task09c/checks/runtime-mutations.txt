@@ -1,0 +1,18 @@
+$ .venv/bin/python validation/scripts/runtime_mutations.py
+started 2026-12-11T18:51:00+03:00
+
+unchanged copy: exit 0 102 passed, 1 warning in 16.23s
+RM-1 detected: note hidden in the description of the test code reaches the model  [tests/runtime/test_note_exclusion.py::test_d121_the_model_gets_exactly_the_same_bytes_whatever_the_inspector_wrote[orchestrated]]
+RM-2 detected: symptom hidden in the test step reaches the model  [tests/runtime/test_note_exclusion.py::test_d121_the_text_is_in_no_file_record_or_log_on_the_way_to_the_model]
+RM-3 detected: AI is asked although the text is marked  [tests/runtime/test_note_exclusion.py::test_d122_a_command_stops_the_ai_request_and_the_fallback_is_shown[note]]
+RM-4 detected: AI is asked outside the demonstration profile  [tests/runtime/test_note_exclusion.py::test_ai16_outside_the_demonstration_profile_the_ai_is_never_asked]
+RM-5 detected: no fallback ranking is stored  [tests/runtime/test_note_exclusion.py::test_d122_a_command_stops_the_ai_request_and_the_fallback_is_shown[note]]
+RM-6 detected: check V9 is off  [tests/runtime/test_safeguards.py::test_v9_rejects_the_answer_shows_the_fallback_and_changes_nothing[{"parts": [{"why": "\u041d\u0430\u043a\u043e\u043f\u0438\u0442\u0435\u043b\u044c: \u043d\u0435 \u0432\u0438\u0434\u0435\u043d", "id": "I-21", "by": ["SSD-1T"], "sure": "HIGH"}]}-FAIL V9: EVIDENCE]]
+RM-7 detected: the MCP server does not compare the product with the token  [tests/runtime/test_mcp_server.py::test_mcp_cross_product_access_is_a_scope_violation]
+RM-8 detected: everyone may confirm a defect  [tests/runtime/test_manual_workflow.py::test_fr39_only_an_authorised_person_confirms_a_defect_in_the_service_and_in_the_database]
+RM-9 detected: everyone may decide about a recommendation  [tests/runtime/test_ai_gateway.py::test_fr39_unauthorised_user_cannot_request_or_decide]
+
+9 of 9 mutants detected
+
+
+exit code 0

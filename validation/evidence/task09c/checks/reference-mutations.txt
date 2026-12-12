@@ -1,0 +1,34 @@
+$ /usr/local/bin/python3 validation/scripts/reference_model_mutations.py
+started 2026-12-11T18:55:19+03:00
+
+KILLED (assertion) RPT-01 counts products with a test attempt (double counting risk) | expected: ACS-28 -> ['Q3:ACS-28 · AC-14 · AC-42']
+KILLED (assertion) failed test creates a defect (BR-16 removed) | expected: AC-18 -> ['Q14:ACS-06 · AC-18 (три постусловия EARS-06)']
+KILLED (assertion) evidence not required (BR-17 removed) | expected: ACS-30 -> ['Q4:ACS-30 · AC-21']
+KILLED (assertion) incoming defect linked to a product (BR-20 removed) | expected: ACS-03 -> ['Q1:ACS-03 · AC-09']
+KILLED (assertion) handover sets «Завершён» directly (BR-18 bypass) | expected: ACS-33 -> ['Q6:ACS-33 · AC-67']
+KILLED (assertion) BR-08 condition 4 not checked | expected: AC-29 -> ['Q8:ACS-31 · AC-29']
+KILLED (assertion) AI unavailable → no fallback (exception) | expected: ACS-18 -> ['Q5:ACS-18 · AC-51']
+KILLED (assertion) one basis creates one product (N ignored) | expected: ACS-27 -> ['Q2:ACS-27 · AC-01']
+KILLED (assertion) RPT-02 counts attempts as computers | expected: ACS-14 -> ['Q7:ACS-14 · AC-68']
+KILLED (assertion) duplicate serial numbers allowed (BR-07 removed) | expected: ACS-09 -> ['Q9:ACS-09 · AC-31']
+KILLED (assertion) retest allowed without a corrective action (BR-21 removed) | expected: AC-59 -> ['Q10:ACS-49 · AC-59']
+KILLED (assertion) finding accepted while diagnosis is suspended (BR-23 removed) | expected: AC-62 -> ['Q10:AC-62 (находка при приостановке)']
+KILLED (assertion) suspension accepted without a reason (FR-42 check removed) | expected: AC-61 -> ['Q10:ACS-52 · AC-61']
+KILLED (assertion) imported duplicate overwrites the native record (BR-22 removed) | expected: ACS-53 -> ['Q11:ACS-53 · AC-44']
+KILLED (assertion) zero denominator reported as 0 instead of «нет данных» | expected: Нулевой знаменатель -> ['Q12:Нулевой знаменатель → «нет данных»']
+KILLED (assertion) FPY (KPI-03) counts every attempt, not first attempts | expected: KPI-03 -> ['Q12:KPI-03 (синтетика)']
+KILLED (assertion) abstentions, invalid answers and timeouts removed from AIM denominators | expected: AIM-01 -> ['Q13:AIM-01 (синтетика)']
+KILLED (assertion) period filter compares full timestamps (23:59 on the last day dropped) | expected: AC-43 -> ['Q11:AC-43 (границы периода)', 'Q15:AC-43 (граница периода и позднее отражение)']
+KILLED (assertion) report period selected by registration time instead of event time (BR-24 removed) | expected: AC-43 -> ['Q15:AC-43 (граница периода и позднее отражение)']
+KILLED (assertion) retest basis accepted without a finding and without the repeat limit (FR-46 checks removed) | expected: AC-74 -> ['Q10:AC-74 (основание без находки)', 'Q10:AC-74 (второй повтор подряд)']
+KILLED (assertion) attempt No. ≥ 2 does not record its retest basis (traceability lost) | expected: AC-73 -> ['Q10:ACS-55 · AC-73']
+KILLED (assertion) AI-16 reverts to a fixed +10 p.p. margin and ignores the fallback headroom | expected: Г5 -> ['Q13:AI-16 на синтетике: ИИ не включается (Г0, Г1, Г2, Г3, Г5 не выполнены; Г4 выполнен)', 'Q13:Г5: запас улучшения 0,04 < 0,05 — классический вариант предпочтителен']
+KILLED (assertion) AIM-11 counts AI non-answers as misses instead of showing the fallback | expected: AIM-11 -> ['Q13:AIM-11 (синтетика)']
+KILLED (assertion) missing historical event date replaced by the upload time (FINAL-01) | expected: без даты события -> ['Q15:BR-24 · FR-26 (строка импорта без даты события — файл отклонён)']
+KILLED (assertion) estimated and date-only event times used in KPI-02 durations (FINAL-01) | expected: оценочная и неполная дата -> ['Q15:BR-24 · FR-26 (оценочная и неполная дата: в периоде с пометкой, без длительностей)']
+KILLED (assertion) AIM-09 puts timeouts into p95 at the limit value, so p95 can never fail on timeouts (FINAL-02) | expected: AIM-09 -> ['Q13:AIM-09 (синтетика)']
+KILLED (assertion) authorisation fulfilled when no product awaits assembly, without checking all N (BR-25) | expected: BR-25 -> ['Q10:BR-25 (основание открыто, пока не все N изделий «Завершён»)']
+27 mutants; all killed by their expected assertion
+
+
+exit code 0

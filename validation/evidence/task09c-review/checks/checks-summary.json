@@ -1,0 +1,121 @@
+{
+ "checks": [
+  {
+   "id": "runtime-tests",
+   "shows": "Runtime tests of the prototype, with Docker",
+   "command": ".venv/bin/python -m pytest tests/runtime -v -rs -p no:cacheprovider",
+   "started_at": "2026-12-12T01:40:41+03:00",
+   "seconds": 268.3,
+   "exit_code": 0,
+   "result": "200 passed, 1 warning in 267.21s (0:04:27)"
+  },
+  {
+   "id": "runtime-mutations",
+   "shows": "Removed safeguards are noticed by the runtime tests",
+   "command": ".venv/bin/python validation/scripts/runtime_mutations.py",
+   "started_at": "2026-12-12T01:45:10+03:00",
+   "seconds": 54.2,
+   "exit_code": 0,
+   "result": "9 of 9 mutants detected"
+  },
+  {
+   "id": "stage1-validator",
+   "shows": "Stage 1 package: requirements, models, documents",
+   "command": "/usr/local/bin/python3 validation/scripts/validate_hg01.py",
+   "started_at": "2026-12-12T01:50:12+03:00",
+   "seconds": 0.9,
+   "exit_code": 0,
+   "result": "RESULT: 147 PASS / 0 FAIL — exit 0"
+  },
+  {
+   "id": "stage2-validator",
+   "shows": "Stage 2 design: data model, contracts, manifest, documents, diagrams",
+   "command": "/usr/local/bin/python3 validation/scripts/validate_stage2.py",
+   "started_at": "2026-12-12T01:50:12+03:00",
+   "seconds": 0.9,
+   "exit_code": 0,
+   "result": "RESULT: 175 PASS / 0 FAIL — exit 0"
+  },
+  {
+   "id": "governance",
+   "shows": "Gate states and forbidden transitions",
+   "command": "/usr/local/bin/python3 validation/scripts/governance_transitions.py",
+   "started_at": "2026-12-12T01:50:13+03:00",
+   "seconds": 0.0,
+   "exit_code": 0,
+   "result": "17/17 cases as expected (6 legitimate transitions accepted, 11 illegitimate rejected)"
+  },
+  {
+   "id": "reference-model",
+   "shows": "Executable model of the business rules",
+   "command": "/usr/local/bin/python3 validation/scripts/reference_model.py",
+   "started_at": "2026-12-12T01:48:31+03:00",
+   "seconds": 0.1,
+   "exit_code": 0,
+   "result": "107/107 cases passed"
+  },
+  {
+   "id": "reference-mutations",
+   "shows": "Broken business rules are noticed",
+   "command": "/usr/local/bin/python3 validation/scripts/reference_model_mutations.py",
+   "started_at": "2026-12-12T01:48:31+03:00",
+   "seconds": 0.2,
+   "exit_code": 0,
+   "result": "27 mutants; all killed by their expected assertion"
+  },
+  {
+   "id": "document-mutations",
+   "shows": "Broken documents are noticed",
+   "command": "/usr/local/bin/python3 validation/scripts/checks_task04_mutations.py",
+   "started_at": "2026-12-12T01:48:31+03:00",
+   "seconds": 21.4,
+   "exit_code": 0,
+   "result": "60 mutants; all detected by their expected check"
+  },
+  {
+   "id": "validator-exit-codes",
+   "shows": "The Stage 1 validator reports failure by its exit code",
+   "command": "/usr/local/bin/python3 validation/scripts/validator_exit_regression.py",
+   "started_at": "2026-12-12T01:48:52+03:00",
+   "seconds": 41.2,
+   "exit_code": 0,
+   "result": "8 cases; validator exit codes behave as specified"
+  },
+  {
+   "id": "evaluation-tables",
+   "shows": "Tables in the documents equal the recorded measurements",
+   "command": ".venv/bin/python validation/scripts/evaluate_task09c.py --check",
+   "started_at": "2026-12-12T01:49:34+03:00",
+   "seconds": 1.5,
+   "exit_code": 0,
+   "result": "the tables are up to date with the recorded rows"
+  },
+  {
+   "id": "evidence-task09",
+   "shows": "Recorded TASK 09 files are unchanged",
+   "command": "sh -c cd validation/evidence/task09 && shasum -a 256 -c SHA256SUMS",
+   "started_at": "2026-12-12T01:49:35+03:00",
+   "seconds": 0.1,
+   "exit_code": 0,
+   "result": "environment-evaluation.json: OK"
+  },
+  {
+   "id": "evidence-task09b",
+   "shows": "Recorded TASK 09B files are unchanged",
+   "command": "sh -c cd validation/evidence/task09b && shasum -a 256 -c SHA256SUMS",
+   "started_at": "2026-12-12T01:49:35+03:00",
+   "seconds": 0.0,
+   "exit_code": 0,
+   "result": "source-task09b.tar.gz: OK"
+  },
+  {
+   "id": "report",
+   "shows": "Stage 2 report: captions, fonts, margins, figure labels, contents",
+   "command": "/usr/local/bin/python3 tools/report/check_report.py --doc stage2 --lang en",
+   "started_at": "2026-12-12T01:49:35+03:00",
+   "seconds": 2.5,
+   "exit_code": 0,
+   "result": "RESULT: 25 PASS / 0 FAIL / 7 INFO — exit 0"
+  }
+ ]
+}

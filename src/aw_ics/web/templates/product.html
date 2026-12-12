@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% set BADGE = {'suspected': 'Подозреваемый', 'accepted': 'Принят к проверке — НЕ дефект', 'finding': 'Заключение зарегистрировано', 'defect': 'Подтверждённый дефект'} %}
+{% block title %}Изделие {{ p.product_id }}{% endblock %}
+{% block body %}
+<h1>Изделие {{ p.product_id }} <span class="status st-{{ p.status }}">{{ p.status | tr(L.STATUS) }}</span></h1>
+<p class="muted">Экран 2 из 7 (UI-03) · основание {{ p.order_number }} · {{ p.production_type }}{% if p.model_code %} · модель {{ p.model_code }}{% endif %} ·
+серийный номер: {{ p.serial_number or ('заблокирован до пройденного теста' if p.status == 'UNDER_DIAGNOSIS' else 'не присвоен') }} ·
+версия диагностического случая {{ p.diag_version }}</p>
+
+<section class="card">
+  <h2>Фактический состав</h2>
+  <table>
+    <thead><tr><th>Экземпляр</th><th>Номенклатурная позиция</th><th>Источник</th><th>Установлен</th><th>Отметка</th><th></th></tr></thead>
+    <tbody>
+    {% for c in comp %}
+    <tr><td>{{ c.item_id }}</td><td>{{ c.item_type_code }} · {{ c.item_type_code | tr(L.ITEM_TYPE) }}</td><td>{{ c.source | tr(L.SOURCE) }}</td>
+      <td>{{ c.installed_at | dt }}</td>
+      <td>{% if badge.get(c.item_id) %}<span class="badge {{ badge[c.item_id] }}">{{ BADGE[badge[c.item_id]] }}</span>{% endif %}</td>
+      <td>{% if p.status == 'UNDER_DIAGNOSIS' %}<a href="/products/{{ p.product_id }}/finding?item={{ c.item_id }}">Заключение…</a>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% include "_legend.html" %}
+</section>
+
+<section class="card">
+  <h2>Попытки выходного теста</h2>
+  {% if attempts %}
+  <table>
+    <thead><tr><th>№</th><th>Попытка</th><th>Результат</th><th>Шаг</th><th>Код</th><th>Симптом</th><th>Примечание (недоверенный текст)</th><th>Выполнена</th><th>Зарегистрирована</th><th></th></tr></thead>
+    <tbody>
+    {% for a in attempts %}
+    <tr class="{{ 'cancelled' if a.cancellation_id else '' }}">
+      <td>{{ a.attempt_no }}</td><td>{{ a.attempt_id }}</td><td class="{{ 'bad' if a.result == 'FAILED' else 'good' }}">{{ a.result | tr(L.RESULT) }}</td>
+      <td>{{ a.test_step | tr(L.TEST_STEP) }}</td><td>{{ a.result_code or '—' }}</td><td>{{ a.symptom | tr(L.SYMPTOM) }}</td>
+      <td class="note">{{ a.inspector_note or '—' }}</td><td>{{ a.occurred_at | dt }}</td><td>{{ a.recorded_at | dt }}</td>
+      <td>{% if a.cancellation_id %}аннулирована ({{ a.cancellation_id }}){% elif cur and cur.attempt_id == a.attempt_id %}
+        <form method="post" action="/cancel" class="inline">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="table" value="final_test_attempt">
+          <input type="hidden" name="target_id" value="{{ a.attempt_id }}"><input type="hidden" name="back_to" value="/products/{{ p.product_id }}">
+          <input name="reason" placeholder="Причина аннулирования" required maxlength="500"><button class="secondary">Аннулировать</button>
+        </form>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted">Попытки никогда не изменяются; ошибочная запись аннулируется с причиной (NFR-17), после чего попытку можно ввести заново.</p>
+  {% else %}<p>Попыток нет.</p>{% endif %}
+
+  {% if p.status == 'ASSEMBLED' %}
+  <h3>Зарегистрировать попытку (FR-09)</h3>
+  <form method="post" action="/products/{{ p.product_id }}/attempts" class="grid">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Результат <select name="result"><option value="FAILED">не пройдена</option><option value="PASSED">пройдена</option></select></label>
+    <label>Шаг теста <select name="test_step"><option value="POST and boot">Самотестирование и загрузка</option><option value="Memory test">Тест памяти</option></select></label>
+    <label>Код результата <select name="result_code"><option value="">— (для пройденной)</option>
+      {% for c in codes %}<option value="{{ c.result_code }}">{{ c.result_code }} · {{ c.result_code | tr(L.RESULT_CODE) }}</option>{% endfor %}</select></label>
+    <label>Симптом <input name="symptom" maxlength="500"></label>
+    <label class="wide">Примечание контролёра <textarea name="note" maxlength="1000" rows="2"></textarea></label>
+    <label>Время выполнения <input type="datetime-local" name="occurred_at" value="{{ now_local() }}" required></label>
+    <button>Зарегистрировать</button>
+  </form>
+  {% elif p.status == 'AWAITING_RETEST' %}<p>Повторная попытка требует зарегистрированного основания (BR-21) — вне объёма прототипа.</p>{% endif %}
+</section>
+
+{% if p.status == 'UNDER_DIAGNOSIS' %}
+<section class="card">
+  <h2>Диагностика</h2>
+  <form method="post" action="/products/{{ p.product_id }}/recommendations" class="inline">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if demo and model_mode == 'stub' %}<label>Сценарий заглушки (только демонстрация) <select name="scenario">{% for s in SCENARIOS %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select></label>{% endif %}
+    <button>Запросить рекомендацию ИИ</button>
+  </form>
+  <a class="button secondary" href="/products/{{ p.product_id }}/finding">Зарегистрировать заключение без рекомендации</a>
+  <p class="muted">ИИ только подсказывает, что проверить первым. Резервное ранжирование (FR-22) сохраняется при каждом запросе.</p>
+</section>
+{% endif %}
+
+{% if reqs %}
+<section class="card">
+  <h2>Запросы рекомендаций по изделию</h2>
+  <table><thead><tr><th>Запрос</th><th>Время</th><th>Ответ ИИ</th><th>Версия случая</th></tr></thead><tbody>
+  {% for r in reqs %}<tr><td><a href="/requests/{{ r.diag_request_id }}">{{ r.diag_request_id }}</a></td><td>{{ r.requested_at | dt }}</td>
+    <td>{{ r.ai_outcome | tr(L.OUTCOME_SHORT) if r.ai_outcome else 'ИИ не запрашивался' }}</td>
+    <td>{{ r.case_version }}{% if r.case_version != p.diag_version %} · <b>устарел</b>{% endif %}</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+{% endif %}
+
+{% if findings %}
+<section class="card">
+  <h2>Заключения и подтверждённые дефекты</h2>
+  <table><thead><tr><th>Заключение</th><th>Экземпляр / узел</th><th>Итог</th><th>Доказательства</th><th>Автор</th><th>Время проверки</th><th>Дефект</th></tr></thead><tbody>
+  {% for f in findings %}
+  <tr class="{{ 'cancelled' if f.cancellation_id else '' }}"><td>{{ f.finding_id }}{% if f.cancellation_id %} (аннулировано){% endif %}</td>
+    <td>{{ f.checked_item_id or f.checked_unit }}</td><td>{{ f.outcome | tr(L.FINDING) }}</td><td class="note">{{ f.evidence }}</td>
+    <td>{{ f.author_id }}</td><td>{{ f.occurred_at | dt }}</td>
+    <td>{% if f.defect_id %}<span class="badge defect">{{ f.defect_id }}</span>{% elif f.outcome == 'COMPONENT_DEFECT_CONFIRMED' and not f.cancellation_id %}<a href="/findings/{{ f.finding_id }}/defect">Подтвердить дефект…</a>{% else %}—{% endif %}</td></tr>
+  {% endfor %}
+  </tbody></table>
+</section>
+{% endif %}
+<p><a href="/">← Сводка</a></p>
+{% endblock %}

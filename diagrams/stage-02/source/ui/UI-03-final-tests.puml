@@ -1,0 +1,24 @@
+@startsalt UI-03-final-tests
+' UI-03 — Final test results of one product. Stage 2, TASK 07, corrected in TASK 08 (REV-S2-10: state at a stated moment).
+' PRELIMINARY PROPOSAL. English presentation copy. SYNTHETIC data.
+skinparam defaultFontSize 14
+skinparam dpi 110
+title UI-03 — Final test results (English presentation copy · SYNTHETIC data)
+{+
+{* <b>AW ICS</b> | Dashboard | Work orders | <b>Tests</b> | Diagnosis | Reports | Decision log | Administration }
+==
+{ <b>Product P-2</b> · WO-2 · MDL-OFFICE | Status: <color:#B00000><b>Under diagnosis</b></color> | Serial number: blocked until a passed test }
+State at 2026-11-06 15:10 (synthetic scenario)
+{#
+<b>No.</b> | <b>Result</b> | <b>Step</b> | <b>Code</b> | <b>Symptom</b> | <b>Performed</b> | <b>Registered</b> | <b>Basis</b>
+1 · A-2-1 | <color:#B00000>FAILED</color> | POST and boot | E-BOOT-01 | No boot; drive not listed | 2026-11-06 15:00 | 2026-11-06 15:03 | first attempt
+}
+{^"Record a new attempt"
+<i>Not available: a repeat attempt needs a registered justification (BR-21).</i>
+}
+{
+[Request AI recommendation] | [Show fallback ranking] | [Suspend diagnosis] | [Record finding without recommendation]
+}
+<i>Attempts are never edited; a wrong record is cancelled with a reason (NFR-17).</i>
+}
+@endsalt

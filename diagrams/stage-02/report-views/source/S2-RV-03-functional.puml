@@ -1,0 +1,65 @@
+@startuml S2-RV-03-functional
+' Report view of S2-DGM-03 (TASK 09C): the same 14 components and subsystems, without requirement numbers (Table 5 has them).
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 14
+skinparam dpi 110
+skinparam shadowing false
+skinparam TitleFontSize 15
+skinparam LegendFontSize 13
+skinparam LegendBackgroundColor #DDDDDD
+skinparam componentStyle rectangle
+skinparam componentBackgroundColor #FFFFFF
+skinparam packageStyle rectangle
+skinparam ArrowColor #333333
+skinparam nodesep 22
+skinparam packageTitleAlignment left
+skinparam ranksep 34
+title S2-RV-03. Functional architecture — 14 components\nView of S2-DGM-03 · UML component diagram
+
+package "Deterministic business core (system of record)" as CORE #FFFFFF {
+  package "Production flow" as PF #FFFFFF {
+    component "FC-01\nWork orders\nand products" as FC01
+    component "FC-02\nReceiving and\nreconciliation" as FC02
+    component "FC-03\nIncoming\ninspection" as FC03
+    component "FC-04\nAssembly\nrecording" as FC04
+  }
+  package "Quality and diagnosis" as QD #FFFFFF {
+    component "FC-05\nFinal testing and\ndiagnosis case" as FC05 #E6E6E6;line.bold
+    component "FC-07\nDefects and\nreplacements" as FC07 #E6E6E6;line.bold
+    component "FC-12\nRecommendation\ngateway" as FC12 #E6E6E6;line.bold
+    component "FC-06\nFallback\nranking" as FC06 #E6E6E6;line.bold
+  }
+  package "Output and reporting" as OR #FFFFFF {
+    component "FC-08\nSerial number,\nhandover, warranty" as FC08
+    component "FC-09\nImport, reports\nand KPIs" as FC09
+  }
+  package "Supporting" as SUP #FFFFFF {
+    component "FC-10\nMaster data" as FC10
+    component "FC-11\nIdentity, access\nand audit" as FC11 #E6E6E6;line.bold
+  }
+}
+package "AI subsystem (proposes only)" as AI #F5F5F5 {
+  component "FC-13\nAgent harness" as FC13 #E6E6E6;line.bold
+  component "FC-14\nMCP diagnostic\ndata server" as FC14 #E6E6E6;line.bold
+}
+
+FC01 -right-> FC02
+FC02 -right-> FC03
+FC03 -right-> FC04
+FC04 -down-> FC05 : product\nassembled
+FC05 -right-> FC12 : request
+FC12 -right-> FC06 : ranking
+FC05 -down-> FC07 : human\nfinding
+FC05 -down--> FC08 : last attempt\npassed
+FC12 -down---> FC13 : scoped request,\n15 s deadline
+FC12 <.down... FC13 : draft answer only
+FC13 -right-> FC14 : read calls
+FC08 -[hidden]right-> FC09
+FC04 -[hidden]right-> FC10
+FC10 -[hidden]right-> FC11
+FC07 -[hidden]down-> FC08
+legend bottom
+  Grey with a bold border — built in the prototype (wholly or partly); white — designed only.
+  FC-12 is the only connection between the business core and the AI subsystem.
+endlegend
+@enduml

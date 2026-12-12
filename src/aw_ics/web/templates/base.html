@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}ИУС СЦ{% endblock %} — учебный прототип</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">ИУС СЦ <span class="muted">учебный прототип · синтетические данные</span></div>
+  {% if user %}
+  <nav>
+    <a href="/">Сводка</a>
+    <a href="/history">Журнал агента</a>
+  </nav>
+  <div class="who">
+    {{ user.user_id }} · {{ user.role_code | tr(L.ROLE) }}
+    <form method="post" action="/logout" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">Выйти</button></form>
+  </div>
+  {% endif %}
+</header>
+<main>
+{% if flash %}<div class="flash {{ flash.kind }}">{{ flash.text }}</div>{% endif %}
+{% block body %}{% endblock %}
+</main>
+<footer>Учебный прототип варианта 5 «Сборочный цех» · все данные синтетические · ИИ-компонент только предлагает; решения принимает человек.
+{% if ai_mode == 'inprocess' %}<br><b>Режим ИИ без изоляции (в одном процессе с приложением) — только для тестов.</b>{% endif %}</footer>
+</body>
+</html>

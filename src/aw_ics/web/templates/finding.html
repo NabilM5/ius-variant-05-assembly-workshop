@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Заключение — {{ p.product_id }}{% endblock %}
+{% block body %}
+<h1>Шаг 1 — диагностическое заключение (FR-32)</h1>
+<p class="muted">Экран 5 из 7 (UI-05) · изделие {{ p.product_id }} · статус {{ p.status | tr(L.STATUS) }}{% if cur %} · попытка {{ cur.attempt_no }} ({{ cur.attempt_id }}) {{ cur.result | tr(L.RESULT) }} · {{ cur.result_code or '' }}{% endif %}</p>
+{% if item and badge.get(item) == 'accepted' %}<p><span class="badge accepted">{{ item }}: ПРИНЯТ К ПРОВЕРКЕ — ЭТО НЕ ДЕФЕКТ</span></p>{% endif %}
+{% if p.status != 'UNDER_DIAGNOSIS' %}
+  <div class="card err-card">Заключение регистрируется только для изделия «На диагностике».</div>
+{% else %}
+<form method="post" action="/products/{{ p.product_id }}/finding" class="card grid">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="rec" value="{{ rec }}">
+  <label>Проверенный экземпляр <select name="checked_item_id"><option value="">— (проверялся узел)</option>
+    {% for c in comp %}<option value="{{ c.item_id }}" {{ 'selected' if c.item_id == item else '' }}>{{ c.item_id }} · {{ c.item_type_code | tr(L.ITEM_TYPE) }}</option>{% endfor %}</select></label>
+  <label>или узел / операция сборки <input name="checked_unit" maxlength="120"></label>
+  <fieldset class="wide"><legend>Итог проверки</legend>
+    {% for k, t in L.FINDING.items() %}<label class="radio"><input type="radio" name="outcome" value="{{ k }}" required> {{ t }}</label>{% endfor %}
+  </fieldset>
+  <label class="wide">Доказательства (обязательно): что именно проверено и что наблюдалось
+    <textarea name="evidence" rows="3" maxlength="2000" required placeholder="например: накопитель не определяется в BIOS; на эталонном стенде тоже не определяется"></textarea></label>
+  <label>Время проверки <input type="datetime-local" name="occurred_at" value="{{ now_local() }}" required></label>
+  <label class="radio"><input type="checkbox" name="confirm_time" value="1"> Подтверждаю это время (BR-24)</label>
+  <button>Зарегистрировать заключение</button>
+</form>
+<p class="muted">Заключение — запись вашей физической проверки. Оно само по себе не создаёт дефект: дефект подтверждается отдельно (шаг 2) и только по итогу «дефект комплектующего подтверждён». Рекомендация ИИ основанием не является.</p>
+{% endif %}
+<p><a href="/products/{{ p.product_id }}">← Изделие {{ p.product_id }}</a></p>
+{% endblock %}

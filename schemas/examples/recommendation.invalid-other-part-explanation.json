@@ -1,0 +1,23 @@
+{
+  "contract_version": "1.0",
+  "request_id": "REC-1",
+  "status": "CANDIDATES",
+  "candidates": [
+    {
+      "rank": 1,
+      "item_id": "I-06",
+      "confidence": "MEDIUM",
+      "evidence": [
+        {
+          "ref_kind": "TEST_ATTEMPT",
+          "ref_id": "A-2-1"
+        },
+        {
+          "ref_kind": "COMPONENT",
+          "ref_id": "I-06"
+        }
+      ],
+      "rationale": "The memory module was replaced and the fault went away."
+    }
+  ]
+}

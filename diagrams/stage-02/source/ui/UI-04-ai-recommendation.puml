@@ -1,0 +1,38 @@
+@startsalt UI-04-ai-recommendation
+' UI-04 — AI diagnostic recommendation. Stage 2, TASK 07, corrected in TASK 08 (REV-S2-10 state and identifiers;
+' REV-S2-04 escaping; REV-S2-06 budget). PRELIMINARY PROPOSAL. English presentation copy of
+' UI-04-ai-recommendation-ru. The four visual states (11-ui-design §4) are shown in the legend panel.
+skinparam defaultFontSize 14
+skinparam dpi 110
+title UI-04 — AI diagnostic recommendation (English presentation copy · SYNTHETIC data)
+{+
+{* <b>AW ICS</b> | Dashboard | Work orders | Tests | <b>Diagnosis</b> | Reports | Decision log | Administration }
+==
+{ <b>Product P-2</b> · attempt 1 (A-2-1) FAILED · E-BOOT-01 "No boot; drive not listed" | Status: <b>Under diagnosis</b> }
+State at 2026-11-06 16:01 (synthetic scenario) · request REC-1 at 16:00:00, answer at 16:00:07
+{+
+<color:#8A5A00><b>AI RECOMMENDATION — SUSPECTED COMPONENTS, NOT CONFIRMED DEFECTS</b></color>
+<color:#8A5A00>The AI only proposes what to check first. Nothing is recorded as a defect until you check the item and confirm it.</color>
+}
+{#
+<b>Rank</b> | <b>Suspected item</b> | <b>Item type</b> | <b>AI confidence</b> | <b>Evidence (from the data given to the AI)</b> | .
+1 | I-08 | SSD 1 TB NVMe M.2 | high | test attempt 1: code E-BOOT-01; failure statistics: SSD-1T | [Accept for inspection]
+2 | I-07 | Memory module 16 GB | low | component I-07 is in the product | [Accept for inspection]
+}
+{ [Reject recommendation] | [Check another item] | [Show fallback ranking] }
+<i>Fallback ranking FR-22, stored with every request: 1 I-08 (SSD-1T) · 2 I-05 (MB-A) · 3 I-07 (RAM-16)</i>
+--
+{^"Why you see this"
+Validation V1 … V9 passed · model: provider-model (synthetic-1) · prompt diag-prompt-0.1 · contract DC-01/1.1
+Tool calls: 3 allowed, 1 denied (run_sql — TOOL_NOT_ALLOWED; denied calls count: 4 of 4 used) · response time 7 s (limit 15 s)
+The symptom and the inspector note are shown to people only. They were not given to the model (AI-11).
+All text from the model is shown as escaped plain text, never as HTML.
+}
+{^"Status legend"
+<color:#8A5A00>■ Suspected component</color> — proposed by the AI or by the fallback ranking; no decision yet
+<color:#1565C0>■ Accepted for inspection</color> — you chose to check it; still NOT a defect
+<color:#2E7D32>■ Finding recorded</color> — your physical check with evidence
+<color:#B00000>■ Confirmed physical defect</color> — created only from a finding "component defect confirmed"
+}
+}
+@endsalt

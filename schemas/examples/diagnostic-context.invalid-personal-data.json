@@ -1,0 +1,88 @@
+{
+  "contract_version": "1.1",
+  "request_id": "REC-1",
+  "generated_at": "2026-11-06T16:00:02+03:00",
+  "product": {
+    "product_id": "P-2",
+    "production_type": "PT-02",
+    "model_code": "MDL-OFFICE",
+    "status": "UNDER_DIAGNOSIS"
+  },
+  "test_attempt": {
+    "attempt_id": "A-2-1",
+    "attempt_no": 1,
+    "result": "FAILED",
+    "test_step": "POST and boot",
+    "result_code": "E-BOOT-01",
+    "result_code_description": "No boot from the system drive",
+    "occurred_at": "2026-11-06T15:00:00+03:00"
+  },
+  "withheld_free_text": [
+    "inspector_note",
+    "symptom"
+  ],
+  "components": [
+    {
+      "item_id": "I-05",
+      "item_type_code": "MB-A",
+      "item_type_name": "Motherboard A",
+      "category_code": "BOARD",
+      "source": "ASSEMBLY",
+      "installed_at": "2026-11-06T10:00:00+03:00",
+      "assembler": "Assembler B"
+    },
+    {
+      "item_id": "I-06",
+      "item_type_code": "CPU-X",
+      "item_type_name": "Processor X",
+      "category_code": "CPU",
+      "source": "ASSEMBLY",
+      "installed_at": "2026-11-06T10:00:00+03:00"
+    },
+    {
+      "item_id": "I-07",
+      "item_type_code": "RAM-16",
+      "item_type_name": "Memory module 16 GB",
+      "category_code": "MEMORY",
+      "source": "ASSEMBLY",
+      "installed_at": "2026-11-06T10:00:00+03:00"
+    },
+    {
+      "item_id": "I-08",
+      "item_type_code": "SSD-1T",
+      "item_type_name": "SSD 1 TB NVMe M.2",
+      "category_code": "STORAGE",
+      "source": "ASSEMBLY",
+      "installed_at": "2026-11-06T10:00:00+03:00"
+    }
+  ],
+  "failure_statistics": {
+    "result_code": "E-BOOT-01",
+    "window_start": "2026-01-01T00:00:00+03:00",
+    "window_end": "2026-11-01T00:00:00+03:00",
+    "basis": "CONFIRMED_FINAL_DEFECTS",
+    "rows": [
+      {
+        "item_type_code": "SSD-1T",
+        "confirmed_defects": 7
+      },
+      {
+        "item_type_code": "MB-A",
+        "confirmed_defects": 3
+      },
+      {
+        "item_type_code": "RAM-16",
+        "confirmed_defects": 1
+      },
+      {
+        "item_type_code": "CPU-X",
+        "confirmed_defects": 0
+      }
+    ]
+  },
+  "data_quality": {
+    "complete": true,
+    "missing": [],
+    "source_max_age_s": 2
+  }
+}

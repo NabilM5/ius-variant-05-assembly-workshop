@@ -1,0 +1,51 @@
+@startuml S2-DGM-07a-deployment-prototype
+' S2-DGM-07a — Deployment of the EDUCATIONAL PROTOTYPE. Stage 2, TASK 08 (REV-S2-01, REV-S2-10); replaces the lower half
+' of the TASK 07 diagram S2-DGM-07. PRELIMINARY PROPOSAL: nothing here is built or running. Notation: UML deployment diagram.
+' Dashed frames = trust boundaries (docs/stage-02/10-threat-model.md §2). Container mode needs Docker Desktop running and
+' the student's authorisation; process mode is the fallback and is NOT a sandbox (docs/stage-02/06-technical-architecture.md §6).
+skinparam defaultFontSize 13
+skinparam dpi 110
+skinparam nodesep 40
+skinparam ranksep 45
+skinparam ArrowColor #444444
+left to right direction
+
+title S2-DGM-07a — Educational prototype: deployment and execution isolation\n<size:12>PRELIMINARY PROPOSAL · UML deployment diagram · synthetic data only · container mode shown; process mode in the note</size>
+
+node "Student's computer (macOS)" as MAC #F3F7FB {
+  rectangle "TB-1 user ↔ application" as TB1 #FFFFFF;line.dashed {
+    artifact "Browser" as B
+    node "Process: uvicorn in project-local .venv\nApplication TC-02: UI (TC-01) and the prototype part\nof FC-01 … FC-12" as APP
+  }
+  rectangle "TB-2 data (files in var/, opened by TC-02 only)" as TB2 #FFFFFF;line.dashed {
+    database "var/aw.db\nbusiness database TC-03" as DB
+    folder "var/snapshots/\nsnapshot store TC-08\n(one file per request)" as SNAP
+  }
+  node "Docker Desktop (Linux VM)" as DD #FAFAFA {
+    rectangle "TB-3 internal network ai_net (no route out)" as TB3 #FFFFFF;line.dashed {
+      node "Container: agent harness TC-04\nstarted per request · UID 10001\nread-only root · tmpfs /tmp\nno volumes · no Docker socket\ncap_drop ALL · 0.5 CPU · 256 MB\nkilled at 15 s" as H
+      node "Container: MCP server TC-05\nnon-root · read-only root\nsnapshots mounted read-only\ncapability key (secret file)" as M
+      node "Container: model relay TC-09\nnon-root · POST /api/chat only\nalso on egress network" as R
+    }
+  }
+}
+
+node "Second computer (Windows 10)" as PC2 #F3F7FB {
+  node "Ollama server\nreal-model mode only\nno public port" as OLL
+}
+
+B --> APP : HTTP localhost:8000\nsession cookie
+APP --> DB : SQL read-write
+APP --> SNAP : write the snapshot\n(no people, no inspector text)
+APP --> H : docker run --rm -i:\nrequest + signed token (stdin);\nanswer + trace (stdout)
+H --> M : MCP Streamable HTTP\n(token on every call)
+M --> SNAP : read-only mount
+H --> R : chat + tool definitions
+R --> OLL : host.docker.internal, then\nan SSH tunnel
+
+note bottom of MAC
+  Stub mode (default, tests): the harness uses the deterministic stub; the relay and Ollama are not used.
+  Process mode (proposed fallback without Docker, not built): TC-04 and TC-05 would run as local processes of the
+  same user. They could read the user's files and reach the network, so process mode is NOT called isolation.
+end note
+@enduml

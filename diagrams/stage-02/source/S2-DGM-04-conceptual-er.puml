@@ -1,0 +1,91 @@
+@startuml S2-DGM-04-conceptual-er
+' S2-DGM-04 — Conceptual ER model (entities and relationships, no attributes). Stage 2, TASK 07. PRELIMINARY PROPOSAL.
+' Notation: entity-relationship, crow's-foot (IE) cardinalities. Entities = information objects ENT-xx of the spec;
+' ENT-24 … ENT-29 are new (proposed, D-83). Cross-cutting objects (audit entry ENT-18, cancellation ENT-28,
+' system parameter ENT-29) relate to many entities and are described in docs/stage-02/01 §3 instead of drawn.
+!theme plain
+hide circle
+hide empty members
+skinparam defaultFontSize 14
+skinparam dpi 110
+skinparam ArrowColor #444444
+
+title S2-DGM-04 — Conceptual ER model of the AW ICS\n<size:12>PRELIMINARY PROPOSAL · crow's-foot cardinalities · green = used by the educational prototype</size>
+
+package "Master data" #F7F7F7 {
+  entity "Department\nENT-24" as DEP
+  entity "User and role\nENT-16" as USR #E8F4E8
+  entity "Item type (nomenclature)\nENT-03" as ITY #E8F4E8
+  entity "Standard model and BOM version\nENT-04" as BOM
+  entity "Test result code\nENT-25" as TRC #E8F4E8
+}
+package "Production" #FFFFFF {
+  entity "Work order\nENT-01" as WO
+  entity "Product (computer)\nENT-02" as PRD #E8F4E8
+  entity "Transfer note\nENT-05" as TN
+  entity "Component item (physical)\nENT-06" as ITM #E8F4E8
+  entity "Reconciliation discrepancy\nENT-08" as DSC
+  entity "Primary assembly record\nENT-09" as ASM
+  entity "Composition entry\nENT-26" as CMP #E8F4E8
+  entity "Handover\nENT-14" as HND
+  entity "Warranty card\nENT-15" as WC
+}
+package "Quality and diagnosis" #FFFFFF {
+  entity "Incoming inspection result\nENT-07" as INS
+  entity "Final test attempt\nENT-10" as ATT #E8F4E8
+  entity "Diagnostic finding\nENT-20" as FND #E8F4E8
+  entity "Confirmed component defect\nENT-11" as DEF #E8F4E8
+  entity "Replacement\nENT-12" as RPL
+  entity "Transfer to rejects dept.\nENT-13" as RJT
+  entity "Assembly-error correction\nENT-21" as AEC
+  entity "Diagnosis suspension\nENT-22" as SUS
+  entity "Retest justification\nENT-23" as JST
+}
+package "AI assistance and reporting" #F6EEF9 {
+  entity "Recommendation and human decision\nENT-17" as REC #E8F4E8
+  entity "Tool-call log entry\nENT-27" as TCL #E8F4E8
+  entity "Import batch and rows\nENT-19" as IMP
+}
+
+DEP ||--o{ WO : "is the recipient of"
+BOM |o--o{ WO : "is fixed for (PT-02 only)"
+WO ||--|{ PRD : "contains N ≥ 1"
+WO |o--o{ TN : "is supplied by"
+TN ||--|{ ITM : "delivers"
+ITY ||--o{ ITM : "classifies"
+ITY ||--o{ BOM : "is used in"
+WO ||--o{ DSC : "is blocked by"
+ITM ||--o| INS : "is inspected once"
+PRD ||--o| ASM : "has one (after assembly)"
+USR ||--o{ ASM : "assembles"
+PRD ||--o{ CMP : "consists of (history)"
+ITM ||--o{ CMP : "is installed as"
+PRD ||--o{ ATT : "is tested by"
+TRC |o--o{ ATT : "codes the result of"
+ATT ||--o{ FND : "is diagnosed by"
+ITM |o--o{ FND : "is checked in"
+FND |o--o| DEF : "confirms (final stage)"
+INS |o--o| DEF : "confirms (incoming stage)"
+ITM ||--o| DEF : "has at most one"
+DEF ||--o{ RPL : "is replaced by"
+DEF ||--o| RJT : "is sent with"
+FND |o--o| AEC : "leads to"
+PRD ||--o{ SUS : "is suspended by"
+FND ||--o{ JST : "is the basis of"
+JST |o--o| ATT : "allows attempt No. ≥ 2"
+PRD ||--o| HND : "is handed over once"
+PRD ||--o| WC : "gets one card after handover"
+ATT ||--o{ REC : "gets draft recommendations"
+REC |o--o{ FND : "may prompt (not evidence)"
+REC ||--o{ TCL : "is produced with"
+IMP }o--o{ PRD : "adds historical events about"
+
+note "No relationship leads from a\nrecommendation to a defect:\nonly a human finding can\nconfirm a defect (BR-17)." as N1
+N1 .. DEF
+
+legend right
+  ||  exactly one    |o  zero or one    |{  one or many    o{  zero or many
+  Audit entry (ENT-18), cancellation record (ENT-28) and system parameter (ENT-29)
+  are cross-cutting and not drawn; see docs/stage-02/01-information-architecture.md §3.
+endlegend
+@enduml

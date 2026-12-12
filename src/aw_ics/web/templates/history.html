@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Журнал агента{% endblock %}
+{% block body %}
+<h1>Журнал агента и вызовов инструментов</h1>
+<p class="muted">Экран 7 из 7 (UI-06) · последние {{ views | length }} запросов · журнал аудита: {{ chain_n }} записей, цепочка хешей {{ 'целостна' if chain_ok else 'НАРУШЕНА на записи ' ~ bad }}</p>
+{% for v in views %}
+<section class="card">
+  <h2><a href="/requests/{{ v.request_id }}">{{ v.request_id }}</a> · изделие <a href="/products/{{ v.product.product_id }}">{{ v.product.product_id }}</a> · {{ v.fallback.requested_at | dt }}
+    {% if v.stale %}<span class="badge muted-badge">устарел</span>{% endif %}</h2>
+  <p>ИИ: {% if v.ai %}<b class="outcome-{{ v.ai.outcome }}">{{ v.ai.outcome }} — {{ v.ai.outcome | tr(L.OUTCOME_SHORT) }}</b> · <code>{{ v.ai.validation_result }}</code> ·
+     {{ v.ai.model_id or '—' }} {{ v.ai.model_version or '' }} · промпт {{ v.ai.prompt_version or '—' }}{% elif v.ai_request == 'AI_WITHHELD' %}<b>не запрашивался: в тексте контролёра есть признаки команды</b>{% elif v.ai_request == 'AI_NOT_APPROVED' %}не допущен к рабочему режиму (AI-16){% else %}выключен{% endif %} ·
+     резервное ранжирование {{ v.fallback.recommendation_id }}: {{ v.fallback.candidates | map(attribute='item_id') | join(', ') or 'нет кандидатов' }} ·
+     решение: {{ (v.decision.decision | tr(L.DECISION)) ~ ' (' ~ v.decision.decided_by ~ ')' if v.decision else 'нет' }}</p>
+  {% if v.ai and v.ai.calls %}
+  <table>
+    <thead><tr><th>№</th><th>Инструмент</th><th>Разрешён</th><th>Аргументы (после привязки к области)</th><th>Статус</th><th>Код ошибки</th><th>SHA-256 результата</th><th>мс</th></tr></thead>
+    <tbody>
+    {% for c in v.ai.calls %}
+    <tr class="{{ '' if c.status == 'OK' else 'attn' }}"><td>{{ c.seq_no }}</td><td><code>{{ c.tool_name }}</code></td><td>{{ 'да' if c.allowed else 'нет' }}</td>
+      <td class="note"><code>{{ c.arguments_json }}</code></td><td>{{ c.status | tr(L.CALL_STATUS) }}</td>
+      <td>{{ (c.error_code ~ ' — ' ~ (c.error_code | tr(L.ERRORS))) if c.error_code else '—' }}</td><td><code>{{ (c.result_sha256 or '—')[:16] }}</code></td><td>{{ c.duration_ms }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% elif v.ai %}<p class="muted">Вызовов инструментов нет.</p>{% endif %}
+</section>
+{% else %}<p>Запросов пока нет.</p>{% endfor %}
+
+<section class="card">
+  <h2>Журнал аудита (последние 25 записей, только добавление)</h2>
+  <table>
+    <thead><tr><th>№</th><th>Время</th><th>Кто</th><th>Объект</th><th>Операция</th><th>Подробности</th><th>Хеш</th></tr></thead>
+    <tbody>
+    {% for e in log %}
+    <tr class="{{ 'attn' if e.operation.startswith('REFUSED') else '' }}"><td>{{ e.audit_id }}</td><td>{{ e.recorded_at | dt }}</td>
+      <td>{{ e.actor_user_id or ('ИИ-компонент' if e.actor_kind == 'AI_HARNESS' else 'система') }}</td><td>{{ e.entity_table }} {{ e.entity_id }}</td>
+      <td>{{ e.operation | op }}</td><td class="note"><code>{{ e.new_value_json or e.reason or '' }}</code></td><td><code>{{ e.entry_hash[:10] }}</code></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
